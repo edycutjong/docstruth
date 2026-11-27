@@ -19,7 +19,8 @@ NO_CRED = re.compile(
 )
 CRED = re.compile(r"\b(needs?|requires?) (a |an )?(credential|api key|key)\b", re.I)
 NEGATION = re.compile(r"\b(not|no|never|without|doesn't|don't|does not|do not)\b(\W+\w+){0,3}\W*$", re.I)
-_LIST_SEP = re.compile(r",|\s+and\s+|\s*&\s*")  # "gpt-4o and gpt-4o-mini" names two models, not one
+# "gpt-4o, gpt-4o-mini, or o1" names three models; '/' only when spaced (OpenRouter ids contain it)
+_LIST_SEP = re.compile(r",|;|\||\s+(?:and|or)\s+|\s*&\s*|\s+/\s+")
 # `field` is derived (the sentence never names it), so the model picks it. A value whose shape cannot belong to the picked
 # field is a mis-paired proposal, not a doc error.
 SHAPES = {
@@ -130,6 +131,8 @@ class ProviderField(Checker):
                     f"the documented value is this provider's '{f}', not its '{args.field}': "
                     "the proposal paired it with the wrong field"
                 )
+        if args.field == "recommended_models" and any(" " in w.strip() for w in _LIST_SEP.split(args.expected)):
+            return "the documented list is not a plain list of model ids; which ids it names is not decidable"
         shape = SHAPES.get(args.field)
         if shape and not shape.search(norm_scalar(args.expected)):
             return f"'{args.expected}' does not have the shape of a {args.field} value: the proposal picked the wrong field"
