@@ -34,3 +34,7 @@ select = ["E", "F", "I", "B", "UP"]
 testpaths = ["tests"]
 markers = ["live: needs a model provider key and network (skipped by default)"]
 addopts = "-m 'not live'"
+
+[tool.ruff.lint.per-file-ignores]
+# prompt strings are kept verbatim so arms stay comparable with the measured baseline
+"scripts/g2_arms.py" = ["E501"]
