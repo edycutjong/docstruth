@@ -1,0 +1,413 @@
+"""Live extraction through the OpenMinion SDK: the model PROPOSES claims (which sentence, which checker, which args);
+it never sets a verdict. Claims then go through the same guard -> checker -> verdict path as `run --claims`.
+
+Paths:
+- `baseline` (default until the Gate G2 verdict picks another): one bare `Agent(output_type=ClaimList, tools=[])` turn per
+  heading section, the section inlined with line numbers.
+- `fanout`: one `subagent(parent, name="page-k", timeout_seconds=n_sections * 90)` per doc page, read-only `@tool`s
+  (`read_lines`, `list_checkers`, `checker_signature`) and `forced_tools=["list_checkers"]` set on the child Agent
+  (`subagent()` has no such parameter; the SDK reads the attribute per request).
+
+Typed errors are handled per section: `AgentOutputValidationError` -> the recovery ladder (1) scan `raw_text` for a JSON
+object or bare array that validates as `ClaimList`, (2) one re-prompt, (3) one split of the section, (4) a visible
+failure row; `TurnTimeoutError` -> failure row with the budget logged beside it (so our budget is never reported as an
+SDK defect); `ProviderError` -> failure row, and a 429 stops the run (remaining sections are "not reached").
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+from . import pipeline
+from .checkers import REGISTRY, signature
+from .docs import Section, doc_path, heading_sections, read_doc
+from .schema import Claim, ClaimList, SdkCall, SectionFailure, SectionResult
+
+SECTION_BUDGET_S = 90
+MAX_SECTION_LINES = 160
+
+PROMPT = """You find CHECKABLE factual claims in a product doc (OpenMinion CLI/SDK) and say which checker could test each.
+You do NOT judge truth; deterministic checkers do that later. Lines are prefixed 'NNN|'.
+Propose a claim ONLY when one of these checkers applies (checker: args, all values are strings):
+- provider_field: {"provider_id": catalog id e.g. "openai", "field": one of id|label|base_url|credential_env|requires_credential|recommended_models, "expected": the documented value}
+- config_default: {"key": dotted config key e.g. "runtime.tool_selection.max_tools_per_turn", "expected": the documented default}
+- roundtrip: {"behaviour": one of merge_preserves_unrelated|force_replaces|credentials_excluded|key_survives:<dotted.key>}
+- cli_accepts: {"command": e.g. "openminion graph view" or a companion script e.g. "memctl", "flag": an option e.g. "--html-out" (optional)}
+Rules: "quote" is copied verbatim from the doc (no 'NNN|' prefix, at most 300 characters); "line" is the line where it
+starts; every expected value, provider id, config key's last part and flag must appear inside the quote.
+Skip opinions, guidance, history, roadmap and anything needing a live model, network or a terminal.
+Reply with ONLY one JSON object, no prose, no code fence, no prefix:
+{"section": "<doc>:<start>-<end>", "claims": [{"doc": "<doc>", "line": 12, "quote": "...", "kind": "default_value", "checker": "config_default", "args": {"key": "...", "expected": "..."}}]}"""  # noqa: E501
+
+REPROMPT = "Your last reply was not the JSON object. Reply again with ONLY the JSON object described, nothing else."
+
+
+@dataclass
+class Live:
+    provider_id: str
+    model_id: str
+    home: Path
+
+
+def parse_model(spec: str) -> tuple[str, str]:
+    """'gemini:gemini-4-hydrogen' or 'gemini/gemini-4-hydrogen' -> ('gemini', 'gemini-4-hydrogen')."""
+    m = re.match(r"^([\w-]+)[:/](.+)$", spec)
+    if not m:
+        raise ValueError("--model must be PROVIDER:MODEL, e.g. gemini:gemini-4-hydrogen")
+    return m.group(1), m.group(2)
+
+
+def prepare_home(provider: str, model: str, home: Path) -> Live:
+    """A project-local OpenMinion home configured for `provider`/`model` (setup runs once; the key stays in env)."""
+    home.mkdir(parents=True, exist_ok=True)
+    if not (home / ".openminion" / "agents.json").exists():
+        exe = Path(sys.executable).with_name("openminion")
+        argv = [
+            str(exe) if exe.exists() else "openminion",
+            "--home-root",
+            str(home),
+            "--no-interactive",
+            "--no-update-check",
+        ]
+        if provider == "echo":
+            argv += ["config", "init", "--provider", "echo"]
+        else:
+            argv += ["setup", "--provider", provider, "--model", model, "--no-focus"]
+        p = subprocess.run(argv, capture_output=True, text=True, timeout=120)
+        if p.returncode != 0:
+            raise RuntimeError(f"openminion setup failed: {(p.stderr or p.stdout)[-400:]}")
+    os.environ["OPENMINION_HOME"] = str(home)
+    return Live(provider, model, home)
+
+
+def numbered(lines: list[str], start: int, end: int) -> str:
+    return "\n".join(f"{n:03d}|{lines[n - 1]}" for n in range(start, end + 1))
+
+
+def split_sections(doc: str, lines: list[str]) -> list[Section]:
+    """Level-2 heading sections; a section longer than MAX_SECTION_LINES is split at its level-3 headings."""
+    secs = heading_sections(doc, lines)
+    top = [s for s in secs if s.heading.startswith("## ")] or [Section(doc, 1, len(lines), doc)]
+    out: list[Section] = []
+    for s in top:
+        if s.end - s.start + 1 <= MAX_SECTION_LINES:
+            out.append(s)
+            continue
+        kids = [k for k in secs if k.heading.startswith("### ") and s.start < k.start <= s.end]
+        if not kids:
+            out.append(s)
+            continue
+        out.append(Section(doc, s.start, kids[0].start - 1, s.heading))
+        out.extend(kids)
+    return out
+
+
+def salvage(text: str) -> ClaimList | None:
+    """Ladder step 1: the first JSON object or bare array in `text` that validates as ClaimList."""
+    dec = json.JSONDecoder()
+    for m in re.finditer(r"[{\[]", text or ""):
+        try:
+            obj, _ = dec.raw_decode(text[m.start() :])
+        except ValueError:
+            continue
+        if isinstance(obj, list):
+            obj = {"claims": obj}
+        try:
+            return ClaimList.model_validate(obj)
+        except Exception:  # noqa: BLE001 - any non-validating candidate is skipped
+            continue
+    return None
+
+
+def make_tools(checkout: Path, tag: str):
+    from openminion import tool
+
+    cache: dict[str, list[str]] = {}
+
+    @tool(name="read_lines", description="Read doc lines (1-based, inclusive) at the pinned tag, prefixed NNN|.")
+    def read_lines(doc: str, start: int, end: int) -> str:
+        d = doc_path(doc)
+        lines = cache.setdefault(d, read_doc(checkout, tag, d))
+        start, end = max(1, int(start)), min(len(lines), int(end))
+        return numbered(lines, start, end)
+
+    @tool(name="list_checkers", description="List the deterministic checker families docstruth implements.")
+    def list_checkers() -> str:
+        return json.dumps(sorted(REGISTRY))
+
+    @tool(name="checker_signature", description="Arguments of one checker, each tagged grounded or derived.")
+    def checker_signature(name: str) -> str:
+        return json.dumps(signature(name)) if name in REGISTRY else json.dumps({"error": f"unknown checker {name}"})
+
+    return [read_lines, list_checkers, checker_signature]
+
+
+class Extractor:
+    def __init__(self, live: Live, checkout: Path, tag: str, path: str = "baseline", max_calls: int | None = None):
+        self.live, self.checkout, self.tag, self.path, self.max_calls = live, checkout, tag, path, max_calls
+        self.calls = 0
+        self.sdk_calls: list[SdkCall] = []
+        self.failures: list[SectionFailure] = []
+        self.stop_reason: str | None = None
+
+    # -- one SDK turn ------------------------------------------------------------------------------------------------
+    def _turn(self, agent, message: str, block: str, call: str, timeout: float):
+        t0 = time.monotonic()
+        rec = SdkCall(block=block, call=call, provider_id=self.live.provider_id, model_id=self.live.model_id)
+        try:
+            r = agent.run(message, timeout_seconds=timeout) if call == "Agent.run" else agent.run(message)
+            st = r.stats or {}
+            rec.session_id = r.session_id
+            rec.llm_calls = int(st.get("llm_calls") or 0)
+            rec.input_tokens = int(st.get("input_tokens") or 0)
+            rec.output_tokens = int(st.get("output_tokens") or 0)
+            return r, None
+        except Exception as e:  # noqa: BLE001 - typed handling below
+            rec.error_type = type(e).__name__
+            if rec.error_type == "TurnTimeoutError":
+                rec.error_type = f"TurnTimeoutError (budget {timeout:.0f} s)"
+            rec.llm_calls = 1  # the SDK reports no stats on a raised turn; counted as one call (documented floor)
+            return None, e
+        finally:
+            rec.duration_ms = int((time.monotonic() - t0) * 1000)
+            self.calls += rec.llm_calls
+            self.sdk_calls.append(rec)
+
+    def _agent(self):
+        from openminion import Agent
+
+        return Agent(model=self._model(), instructions=PROMPT, output_type=ClaimList, tools=[])
+
+    def _model(self) -> str | None:
+        return None if self.live.provider_id == "echo" else self.live.model_id  # echo refuses model overrides
+
+    def section(self, sec: Section, lines: list[str], agent=None, depth: int = 0) -> tuple[list[Claim], dict]:
+        """Run one section through the ladder. Returns (claims, info)."""
+        from openminion import AgentOutputValidationError, ProviderError, TurnTimeoutError
+
+        label = f"{sec.doc}:{sec.start}-{sec.end}"
+        msg = f"File: {sec.doc} (lines {sec.start}-{sec.end})\n\n{numbered(lines, sec.start, sec.end)}"
+        own = agent is None
+        a = agent or self._agent()
+        call = "Agent.run" if own else "subagent.run"
+        info = {"salvaged": False, "error_type": None}
+        try:
+            typed = (AgentOutputValidationError, ProviderError, TurnTimeoutError)
+            r, err = self._turn(a, msg, "extract", call, SECTION_BUDGET_S)
+            if err is not None and not isinstance(err, typed):
+                raise err  # a setup error (config, import), not a section outcome
+            if err is None:
+                return self._own(r.output, sec), info
+            if isinstance(err, AgentOutputValidationError):
+                got = salvage(getattr(err, "raw_text", "") or "")  # (1) scan raw_text
+                if got is not None:
+                    info["salvaged"] = True
+                    return self._own(got, sec), info
+                r2, err2 = self._turn(a, REPROMPT + "\n\n" + msg, "extract-reprompt", call, SECTION_BUDGET_S)  # (2)
+                if err2 is None:
+                    return self._own(r2.output, sec), info
+                got = salvage(getattr(err2, "raw_text", "") or "")
+                if got is not None:
+                    info["salvaged"] = True
+                    return self._own(got, sec), info
+                if depth == 0 and sec.end - sec.start >= 8 and not self._over():  # (3) one split
+                    mid = (sec.start + sec.end) // 2
+                    out: list[Claim] = []
+                    for half in (Section(sec.doc, sec.start, mid, sec.heading), Section(sec.doc, mid + 1, sec.end, "")):
+                        c, i = self.section(half, lines, None, depth + 1)
+                        out += c
+                        info["salvaged"] |= i["salvaged"]
+                    if out:
+                        return out, info
+                err = err2
+            # (4) visible failure row
+            et = (
+                "TurnTimeoutError"
+                if isinstance(err, TurnTimeoutError)
+                else "ProviderError"
+                if isinstance(err, ProviderError)
+                else "AgentOutputValidationError"
+            )
+            info["error_type"] = et
+            detail = str(err)[:300]
+            if et == "TurnTimeoutError":
+                detail += f" [docstruth budget: {SECTION_BUDGET_S} s for this section]"
+            if et == "ProviderError" and re.search(r"429|RATE_LIMIT|quota", str(err), re.I):
+                self.stop_reason = "quota (429)"
+            if depth == 0:
+                self.failures.append(
+                    SectionFailure(
+                        doc=sec.doc,
+                        section=label,
+                        error_type=et,
+                        attempts=2,
+                        detail=detail,
+                        repro=f"docstruth run --model {self.live.provider_id}:{self.live.model_id} --pages {sec.doc}",
+                    )
+                )
+            return [], info
+        finally:
+            if own and hasattr(a, "close"):
+                a.close()
+
+    def _own(self, cl: ClaimList, sec: Section) -> list[Claim]:
+        """Docstruth sets the doc (the model may not) and keeps only claims inside the section."""
+        out = []
+        for c in cl.claims:
+            c.doc = sec.doc
+            if sec.start - 2 <= c.line <= sec.end + 2:
+                out.append(c)
+        return out
+
+    def _over(self) -> bool:
+        return self.max_calls is not None and self.calls >= self.max_calls
+
+    def run(self, sections: list[Section]) -> tuple[list[Claim], list[SectionResult], dict[int, list[Claim]]]:
+        lines_by: dict[str, list[str]] = {}
+        results: list[SectionResult] = []
+        claims: list[Claim] = []
+        per: dict[int, list[Claim]] = {}
+        parents: dict[str, object] = {}
+        for k, sec in enumerate(sections):
+            lines = lines_by.setdefault(sec.doc, read_doc(self.checkout, self.tag, sec.doc))
+            label = f"{sec.doc}:{sec.start}-{sec.end}"
+            if self.stop_reason or self._over():
+                results.append(
+                    SectionResult(
+                        doc=sec.doc,
+                        section=label,
+                        start=sec.start,
+                        end=sec.end,
+                        ok=False,
+                        not_reached=True,
+                        error_type=self.stop_reason or "max-calls reached",
+                    )
+                )
+                continue
+            child = None
+            if self.path == "fanout":
+                child = self._child(sec.doc, sections, parents)
+            got, info = self.section(sec, lines, child)
+            per[k] = got
+            claims += got
+            results.append(
+                SectionResult(
+                    doc=sec.doc,
+                    section=label,
+                    start=sec.start,
+                    end=sec.end,
+                    ok=False,
+                    claims=len(got),
+                    salvaged=info["salvaged"],
+                    error_type=info["error_type"],
+                )
+            )
+            print(
+                f"  {label:<34} claims {len(got):>2}{' (salvaged)' if info['salvaged'] else ''}"
+                f"{'  ' + info['error_type'] if info['error_type'] else ''}   calls so far {self.calls}",
+                flush=True,
+            )
+        for p in parents.values():
+            if hasattr(p, "close"):
+                p.close()
+        return claims, results, per
+
+    def _child(self, doc: str, sections: list[Section], parents: dict):
+        from openminion import Agent, subagent
+
+        if "parent" not in parents:
+            parents["parent"] = Agent(model=self._model(), name="docstruth-parent")
+        n = sum(s.doc == doc for s in sections)
+        key = f"page:{doc}"
+        if key not in parents:
+            child = subagent(
+                parents["parent"],
+                name=f"page-{len([k for k in parents if k.startswith('page:')]) + 1}",
+                instructions=PROMPT,
+                model=self._model(),
+                tools=make_tools(self.checkout, self.tag),
+                output_type=ClaimList,
+                timeout_seconds=n * SECTION_BUDGET_S,
+            )
+            child.forced_tools = ["list_checkers"]
+            parents[key] = child
+        return parents[key]
+
+
+def load_sections(path: Path | None, pages: list[str] | None, checkout: Path, tag: str) -> list[Section]:
+    if path:
+        data = json.loads(Path(path).read_text())
+        rows = data.get("sections", data) if isinstance(data, dict) else data
+        return [Section(doc_path(r["doc"]), int(r["start"]), int(r["end"]), r.get("heading", "")) for r in rows]
+    out: list[Section] = []
+    for p in pages or list(pipeline.DOCS):
+        d = doc_path(p)
+        out += split_sections(d, read_doc(checkout, tag, d))
+    return out
+
+
+def run_live(
+    model: str,
+    checkout: Path,
+    version: str,
+    tag: str | None,
+    out: Path,
+    pages=None,
+    sections=None,
+    max_calls: int | None = None,
+    with_census: bool = True,
+    path: str = "baseline",
+    home: Path | None = None,
+):
+    tag = tag or f"v{version}"
+    pipeline.ensure_checkout(checkout, tag)
+    provider, model_id = parse_model(model)
+    live = prepare_home(provider, model_id, home or out / ".home")
+    secs = load_sections(Path(sections) if sections else None, pages, checkout, tag)
+    t0 = time.monotonic()
+    print(
+        f"live run · {provider}:{model_id} · path {path} · {len(secs)} sections"
+        + (f" · --max-calls {max_calls} (checked between sections; a started turn finishes)" if max_calls else "")
+    )
+    ex = Extractor(live, checkout, tag, path=path, max_calls=max_calls)
+    claims, results, per = ex.run(secs)
+    items = [pipeline.Item(c, "model") for c in claims]
+    verdicts, rejections, info, sb = pipeline.judge_all(items, checkout, tag, version, out)
+    accepted = {
+        id(v.claim) for v in verdicts if v.claim.checker and v.reason not in ("ungrounded_proposal", "qualified")
+    }
+    for k, r in enumerate(results):
+        r.guard_accepted = sum(id(c) in accepted for c in per.get(k, []))
+        r.ok = r.claims > 0 and r.guard_accepted > 0
+    rep = pipeline.new_report(
+        "live",
+        version,
+        checkout,
+        tag,
+        info,
+        verdicts=verdicts,
+        guard_rejections=rejections,
+        provider_id=provider,
+        model_id=model_id,
+        model_calls=ex.calls,
+        sdk_calls=ex.sdk_calls,
+        section_failures=ex.failures,
+        sections=results,
+    )
+    if with_census and sb is not None:
+        from . import census
+
+        rep.census = census.run(sb, {d: read_doc(checkout, tag, d) for d in pipeline.DOCS})
+    rep.wall_clock_s = round(time.monotonic() - t0, 1)
+    s = pipeline.write(rep, out)
+    print(pipeline.totals_line(s))
+    if ex.stop_reason:
+        print(f"! stopped early: {ex.stop_reason}; unreached sections are listed as not reached")
+    return rep, s

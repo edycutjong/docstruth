@@ -35,7 +35,7 @@ class Claim(BaseModel):
 
 class ClaimList(BaseModel):
     section: str = ""
-    claims: list[Claim] = Field(default_factory=list)
+    claims: list[Claim]  # required: an envelope such as {"action": "respond"} must not validate as an empty list
 
 
 class Step(BaseModel):

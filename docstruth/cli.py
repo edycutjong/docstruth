@@ -48,6 +48,8 @@ def _cmd_run(a: argparse.Namespace) -> int:
             sections=a.sections,
             max_calls=a.max_calls,
             with_census=not a.no_census,
+            path=a.path,
+            home=Path(a.home) if a.home else None,
         )
     if a.fail_on_invalid and (s["invalid_reported_model"] + s["invalid_reported_file"]) > 0:
         return 1
@@ -94,6 +96,10 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--pages", nargs="*", default=None, help="docs to read (default: the 3 MVP docs)")
     r.add_argument("--sections", default=None, help="evidence/g2.json-style JSON file of {doc,start,end} sections")
     r.add_argument("--max-calls", type=int, default=None, help="stop starting new sections after N LLM calls")
+    r.add_argument("--path", choices=["baseline", "fanout"], default="baseline", help="extraction path (live only)")
+    r.add_argument("--home", default=None, help="OpenMinion home root for the live agent (default <out>/.home)")
+    r.add_argument("--path", choices=["baseline", "fanout"], default="baseline", help="extraction path (live only)")
+    r.add_argument("--home", default=None, help="OpenMinion home root for the live agent (default <out>/.home)")
     r.add_argument("--out", default="out", help="output directory")
     r.add_argument("--no-census", action="store_true", help="skip the companion-CLI census")
     r.add_argument("--fail-on-invalid", action="store_true", help="exit 1 if any INVALID")
