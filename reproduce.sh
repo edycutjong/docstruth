@@ -184,7 +184,7 @@ res = {
     "replay_refused_k_by_reason": rp["refused_k_by_reason"] if rp else None,
     "replay_census": f"docs name {rp['census_named']} companion CLIs; {rp['census_start']} start on a base install" if rp else None,
     "planted_check": planted,
-    "planted_green": bool(planted and planted["verdicts_as_expected"] == len(exp)),
+    "planted_green": bool(planted and planted["planted"] >= 1 and planted["verdicts_as_expected"] == len(exp)),
 }
 json.dump(res, open(f"{out}/reproduce-summary.json", "w"), indent=1, sort_keys=True)
 print("\n== reproduce summary (out/reproduce/reproduce-summary.json) ==")

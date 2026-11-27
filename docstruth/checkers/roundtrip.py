@@ -208,6 +208,16 @@ class Roundtrip(Checker):
                             decline="no_checker",
                             decline_text=f"no probe value for '{key}' (absent from the export)",
                         )
+            if val is None:  # a string/enum probe key: never imported as null
+                return self._obs(
+                    [init, *seed_runs, r1],
+                    None,
+                    self.expected(args),
+                    h,
+                    t0,
+                    decline="no_checker",
+                    decline_text=f"no integer or boolean probe value for '{key}'",
+                )
             partial = nest(key, val)
             r2 = self._import(h, "partial.yaml", partial, force=(b == "force_replaces"))
             r3, after = self._export(h, "after.yaml")
