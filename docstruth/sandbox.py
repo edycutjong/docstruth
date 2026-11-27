@@ -1,0 +1,190 @@
+"""The sandbox every checker runs in.
+
+A docstruth-managed venv with `openminion==<version under test>` and NO extras (`uv venv` + `uv pip install`), so a result such
+as a companion CLI failing on a base install does not depend on the judge's environment. Each observation gets a fresh
+temporary HOME, `--home-root` and `--data-root`; provider credentials are scrubbed from the environment; output is redacted
+and truncated. A venv that cannot be built is reported as NOT_RUN · needs_network, never as a doc error.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .schema import SandboxInfo, Step
+
+CACHE = Path(os.environ.get("DOCSTRUTH_CACHE", Path.home() / ".cache" / "docstruth"))
+EXCERPT = 2048
+SECRET_RE = re.compile(
+    r"(sk-[A-Za-z0-9_\-]{8,}|AIza[0-9A-Za-z_\-]{20,}|gsk_[A-Za-z0-9]{12,}|xai-[A-Za-z0-9]{12,}"
+    r"|(?i:(?:api[_-]?key|token|secret|authorization)\s*[:=]\s*)[^\s'\"]{8,})"
+)
+SCRUB_SUFFIXES = ("_API_KEY", "_TOKEN", "_SECRET")
+
+
+class SandboxUnavailable(RuntimeError):
+    """The venv for the version under test could not be built (offline, PyPI down, no uv)."""
+
+
+def redact(text: str) -> str:
+    return SECRET_RE.sub("[REDACTED]", text or "")
+
+
+def excerpt(text: str, limit: int = EXCERPT) -> str:
+    text = redact(text)
+    return text if len(text) <= limit else text[: limit - 15] + "\n…[truncated]"
+
+
+@dataclass
+class Run:
+    step: Step
+    stdout: str
+    stderr: str
+    timed_out: bool
+    duration_ms: int
+
+
+@dataclass
+class Sandbox:
+    version: str
+    venv: Path
+    python: str = ""
+    extras: list[str] = field(default_factory=list)
+
+    @property
+    def bin(self) -> Path:
+        return self.venv / "bin"
+
+    def info(self) -> SandboxInfo:
+        return SandboxInfo(
+            openminion_version=self.version,
+            python=self.python,
+            extras_installed=self.extras,
+            venv_path_hash=hashlib.sha256(str(self.venv).encode()).hexdigest()[:12],
+        )
+
+    def has_script(self, name: str) -> bool:
+        return (self.bin / name).exists()
+
+    def console_scripts(self) -> list[str]:
+        """Console scripts the installed openminion distribution declares (entry_points.txt)."""
+        code = (
+            "import importlib.metadata as m, json;"
+            "print(json.dumps(sorted(e.name for e in m.distribution('openminion').entry_points"
+            " if e.group == 'console_scripts')))"
+        )
+        out = subprocess.run([str(self.bin / "python"), "-c", code], capture_output=True, text=True, timeout=60)
+        return json.loads(out.stdout or "[]")
+
+    def home(self) -> HomeRoot:
+        return HomeRoot(self)
+
+
+class HomeRoot:
+    """A fresh, throwaway HOME + OpenMinion home root + data root. One per observation."""
+
+    def __init__(self, sb: Sandbox):
+        self.sb = sb
+        self.dir = Path(tempfile.mkdtemp(prefix="docstruth-home-"))
+        self.home = self.dir / "home"
+        self.root = self.dir / "omhome"
+        self.data = self.dir / "omdata"
+        for p in (self.home, self.root, self.data):
+            p.mkdir()
+        self.id = hashlib.sha256(str(self.dir).encode()).hexdigest()[:10]
+
+    def __enter__(self) -> HomeRoot:
+        return self
+
+    def __exit__(self, *exc) -> None:
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def env(self) -> dict[str, str]:
+        env = {k: v for k, v in os.environ.items() if not k.endswith(SCRUB_SUFFIXES) and not k.startswith("OPENMINION")}
+        env.update(HOME=str(self.home), NO_COLOR="1", PYTHONDONTWRITEBYTECODE="1")
+        env["PATH"] = f"{self.sb.bin}{os.pathsep}{env.get('PATH', '')}"
+        env.pop("VIRTUAL_ENV", None)
+        return env
+
+    def om(self, *args: str, timeout: int = 120) -> Run:
+        """`openminion --home-root H --data-root D --no-interactive --no-update-check <args>`."""
+        argv = [
+            str(self.sb.bin / "openminion"),
+            "--home-root",
+            str(self.root),
+            "--data-root",
+            str(self.data),
+            "--no-interactive",
+            "--no-update-check",
+            *args,
+        ]
+        shown = ["openminion", "--home-root", "$H", "--data-root", "$D", "--no-interactive", "--no-update-check", *args]
+        return self.exec(argv, shown=shown, timeout=timeout)
+
+    def script(self, name: str, *args: str, timeout: int = 60) -> Run:
+        return self.exec([str(self.sb.bin / name), *args], shown=[name, *args], timeout=timeout)
+
+    def exec(self, argv: list[str], shown: list[str] | None = None, timeout: int = 120) -> Run:
+        t0 = time.monotonic()
+        try:
+            p = subprocess.run(argv, capture_output=True, text=True, env=self.env(), cwd=self.home, timeout=timeout)
+            code, out, err, to = p.returncode, p.stdout, p.stderr, False
+        except subprocess.TimeoutExpired as e:
+            code, to = None, True
+            out = e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
+            err = e.stderr.decode() if isinstance(e.stderr, bytes) else (e.stderr or "")
+        except FileNotFoundError as e:
+            code, out, err, to = 127, "", str(e), False
+        ms = int((time.monotonic() - t0) * 1000)
+        text = out if out.strip() else err
+        text = text.replace(str(self.dir), "$TMP")
+        step = Step(command=shown or argv, exit_code=code, stdout_excerpt=excerpt(text))
+        return Run(step=step, stdout=out, stderr=err, timed_out=to, duration_ms=ms)
+
+
+def build(version: str, python: str = "3.12", refresh: bool = False) -> Sandbox:
+    """Create (or reuse) the no-extras venv for `version` under the cache dir."""
+    venv = CACHE / "sandbox" / f"openminion-{version}-py{python}"
+    marker = venv / ".docstruth-ok"
+    if refresh and venv.exists():
+        shutil.rmtree(venv)
+    if not marker.exists():
+        uv = shutil.which("uv")
+        if not uv:
+            raise SandboxUnavailable("uv not found on PATH")
+        venv.parent.mkdir(parents=True, exist_ok=True)
+        cmds = [
+            [uv, "venv", "--quiet", "--python", python, str(venv)],
+            [uv, "pip", "install", "--quiet", "--python", str(venv / "bin" / "python"), f"openminion=={version}"],
+        ]
+        for cmd in cmds:
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+            if p.returncode != 0:
+                shutil.rmtree(venv, ignore_errors=True)
+                raise SandboxUnavailable(excerpt(p.stderr or p.stdout, 600))
+        marker.write_text(version + "\n")
+    py = subprocess.run(
+        [str(venv / "bin" / "python"), "-c", "import platform;print(platform.python_version())"],
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    return Sandbox(version=version, venv=venv, python=py, extras=_extras(venv))
+
+
+def _extras(venv: Path) -> list[str]:
+    """Extras whose marker packages are importable (expected: none). web3 marks [blockchain]."""
+    probes = {"blockchain": "web3"}
+    found = []
+    for extra, mod in probes.items():
+        code = f"import importlib.util,sys;sys.exit(0 if importlib.util.find_spec('{mod}') else 1)"
+        if subprocess.run([str(venv / "bin" / "python"), "-c", code]).returncode == 0:
+            found.append(extra)
+    return found

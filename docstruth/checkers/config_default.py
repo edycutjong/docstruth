@@ -1,0 +1,78 @@
+"""config_default(key, expected): the value of a dotted key in `config show` (JSON) right after
+`config init --provider echo` in a fresh home. A sentence about a runtime/brain default the config file does not carry is
+NOT observed here: a key missing from `config show` declines (UNCHECKABLE · no_checker), it never becomes INVALID.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+
+from ..sandbox import Sandbox
+from ..schema import Observation
+from .base import Checker, StrictArgs, grounded, norm_scalar
+
+_MISSING = object()
+
+
+class Args(StrictArgs):
+    key: str = grounded("dotted config key; its last component must be in the sentence", pattern=r"^[\w.<>-]+$")
+    expected: str = grounded("the documented default, or 'unset'")
+
+
+def lookup(cfg: object, dotted: str) -> object:
+    cur = cfg
+    for part in dotted.split("."):
+        if not isinstance(cur, dict) or part not in cur:
+            return _MISSING
+        cur = cur[part]
+    return cur
+
+
+class ConfigDefault(Checker):
+    name = "config_default"
+    kind = "default_value"
+    observes = "`openminion config show` (JSON) after `openminion config init --provider echo`, fresh home"
+    Args = Args
+
+    def expected(self, args: Args) -> str:
+        return args.expected
+
+    @staticmethod
+    def ground(args: Args, quote: str) -> list[tuple[str, str]]:
+        return [("key", args.key.split(".")[-1]), ("expected", args.expected)]
+
+    def observe(self, sb: Sandbox, args: Args) -> Observation:
+        t0 = time.monotonic()
+        with sb.home() as h:
+            r1 = h.om("config", "init", "--provider", "echo")
+            r2 = h.om("config", "show")
+            runs = [r1, r2]
+            if r1.step.exit_code != 0 or r2.step.exit_code != 0:
+                return self._obs(runs, f"exit {r1.step.exit_code}/{r2.step.exit_code}", args.expected, h, t0)
+            try:
+                cfg = json.loads(r2.stdout)
+            except ValueError:
+                return self._obs(runs, "unparseable config show output", args.expected, h, t0)
+            v = lookup(cfg, args.key)
+            if v is _MISSING:
+                return self._obs(
+                    runs,
+                    None,
+                    args.expected,
+                    h,
+                    t0,
+                    decline="no_checker",
+                    decline_text=f"'{args.key}' is not a field of `config show` on this release",
+                )
+            if isinstance(v, (dict, list)):
+                return self._obs(
+                    runs,
+                    None,
+                    args.expected,
+                    h,
+                    t0,
+                    decline="no_checker",
+                    decline_text=f"'{args.key}' is a section, not a value",
+                )
+            return self._obs(runs, norm_scalar(v), args.expected, h, t0)

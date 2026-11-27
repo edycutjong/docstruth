@@ -30,6 +30,10 @@ target-version = "py311"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 
+[tool.ruff.lint.pycodestyle]
+# the formatter wraps code at 120; docstrings and message strings may run to 130
+max-line-length = 130
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["live: needs a model provider key and network (skipped by default)"]

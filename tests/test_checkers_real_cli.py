@@ -1,0 +1,112 @@
+"""Each MVP checker family against the REAL openminion CLI in the no-extras sandbox venv of the pin."""
+
+from docstruth.checkers import REGISTRY
+from docstruth.checkers.base import norm_scalar
+from docstruth.checkers.cli_accepts import option_present
+
+
+def observe(sb, name, **args):
+    c = REGISTRY[name]
+    a = c.Args.model_validate(args)
+    o = c.observe(sb, a)
+    return c, a, o
+
+
+# ---- normalizers -----------------------------------------------------------------------------------------------------
+def test_norm_scalar():
+    assert norm_scalar(True) == "true"
+    assert norm_scalar("`False`") == "false"
+    assert norm_scalar("2,200") == "2200"
+    assert norm_scalar(None) == norm_scalar("") == "unset"
+    assert norm_scalar(6.0) == "6"
+
+
+def test_option_present_needs_an_option_line_not_prose():
+    text = "usage: x [-h] [--force]\n\nImport things. Mention --out in prose.\n  --force  Overwrite"
+    assert option_present(text, "--force")
+    assert not option_present(text, "--out")
+    assert not option_present("  --forced  x", "--force")
+
+
+# ---- provider_field ----------------------------------------------------------------------------------------------------
+def test_provider_field_reads_the_catalog(sb):
+    c, a, o = observe(sb, "provider_field", provider_id="openai", field="credential_env", expected="OPENAI_API_KEY")
+    assert o.status == "ran" and c.matches(o.observed, c.expected(a))
+    assert o.steps[0].command[-2:] == ["--list-providers", "--json"]
+
+
+def test_provider_field_unknown_provider_mismatches(sb):
+    c, a, o = observe(sb, "provider_field", provider_id="nosuchprovider", field="label", expected="x")
+    assert not c.matches(o.observed, c.expected(a)) and "no provider" in o.observed
+
+
+def test_provider_field_bool_and_list(sb):
+    c, a, o = observe(sb, "provider_field", provider_id="ollama", field="requires_credential", expected="false")
+    assert c.matches(o.observed, "false")
+    c, a, o = observe(sb, "provider_field", provider_id="ollama", field="recommended_models", expected="llama3.1")
+    assert o.observed.startswith("list:") and c.matches(o.observed, "llama3.1")
+
+
+# ---- config_default ----------------------------------------------------------------------------------------------------
+def test_config_default_value(sb):
+    c, a, o = observe(sb, "config_default", key="runtime.tool_selection.max_tools_per_turn", expected="6")
+    assert o.observed == "6" and c.matches(o.observed, "6") and not c.matches(o.observed, "7")
+    assert [s.command[-3:] for s in o.steps][0] == ["init", "--provider", "echo"]
+
+
+def test_config_default_unknown_key_declines_never_invalid(sb):
+    c, a, o = observe(sb, "config_default", key="brain.auto_fact_extraction.enabled", expected="true")
+    assert o.decline == "no_checker" and o.observed is None
+
+
+def test_config_default_section_declines(sb):
+    c, a, o = observe(sb, "config_default", key="runtime.tool_selection", expected="6")
+    assert o.decline == "no_checker"
+
+
+# ---- roundtrip ---------------------------------------------------------------------------------------------------------
+def test_roundtrip_merge_and_force(sb):
+    c, a, o = observe(sb, "roundtrip", behaviour="merge_preserves_unrelated")
+    assert o.observed == "preserved" and len(o.steps) == 3
+    c, a, o = observe(sb, "roundtrip", behaviour="force_replaces")
+    assert o.observed == "replaced"
+    assert "--force" in o.steps[1].command
+
+
+def test_roundtrip_credentials_excluded(sb):
+    c, a, o = observe(sb, "roundtrip", behaviour="credentials_excluded")
+    assert o.observed == "excluded"
+    assert "--include-secrets" in o.steps[2].command
+    assert "docstruth-canary" not in "".join(s.stdout_excerpt for s in o.steps)
+
+
+def test_roundtrip_key_survives(sb):
+    c, a, o = observe(sb, "roundtrip", behaviour="key_survives:brain.auto_fact_extraction", value='{"enabled": false}')
+    assert o.observed == "survives"
+    c, a, o = observe(sb, "roundtrip", behaviour="key_survives:runtime.tool_selection.tool_prompt_token_budget")
+    assert o.observed == "survives"
+
+
+# ---- cli_accepts -------------------------------------------------------------------------------------------------------
+def test_cli_accepts_flag_present_and_absent(sb):
+    c, a, o = observe(sb, "cli_accepts", command="openminion config export", flag="--out")
+    assert o.observed == "exit 0, flag present" and c.matches(o.observed, c.expected(a))
+    c, a, o = observe(sb, "cli_accepts", command="openminion config export", flag="--no-such-flag")
+    assert o.observed == "exit 0, flag absent"
+
+
+def test_cli_accepts_g44_sessctl_fails_on_a_base_install(sb):
+    assert sb.extras == []
+    c, a, o = observe(sb, "cli_accepts", command="sessctl")
+    assert o.observed == "exit 1: ModuleNotFoundError: No module named 'web3'"
+    assert not c.matches(o.observed, c.expected(a))
+
+
+def test_cli_accepts_companion_script_starts(sb):
+    c, a, o = observe(sb, "cli_accepts", command="telemetryctl")
+    assert o.observed == "exit 0"
+
+
+def test_cli_accepts_foreign_program_declines(sb):
+    c, a, o = observe(sb, "cli_accepts", command="ls")
+    assert o.decline == "no_checker"

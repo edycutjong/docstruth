@@ -1,0 +1,91 @@
+"""Checker contract.
+
+Each checker declares:
+- `Args`: a pydantic model; every field is tagged `grounded` (must appear in the quoted sentence: an expected value or
+  the subject) or `derived` (a checker constant the sentence never states) via `json_schema_extra={"ground": ...}`;
+- `observes`: exactly which surface it reads;
+- `normalize()`: how observed and expected values are coerced before comparison;
+- `modelled_qualifiers`: qualifiers the checker can represent (the guard refuses the rest as `qualified`);
+- `observe(sandbox, args) -> Observation`: runs in a FRESH home root each call (the two-observation rule calls it twice).
+"""
+
+from __future__ import annotations
+
+import re
+import time
+from typing import ClassVar, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from ..sandbox import HomeRoot, Run, Sandbox
+from ..schema import Observation, Step
+
+
+def grounded(desc: str = "", **kw):
+    return Field(description=desc, json_schema_extra={"ground": "grounded"}, **kw)
+
+
+def derived(desc: str = "", **kw):
+    return Field(description=desc, json_schema_extra={"ground": "derived"}, **kw)
+
+
+class StrictArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+def norm_scalar(value: object) -> str:
+    """Coerce a scalar for comparison: bools -> true/false, None -> unset, numbers without thousands separators."""
+    if value is None:
+        return "unset"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return str(int(value)) if float(value).is_integer() else str(value)
+    s = str(value).strip().strip("`'\"").strip()
+    low = s.lower()
+    if low in ("true", "false"):
+        return low
+    if low in ("unset", "none", "null", ""):
+        return "unset"
+    if re.fullmatch(r"-?\d{1,3}(,\d{3})+(\.\d+)?", s):
+        s = s.replace(",", "")
+    if re.fullmatch(r"-?\d+\.0+", s):
+        s = s.split(".")[0]
+    return s
+
+
+class Checker:
+    name: ClassVar[str]
+    kind: ClassVar[str]
+    observes: ClassVar[str]
+    Args: ClassVar[type[BaseModel]]
+    modelled_qualifiers: ClassVar[frozenset[str]] = frozenset()
+    errata_kind: ClassVar[Literal["value", "surface"]] = "value"
+
+    def observe(self, sb: Sandbox, args: BaseModel) -> Observation:  # pragma: no cover - interface
+        raise NotImplementedError
+
+    def expected(self, args: BaseModel) -> str:  # pragma: no cover - interface
+        raise NotImplementedError
+
+    def matches(self, observed: str | None, expected: str) -> bool:
+        return observed is not None and norm_scalar(observed) == norm_scalar(expected)
+
+    # helpers ---------------------------------------------------------------------------------------------------------
+    @staticmethod
+    def _obs(runs: list[Run], observed: str | None, expected: str, home: HomeRoot, t0: float, **kw) -> Observation:
+        blocked = next((r for r in runs if r.timed_out), None)
+        return Observation(
+            status="blocked" if blocked else "ran",
+            blocked_reason="timeout" if blocked else None,
+            steps=[r.step for r in runs],
+            observed=None if blocked else observed,
+            expected=expected,
+            duration_ms=int((time.monotonic() - t0) * 1000),
+            sandbox_id=home.id,
+            **kw,
+        )
+
+    @staticmethod
+    def _step_only(cmd: list[str], code: int | None, text: str) -> Step:
+        return Step(command=cmd, exit_code=code, stdout_excerpt=text)

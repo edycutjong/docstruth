@@ -1,0 +1,182 @@
+"""roundtrip(behaviour): the config round-trip fold, `config export` -> `config import [--force]` -> `config export`, diffed.
+
+Behaviours (all observed in a fresh echo-provider home):
+- merge_preserves_unrelated: import a one-key partial file WITHOUT --force; observed `preserved` when no other key changed.
+- force_replaces: import the same partial file WITH --force; observed `replaced` when keys outside it changed.
+- credentials_excluded: import a canary api_key, then a default export and an `--include-secrets` export (the control);
+  observed `excluded` when only the control carries the canary.
+- key_survives:<dotted.key>: import <key>=<probe value>; observed `survives` when the next export carries that value.
+`observed` is the normalized diff summary that the two-observation rule compares; the steps are the pasteable script.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+
+import yaml
+from pydantic import field_validator
+
+from ..sandbox import HomeRoot, Run, Sandbox
+from ..schema import Observation
+from .base import Checker, StrictArgs, derived
+
+BEHAVIOURS = ("merge_preserves_unrelated", "force_replaces", "credentials_excluded")
+EXPECTED = {"merge_preserves_unrelated": "preserved", "force_replaces": "replaced", "credentials_excluded": "excluded"}
+PROBE_KEY = "runtime.tool_selection.max_tools_per_turn"
+CANARY = "docstruth-canary-0000"
+
+
+class Args(StrictArgs):
+    behaviour: str = derived(
+        "merge_preserves_unrelated | force_replaces | credentials_excluded | key_survives:<dotted.key>"
+    )
+    value: str | None = derived("key_survives only: JSON probe value to import (default: a mutated copy)", default=None)
+
+    @field_validator("behaviour")
+    @classmethod
+    def _known(cls, v: str) -> str:
+        if v in BEHAVIOURS or (v.startswith("key_survives:") and len(v) > len("key_survives:")):
+            return v
+        raise ValueError(f"unknown behaviour {v!r}")
+
+
+def flatten(d: object, prefix: str = "") -> dict[str, object]:
+    out: dict[str, object] = {}
+    if isinstance(d, dict) and d:
+        for k, v in d.items():
+            out.update(flatten(v, f"{prefix}{k}."))
+    else:
+        out[prefix[:-1]] = d
+    return out
+
+
+def nest(dotted: str, value: object) -> dict:
+    out: dict = {}
+    cur = out
+    parts = dotted.split(".")
+    for p in parts[:-1]:
+        cur = cur.setdefault(p, {})
+    cur[parts[-1]] = value
+    return out
+
+
+def mutate(v: object) -> object:
+    if isinstance(v, bool):
+        return not v
+    if isinstance(v, int):
+        return v + 1
+    if isinstance(v, str):
+        return v + "-docstruth"
+    return None
+
+
+class Roundtrip(Checker):
+    name = "roundtrip"
+    kind = "roundtrip_behaviour"
+    observes = "`config export` -> `config import [--force]` -> `config export` in a fresh echo-provider home"
+    Args = Args
+    modelled_qualifiers = frozenset({"when", "if"})  # e.g. "Add --force only when the file should replace"
+
+    def expected(self, args: Args) -> str:
+        return "survives" if args.behaviour.startswith("key_survives:") else EXPECTED[args.behaviour]
+
+    @staticmethod
+    def ground(args: Args, quote: str) -> list[tuple[str, str]]:
+        if args.behaviour.startswith("key_survives:"):
+            return [("key", args.behaviour.split(":", 1)[1].split(".")[-1])]
+        return []
+
+    def _export(self, h: HomeRoot, name: str, *extra: str) -> tuple[Run, dict]:
+        path = h.home / name
+        r = h.om("config", "export", "--out", str(path), *extra)
+        r.step.command = [c if c != str(path) else name for c in r.step.command]
+        data = yaml.safe_load(path.read_text()) if path.exists() else {}
+        return r, (data or {})
+
+    def _import(self, h: HomeRoot, name: str, payload: dict, force: bool) -> Run:
+        path = h.home / name
+        path.write_text(yaml.safe_dump(payload, sort_keys=True))
+        r = h.om("config", "import", *(["--force"] if force else []), str(path))
+        r.step.command = [c if c != str(path) else name for c in r.step.command]
+        return r
+
+    def observe(self, sb: Sandbox, args: Args) -> Observation:
+        t0 = time.monotonic()
+        b = args.behaviour
+        with sb.home() as h:
+            init = h.om("config", "init", "--provider", "echo")
+            if init.step.exit_code != 0:
+                return self._obs([init], f"config init exit {init.step.exit_code}", self.expected(args), h, t0)
+            if b == "credentials_excluded":
+                r1 = self._import(h, "canary.yaml", nest("providers.openai.api_key", CANARY), force=False)
+                r2, plain = self._export(h, "plain.yaml")
+                r3, full = self._export(h, "full.yaml", "--include-secrets")
+                runs = [r1, r2, r3]
+                in_plain = CANARY in json.dumps(plain)
+                in_full = CANARY in json.dumps(full)
+                if not in_full:
+                    return self._obs(
+                        runs,
+                        None,
+                        "excluded",
+                        h,
+                        t0,
+                        decline="no_checker",
+                        decline_text="the canary key was not stored, so exclusion cannot be observed",
+                    )
+                return self._obs(runs, "included" if in_plain else "excluded", "excluded", h, t0)
+
+            r1, before = self._export(h, "before.yaml")
+            flat_before = flatten(before)
+            if b in ("merge_preserves_unrelated", "force_replaces"):
+                key, val = PROBE_KEY, mutate(flat_before.get(PROBE_KEY, 6))
+            else:
+                key = b.split(":", 1)[1]
+                if args.value is not None:
+                    try:
+                        val = json.loads(args.value)
+                    except ValueError:
+                        val = args.value
+                else:
+                    val = mutate(flat_before.get(key))
+                    if val is None:
+                        return self._obs(
+                            [init, r1],
+                            None,
+                            "survives",
+                            h,
+                            t0,
+                            decline="no_checker",
+                            decline_text=f"no probe value for '{key}' (absent from the export)",
+                        )
+            partial = nest(key, val)
+            r2 = self._import(h, "partial.yaml", partial, force=(b == "force_replaces"))
+            r3, after = self._export(h, "after.yaml")
+            runs = [r1, r2, r3]
+            if r2.step.exit_code != 0:
+                return self._obs(runs, f"import exit {r2.step.exit_code}", self.expected(args), h, t0)
+            flat_after = flatten(after)
+            touched = set(flatten(partial))
+            changed = sorted(
+                k
+                for k in set(flat_before) | set(flat_after)
+                if k not in touched
+                and not any(k.startswith(t + ".") for t in touched)
+                and _clean(flat_before.get(k), h) != _clean(flat_after.get(k), h)
+            )
+            if b == "merge_preserves_unrelated":
+                observed = (
+                    "preserved" if not changed else f"changed {len(changed)} unrelated keys: {', '.join(changed[:5])}"
+                )
+            elif b == "force_replaces":
+                observed = "replaced" if changed else "merged (no unrelated key changed)"
+            else:
+                got = {k: v for k, v in flat_after.items() if k in touched}
+                observed = "survives" if got == flatten(partial) else f"dropped ({json.dumps(got)[:200]})"
+            return self._obs(runs, observed, self.expected(args), h, t0)
+
+
+def _clean(v: object, h: HomeRoot) -> object:
+    return v.replace(str(h.dir), "$TMP").replace(str(Path(h.dir).resolve()), "$TMP") if isinstance(v, str) else v

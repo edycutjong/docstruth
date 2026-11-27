@@ -1,0 +1,198 @@
+"""Report schema. Pydantic models, versioned with SCHEMA_VERSION.
+
+`Claim` / `ClaimList` are what a model may propose (the `output_type`). Nothing a model returns carries a verdict or a
+proposer: docstruth sets `Verdict.proposer` after extraction, and only a checker observation can make a verdict VALID or
+INVALID (see verdict.py).
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+SCHEMA_VERSION = "1"
+
+ClaimKind = Literal[
+    "default_value", "provider_fact", "roundtrip_behaviour", "json_field", "symbol", "cli_flag", "snippet", "other"
+]
+
+
+class Claim(BaseModel):
+    """One checkable sentence, as proposed. Carries no verdict and no proposer field."""
+
+    doc: str = Field(description="doc path, e.g. docs/turn-budgets.md")
+    line: int = Field(description="1-based line where the quote starts")
+    quote: str = Field(description="verbatim text from the doc, at most 300 characters")
+    kind: ClaimKind = "other"
+    checker: str | None = Field(default=None, description="an implemented checker from list_checkers, or null")
+    args: dict[str, str] = Field(default_factory=dict, description="the checker's arguments, all strings")
+    unmappable_reason: str | None = Field(
+        default=None, description="when checker is null: guidance_or_opinion | roadmap | no_checker"
+    )
+
+
+class ClaimList(BaseModel):
+    section: str = ""
+    claims: list[Claim] = Field(default_factory=list)
+
+
+class Step(BaseModel):
+    command: list[str]
+    exit_code: int | None
+    stdout_excerpt: str = ""
+
+
+class Observation(BaseModel):
+    status: Literal["ran", "blocked"]
+    blocked_reason: Literal["credential", "quota", "portal", "network", "timeout"] | None = None
+    steps: list[Step] = Field(default_factory=list)
+    observed: str | None = None
+    expected: str = ""
+    duration_ms: int = 0
+    sandbox_id: str = ""
+    # a checker may decline after running (e.g. the key is not a field of this release): set and verdict.py honours it
+    decline: Literal["no_checker"] | None = None
+    decline_text: str = ""
+
+
+Reason = Literal[
+    "match",
+    "mismatch_reproduced",
+    "needs_credential",
+    "needs_quota",
+    "needs_portal",
+    "needs_network",
+    "provider_unavailable",
+    "flaky",
+    "no_checker",
+    "qualified",
+    "ungrounded_proposal",
+    "guidance_or_opinion",
+    "roadmap",
+    "doc_changed",
+]
+
+K_REASONS = (
+    "needs_credential",
+    "needs_quota",
+    "needs_portal",
+    "needs_network",
+    "provider_unavailable",
+    "flaky",
+    "no_checker",
+    "qualified",
+)
+NOT_CLAIM_REASONS = ("guidance_or_opinion", "roadmap")
+
+
+class Errata(BaseModel):
+    kind: Literal["value", "surface"]
+    issue_md_path: str
+    alignment_row: str
+    for_read: str | None = None
+    patch_path: str | None = None
+    patch_check: Literal["VALID", "INVALID", "n/a"] = "n/a"
+    code_fix_path: str | None = None
+    stamp: str | None = None
+
+
+class Verdict(BaseModel):
+    claim: Claim
+    claim_id: str | None = None  # gold id for proposer=file claims; None for model proposals
+    proposer: Literal["model", "file"]
+    verdict: Literal["VALID", "INVALID", "NOT_RUN", "UNCHECKABLE"]
+    reason: Reason
+    reason_text: str = ""
+    observations: list[Observation] = Field(default_factory=list)
+    errata: Errata | None = None
+    audit: Literal["confirmed", "false_positive", "pending"] | None = None
+    known_issue: str | None = None
+
+
+class SectionFailure(BaseModel):
+    doc: str
+    section: str
+    error_type: Literal["AgentOutputValidationError", "TurnTimeoutError", "ProviderError"]
+    attempts: int
+    repro: str
+    detail: str = ""
+
+
+class GuardRejection(BaseModel):
+    kind: Literal["ungrounded_proposal", "qualified"]
+    proposer: Literal["model", "file"] = "model"
+    doc: str
+    line: int
+    quote: str
+    reason: str
+    proposal_excerpt: str
+
+
+class SdkCall(BaseModel):
+    block: str
+    call: str
+    provider_id: str
+    model_id: str
+    session_id: str | None = None
+    llm_calls: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    duration_ms: int = 0
+    error_type: str | None = None
+
+
+class CensusRow(BaseModel):
+    script: str
+    named_at: str
+    command: list[str]
+    exit_code: int | None
+    stderr_excerpt: str = ""
+    verdict: Literal["starts", "fails"]
+
+
+class SandboxInfo(BaseModel):
+    openminion_version: str
+    python: str
+    extras_installed: list[str] = Field(default_factory=list)
+    venv_path_hash: str
+
+
+class SectionResult(BaseModel):
+    """Per-section extraction outcome (live runs). ok = a non-empty ClaimList with >= 1 guard-accepted claim."""
+
+    doc: str
+    section: str
+    start: int
+    end: int
+    ok: bool
+    claims: int = 0
+    guard_accepted: int = 0
+    salvaged: bool = False
+    error_type: str | None = None
+    not_reached: bool = False
+
+
+class Report(BaseModel):
+    schema_version: str = SCHEMA_VERSION
+    docstruth_version: str
+    openminion_version: str
+    docs_repo: str
+    docs_ref: str
+    docs_commit: str
+    mode: Literal["live", "proposer=file", "mixed"]
+    provider_id: str = ""
+    model_id: str = ""
+    model_calls: int = 0
+    wall_clock_s: float = 0.0
+    cost_usd: float = 0.0
+    started_at: datetime
+    verdicts: list[Verdict] = Field(default_factory=list)
+    release_delta: list[Verdict] = Field(default_factory=list)
+    census: list[CensusRow] = Field(default_factory=list)
+    sandbox: SandboxInfo
+    guard_rejections: list[GuardRejection] = Field(default_factory=list)
+    sdk_calls: list[SdkCall] = Field(default_factory=list)
+    section_failures: list[SectionFailure] = Field(default_factory=list)
+    sections: list[SectionResult] = Field(default_factory=list)

@@ -1,0 +1,87 @@
+"""cli_accepts(command, flag?): `<command> --help` exits 0 and, when a flag is given, the flag appears as an exact option
+token on a usage or option line of the help (not a prose match). `command` is an `openminion ...` subcommand path or a
+console script the installed openminion distribution declares (e.g. `sessctl`), run in the no-extras sandbox venv.
+
+A non-zero exit (e.g. `ModuleNotFoundError: No module named 'web3'` on a base install) is a SURFACE erratum: the CLI the
+doc names cannot start; it is not a wrong value.
+"""
+
+from __future__ import annotations
+
+import re
+import shlex
+import time
+
+from pydantic import field_validator
+
+from ..sandbox import Sandbox
+from ..schema import Observation
+from .base import Checker, StrictArgs, derived, grounded
+
+_OPT_LINE = re.compile(r"^\s*(usage:|-)", re.I)
+_MODNOTFOUND = re.compile(r"ModuleNotFoundError: No module named '([\w.]+)'")
+
+
+class Args(StrictArgs):
+    command: str = derived("'openminion <sub> ...' or a companion console script; grounded when no flag is given")
+    flag: str | None = grounded("the option token, e.g. --html-out", default=None, pattern=r"^--?[\w][\w-]*$")
+
+    @field_validator("command")
+    @classmethod
+    def _cmd(cls, v: str) -> str:
+        parts = shlex.split(v)
+        if not parts or not re.fullmatch(r"[\w][\w.-]*", parts[0]) or any(p.startswith("-") for p in parts[1:]):
+            raise ValueError("command must be a program name plus subcommand words (no options)")
+        return " ".join(parts)
+
+
+def option_present(help_text: str, flag: str) -> bool:
+    tok = re.compile(rf"(?<![\w-]){re.escape(flag)}(?![\w-])")
+    return any(_OPT_LINE.match(line) and tok.search(line) for line in help_text.splitlines())
+
+
+class CliAccepts(Checker):
+    name = "cli_accepts"
+    kind = "cli_flag"
+    observes = "`<command> --help` exit code and its usage/option lines, in the no-extras sandbox venv"
+    Args = Args
+    errata_kind = "surface"
+
+    def expected(self, args: Args) -> str:
+        return "exit 0, flag present" if args.flag else "exit 0"
+
+    @staticmethod
+    def ground(args: Args, quote: str) -> list[tuple[str, str]]:
+        return [("flag", args.flag)] if args.flag else [("command", args.command.split()[-1])]
+
+    def matches(self, observed: str | None, expected: str) -> bool:
+        return observed == expected
+
+    def observe(self, sb: Sandbox, args: Args) -> Observation:
+        t0 = time.monotonic()
+        prog, *sub = args.command.split()
+        with sb.home() as h:
+            if prog == "openminion":
+                r = h.om(*sub, "--help")
+            elif sb.has_script(prog) and prog in sb.console_scripts():
+                r = h.script(prog, *sub, "--help")
+            else:
+                return self._obs(
+                    [],
+                    None,
+                    self.expected(args),
+                    h,
+                    t0,
+                    decline="no_checker",
+                    decline_text=f"'{prog}' is not a console script of the installed openminion",
+                )
+            if r.step.exit_code != 0:
+                m = _MODNOTFOUND.search(r.stderr + r.stdout)
+                tail = f": ModuleNotFoundError: No module named '{m.group(1)}'" if m else ""
+                return self._obs([r], f"exit {r.step.exit_code}{tail}", self.expected(args), h, t0)
+            if args.flag:
+                present = option_present(r.stdout, args.flag)
+                return self._obs(
+                    [r], "exit 0, flag present" if present else "exit 0, flag absent", self.expected(args), h, t0
+                )
+            return self._obs([r], "exit 0", self.expected(args), h, t0)
