@@ -179,7 +179,7 @@ def make_tools(checkout: Path, tag: str):
         return json.dumps(signature(name)) if name in REGISTRY else json.dumps({"error": f"unknown checker {name}"})
 
     # min_scope="READ_ONLY": without it the action policy classes a @tool as a local write with unknown reversibility
-    # and asks for confirmation, which a headless subagent can only return as text (G2 run 1, 2026-11-27)
+    # and asks for confirmation, which a headless subagent can only return as text (first extraction-experiment run, 2026-11-27)
     return [read_lines, list_checkers, checker_signature]
 
 

@@ -8,14 +8,14 @@ Work in progress, pinned to `openminion==0.1.24`. Built: the guard, four checker
 `roundtrip`, `cli_accepts`) run in a no-extras sandbox venv, the two-observation verdict engine, `report.json` /
 `summary.json` / `report.html`, `recheck` and `score`. Not built yet: the `doctor_field`, `importable`, `snippet_runs`,
 `graph status` and `agent inspect` checkers, and the doc-patch generator (issue drafts are written; patches wait for a
-value INVALID). Two live runs on one free model: all three docs read 3 of 24 sections (`evidence/run-0.1.24-live.json`); the two-section run in
-`reproduce.sh` read 1 of 2 (`evidence/reproduce-0.1.24/`). The full README comes later.
+value INVALID). Three live runs on one free model are kept: the first read 0 of 24 sections in 74 calls (`evidence/live-attempts/`); all three docs read
+3 of 24 sections (`evidence/run-0.1.24-live.json`); the two-section run in `reproduce.sh` read 1 of 2 (`evidence/reproduce-0.1.24/`). The full README comes later.
 
 ```bash
 uv sync
-uv run pytest -q                     # 103 tests
+uv run pytest -q                     # 104 tests
 uv run python scripts/sdk_probe.py   # every SDK call on OpenMinion's built-in echo provider, no key needed
-uv run docstruth recheck --docs <openminion git checkout>   # re-check the packaged baseline: no model, no key
+uv run docstruth recheck             # re-check the packaged baseline: no model, no key (clones OpenMinion's docs into ~/.cache/docstruth)
 ./reproduce.sh                       # live run on 2 canonical sections if OPENROUTER_API_KEY is set, then the model-free replay + recheck
 ./reproduce.sh --replay              # replay + recheck only (no key; labelled proposer=file, exit 0)
 ```
@@ -33,11 +33,10 @@ between runs; the replay and `recheck` are exact.
 - Companion CLIs: the docs name 22; 21 start on a base install, `sessctl` does not (`ModuleNotFoundError: web3`, openminion 0.1.24; `evidence/v0.1.24/report.json`).
 - `docstruth recheck --openminion VERSION` re-checks the saved claims against another release with no model; a sentence that changed or vanished at
   that tag goes to `release_delta` (never INVALID; 0 at 0.1.24, `evidence/recheck-baseline-0.1.24.txt`). `--allow-known FILE` lets a run pass on
-  INVALIDs already filed upstream. `docstruth run --since REF [--merge REPORT]` reads only the sections changed since REF (`--since` and the merge
-  step are tested; `--merge` has not been run against a live model).
+  INVALIDs already filed upstream. `docstruth run --since REF [--merge REPORT]` reads only the sections changed since REF (`since_sections` and `merge_into` have unit tests; `run --since` and `--merge` have not been run end to end against a live model).
 - Not run: the historical corpus (value changes mined from the docs' git history), for lack of time.
 - `findings/building-blocks.jsonl`: OpenMinion behaviours measured on 0.1.24.
 - `upstream/issues/`: bug report drafts for OpenMinion (not filed yet).
-- `scripts/`: `bench.py` (latency, calls, claims/min of a saved run), `tracker_lookup.py` (OpenMinion issue search for each INVALID, query and date
+- `scripts/`: `summarize.py` (headline numbers of a run into `evidence/run-0.1.24.json`), `bench.py` (latency, calls, claims/min of a saved run), `tracker_lookup.py` (OpenMinion issue search for each INVALID, query and date
   recorded: `evidence/v0.1.24/tracker.json`), `make_tripwire.py` (planted falsehoods in a throwaway doc copy, used by the tests only),
   `check_submission_readiness.py`.

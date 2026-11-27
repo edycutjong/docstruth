@@ -15,7 +15,7 @@
 # completed and printed an honest sections_ok/sections_total). Neither means the run found an INVALID.
 # Counts move by a few claims between model runs (a live free model is not bit-for-bit reproducible); the replay and recheck are exact.
 set -uo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")" || exit 2
 
 MODE=live
 case "${1:-}" in
@@ -98,8 +98,15 @@ log = open('$OUT/live.log').read() if __import__('os').path.exists('$OUT/live.lo
 bad = (tot == 0) or (ok * 2 < tot) or ('quota (429)' in log)
 print('1' if bad else '0')")
   if [ "$YIELD_BAD" = 1 ]; then
+    LIVE=degraded
+    FIRST_ERR=$(python3 -I -c "
+import json
+r = json.load(open('$OUT/live/report.json'))
+f = (r.get('section_failures') or [{}])[0]
+print((f.get('error_type') or '') + ': ' + (f.get('detail') or '')[:160] if f else '')")
     echo "================================================================"
     echo " LOW LIVE YIELD (< 50% of sections read, or a 429): see sections_ok/sections_total above."
+    [ -n "${FIRST_ERR:-}" ] && echo " First section error: ${FIRST_ERR}"
     echo " Continuing with the labelled proposer=file replay; its numbers are NOT model results."
     echo "================================================================"
   fi
@@ -131,12 +138,12 @@ res = {
     "provider": prov or None,
     "model": model or None,
     "live_note": note or None,
-    "wall_clock_s": {"total": int(total_s), "live": int(live_s) if live == "ran" else None, "replay": int(replay_s), "recheck": int(recheck_s)},
+    "wall_clock_s": {"total": int(total_s), "live": int(live_s) if live in ("ran", "degraded", "failed") else None, "replay": int(replay_s), "recheck": int(recheck_s)},
     "sections_ok_of_total": f"{lv['sections_ok']} of {lv['sections_total']}" if lv else None,
     "live_claims_proposer_model": lv["claims_proposer_model"] if lv else None,
     "live_valid": lv["valid"] if lv else None,
     "live_invalid_reported_model": lv["invalid_reported_model"] if lv else None,
-    "live_green": bool(lv and lv["claims_proposer_model"] >= 1),
+    "live_green": bool(lv and lv["claims_proposer_model"] >= 1 and live == "ran"),
     "harness_green": bool(rp) and replay_rc == "0" and recheck_rc == "0",
     "replay_claims": rp["claims"] if rp else None,
     "replay_claims_per_min": round(rp["claims"] / (int(replay_s) / 60), 1) if rp and int(replay_s) else None,
@@ -152,6 +159,8 @@ json.dump(res, open(f"{out}/reproduce-summary.json", "w"), indent=1, sort_keys=T
 print("\n== reproduce summary (out/reproduce/reproduce-summary.json) ==")
 print(f"openminion {om} · live run: {live}" + (f" ({prov}:{model}, sections ok {res['sections_ok_of_total']}, model claims {res['live_claims_proposer_model']})" if lv else ""))
 print(f"live-green: {res['live_green']} · harness-green: {res['harness_green']}")
+if live in ("degraded", "failed"):
+    print(f"LIVE RUN {live.upper()}: the agent did not give a usable result; the replay numbers above are NOT model results")
 if res["harness_green"] is False:
     print("harness FAILED: the replay or the recheck exited non-zero (see out/reproduce/*.log)")
 if rp:

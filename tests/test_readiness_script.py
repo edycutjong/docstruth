@@ -73,3 +73,17 @@ def test_kitchen_words_in_tracked_code_fail(tmp_path, capsys):
     assert (
         rc == 1 and "mod.py:1: phase id in tracked text: 'P1b'" in out and "kitchen vocabulary in tracked text" in out
     )
+
+
+def test_placeholders_inside_fences_and_wider_kitchen_words_fail(tmp_path, capsys):
+    crs = _load()
+    _tree(
+        tmp_path,
+        "```\ngit clone <THIS_REPO>\n```\nSee decision.md\nand the autopilot log.\nG2 passed. We found 4 new bugs.\n",
+    )
+    rc, out = _run(crs, tmp_path, capsys)
+    assert rc == 1
+    assert "placeholder: '<THIS_REPO>'" in out
+    assert "kitchen vocabulary: 'decision.md'" in out and "kitchen vocabulary: 'autopilot'" in out
+    assert "kitchen gate id: 'G2'" in out
+    assert "number '4' next to a result word" in out

@@ -114,7 +114,7 @@ def _slip(v: Verdict, run_dir: Path, n: int) -> str:
         same = v.observations[0].observed == v.observations[1].observed
         out.append(
             f'<div class="data">observation 1 {"=" if same else "≠"} observation 2 (two fresh home roots) · observed '
-            f"{_e(v.observations[0].observed)} · documented {_e(v.observations[0].expected)}</div>"
+            f"{_e(v.observations[0].observed)} · expected {_e(v.observations[0].expected)}</div>"
         )
     if e:
         if e.stamp:

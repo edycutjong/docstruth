@@ -29,7 +29,15 @@ PLACEHOLDER = re.compile(
     r"\b(TODO|TBD|FIXME|XXX)\b|lorem ipsum|<[A-Z][A-Z0-9_ ]{2,}>|\[VIDEO[^\]]*\]|\bYOUR_[A-Z_]+", re.I
 )
 KITCHEN = [
-    (re.compile(r"Gate G2|\bQA r\d|\ba2a\b", re.I), "kitchen vocabulary"),
+    (
+        re.compile(
+            r"Gate G2|\bQA r\d|\ba2a\b|autopilot|HUMAN-TODO|hand-found|hand-labelled|decision\.md|specs?/(spec|progress)\.md|"
+            r"progress\.md|\bCI is green|\bgreen CI",
+            re.I,
+        ),
+        "kitchen vocabulary",
+    ),
+    (re.compile(r"\bG[12]\b"), "kitchen gate id"),
     (re.compile(r"\bP[0-7][a-g]?\b(?![-/\w]|\.\w)"), "phase id"),
 ]
 CLAIM_ID = re.compile(r"\bg\d+\b")
@@ -57,7 +65,7 @@ def evidence_tokens() -> set[str]:
     toks: set[str] = set()
     for base in ("evidence", "findings"):
         for p in (ROOT / base).rglob("*"):
-            if p.is_file() and p.suffix in {".json", ".jsonl", ".md", ".txt"} and p.stat().st_size < 5_000_000:
+            if p.is_file() and p.suffix in {".json", ".jsonl", ".txt"} and p.stat().st_size < 5_000_000:
                 toks.update(re.findall(r"\d[\d,]*(?:\.\d+)?", p.read_text(errors="ignore")))
     return {t.strip(",") for t in toks}
 
@@ -119,9 +127,10 @@ def main(argv: list[str] | None = None) -> int:
             live = next((x.split()[3] for x in notes if x.startswith("pytest test count")), None)
             if live and m.group(1) != live:
                 fails.append(f"{rel}: states {m.group(1)} tests, pytest collects {live}")
+        for n, line in enumerate(strip_comments(text).splitlines(), 1):  # placeholders count inside fenced blocks too
+            if m := PLACEHOLDER.search(line):
+                fails.append(f"{rel}:{n}: placeholder: {m.group(0)!r}")
         for n, line in prose_lines(text):
-            if PLACEHOLDER.search(line):
-                fails.append(f"{rel}:{n}: placeholder: {PLACEHOLDER.search(line).group(0)!r}")
             for rx, why in KITCHEN:
                 m = rx.search(line)
                 if m:
@@ -131,6 +140,13 @@ def main(argv: list[str] | None = None) -> int:
             if m:
                 fails.append(f"{rel}:{n}: bare claim id {m.group(0)!r} outside backticks")
             scrub = re.sub(r"`[^`]*`|\]\([^)]*\)|https?://\S+|\b\d+\.\d+\.\d+\b|\b20\d\d-\d\d-\d\d\b", " ", line)
+            for m1 in re.finditer(
+                r"(?<![\w./:#-])(\d)\s+(?:INVALID|VALID|new bugs?|bugs?|claims?|sections?|tests?)\b", scrub
+            ):
+                if m1.group(1) not in known:
+                    fails.append(
+                        f"{rel}:{n}: number {m1.group(1)!r} next to a result word is not in evidence/ or findings/"
+                    )
             for num in NUMBER.findall(scrub):
                 bare_num = num.strip(",")
                 if (len(bare_num.replace(",", "").replace(".", "")) >= 2 or "." in bare_num) and bare_num not in known:

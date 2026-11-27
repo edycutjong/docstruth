@@ -138,20 +138,6 @@
    "query": "retry-after 429"
   },
   {
-   "claim_id": "g44",
-   "date": "2026-11-27",
-   "hits": [
-    {
-     "number": 826,
-     "state": "open",
-     "title": "session: diff_session_branches hashes session_id/timestamps into refs and carry_forward_branch_fields drops summary refs",
-     "url": "https://github.com/openminion/openminion/issues/826"
-    }
-   ],
-   "note": "1 keyword hit(s); read each before treating one as a duplicate",
-   "query": "sessctl"
-  },
-  {
    "claim_id": null,
    "date": "2026-11-27",
    "hits": [
@@ -596,6 +582,46 @@
    ],
    "note": "2 keyword hit(s); read each before treating one as a duplicate",
    "query": "unexecutable"
+  },
+  {
+   "claim_id": "g44",
+   "date": "2026-11-27",
+   "hits": [
+    {
+     "number": 826,
+     "state": "open",
+     "title": "session: diff_session_branches hashes session_id/timestamps into refs and carry_forward_branch_fields drops summary refs",
+     "url": "https://github.com/openminion/openminion/issues/826"
+    }
+   ],
+   "note": "1 keyword hit(s); read each before treating one as a duplicate",
+   "query": "sessctl"
+  },
+  {
+   "claim_id": null,
+   "date": "2026-11-27",
+   "hits": [
+    {
+     "number": 393,
+     "state": "closed",
+     "title": "Room active agent: `add_participant` writes `active_agent_id` from a stale read, replacing a concurrent join, an explicit selection or a leave",
+     "url": "https://github.com/openminion/openminion/issues/393"
+    },
+    {
+     "number": 495,
+     "state": "closed",
+     "title": "Room selection can store an agent that has left: set_active_agent checks and writes outside the session-row lock",
+     "url": "https://github.com/openminion/openminion/issues/495"
+    },
+    {
+     "number": 239,
+     "state": "closed",
+     "title": "[0.1.3] Policy confirmation ignored, allowlist conflict, context drift, and hallucinated HTTP status on ping request",
+     "url": "https://github.com/openminion/openminion/issues/239"
+    }
+   ],
+   "note": "3 keyword hit(s); read each before treating one as a duplicate",
+   "query": "agent list"
   }
  ]
 }
