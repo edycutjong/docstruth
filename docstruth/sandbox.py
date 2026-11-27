@@ -27,6 +27,7 @@ SECRET_RE = re.compile(
     r"(sk-[A-Za-z0-9_\-]{8,}|AIza[0-9A-Za-z_\-]{20,}|gsk_[A-Za-z0-9]{12,}|xai-[A-Za-z0-9]{12,}"
     r"|(?i:(?:api[_-]?key|token|secret|authorization)\s*[:=]\s*)[^\s'\"]{8,})"
 )
+KEEP_ENV = frozenset({"PATH", "LANG", "TMPDIR", "TZ", "USER", "LOGNAME", "SHELL", "SSL_CERT_FILE", "SSL_CERT_DIR"})
 SCRUB_SUFFIXES = ("_API_KEY", "_KEY", "_TOKEN", "_SECRET", "_PASSWORD", "_CREDENTIALS")
 # never inherited: they would point the sandbox at the caller's code, config or credentials
 SCRUB_PREFIXES = ("OPENMINION", "PYTHON", "XDG_", "AWS_", "GOOGLE_", "AZURE_", "VIRTUAL_ENV", "CONDA", "UV_")
@@ -34,7 +35,9 @@ SCRUB_PREFIXES = ("OPENMINION", "PYTHON", "XDG_", "AWS_", "GOOGLE_", "AZURE_", "
 
 def clean_env(home: Path | None = None) -> dict[str, str]:
     """The environment of every sandbox process: no credentials, no PYTHONPATH/XDG/venv leakage, fixed help width."""
-    env = {k: v for k, v in os.environ.items() if not k.endswith(SCRUB_SUFFIXES) and not k.startswith(SCRUB_PREFIXES)}
+    # allowlist, not blocklist: a credential under an unforeseen name (DATABASE_URL, *_PAT, a proxy URL) never passes
+    env = {k: v for k, v in os.environ.items() if k in KEEP_ENV or k.startswith("LC_")}
+    env = {k: v for k, v in env.items() if not k.endswith(SCRUB_SUFFIXES) and not k.startswith(SCRUB_PREFIXES)}
     env.update(NO_COLOR="1", TERM="dumb", COLUMNS="80", PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1")
     env.pop("LINES", None)
     if home is not None:
