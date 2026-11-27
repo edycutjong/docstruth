@@ -19,6 +19,7 @@ NO_CRED = re.compile(
 )
 CRED = re.compile(r"\b(needs?|requires?) (a |an )?(credential|api key|key)\b", re.I)
 NEGATION = re.compile(r"\b(not|no|never|without|doesn't|don't|does not|do not)\b(\W+\w+){0,3}\W*$", re.I)
+_LIST_SEP = re.compile(r",|\s+and\s+|\s*&\s*")  # "gpt-4o and gpt-4o-mini" names two models, not one
 # `field` is derived (the sentence never names it), so the model picks it. A value whose shape cannot belong to the picked
 # field is a mis-paired proposal, not a doc error.
 SHAPES = {
@@ -65,8 +66,12 @@ class ProviderField(Checker):
             return False
         if observed.startswith("list:"):
             have = [x.strip().casefold() for x in observed.removeprefix("list:").split(",")]
-            return all(w.strip().casefold() in have for w in norm_scalar(expected).split(",") if w.strip())
-        return norm_scalar(observed).lower() == norm_scalar(expected).lower()
+            want = [w.strip().casefold() for w in _LIST_SEP.split(norm_scalar(expected)) if w.strip()]
+            return bool(want) and all(w in have for w in want)
+        o, e = norm_scalar(observed).lower(), norm_scalar(expected).lower()
+        if "://" in o and "://" in e:  # 'https://x/v1' and 'https://x/v1/' name the same endpoint
+            o, e = o.rstrip("/"), e.rstrip("/")
+        return o == e
 
     def observe(self, sb: Sandbox, args: Args) -> Observation:
         t0 = time.monotonic()
