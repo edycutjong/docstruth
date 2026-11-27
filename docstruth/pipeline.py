@@ -116,7 +116,8 @@ def judge_all(
             c = Counter(v.verdict for v in verdicts if v.claim.doc == doc)
             print(
                 f"{doc:<28} {len(its):>3} {'verdicts' if mixed else 'claims'} · VALID {c['VALID']:>2} · INVALID {c['INVALID']} · "
-                f"NOT_RUN {c['NOT_RUN']} · UNCHECKABLE {c['UNCHECKABLE']:>2}   ({time.monotonic() - t0:.0f}s)"
+                f"NOT_RUN {c['NOT_RUN']} · UNCHECKABLE {c['UNCHECKABLE']:>2}   ({time.monotonic() - t0:.0f}s)",
+                flush=True,  # stream one line per doc even when stdout is a pipe (reproduce.sh tees it)
             )
     return verdicts, rejections, info, sb
 
