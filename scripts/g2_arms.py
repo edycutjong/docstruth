@@ -282,7 +282,7 @@ def norm(s: str) -> str:
 
 
 def scratch_guard(c: dict, sec: dict) -> str | None:
-    """Minimal G2 guard: verbatim quote within ±2 lines inside the section + grounded args. Returns a refusal or None."""
+    """Minimal experiment guard: verbatim quote within ±2 lines inside the section + grounded args. Returns a refusal or None."""
     ls = doc_lines(sec["doc"])
     line = int(c.get("line") or 0)
     if not (sec["start"] <= line <= sec["end"]):

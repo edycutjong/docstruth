@@ -43,7 +43,7 @@
  ],
  "harness": "scripts/g2_arms.py (arms), scripts/g2_sections.py (sections)",
  "metric": "a section counts when >= 1 guard-accepted claim matches a gold label (same doc, |line delta| <= 2, token Jaccard >= 0.6); bar >= 3 of 4 on one controlled arm",
- "status": "pending: quota day 1 of 2 produced no model reply on any free provider",
+ "status": "pending: quota day 1 of 2 produced no validated extraction on any free provider",
  "verdict": null,
  "provider_id": null,
  "model_id": null,
@@ -58,7 +58,7 @@
  ],
  "day1": {
   "date": "2026-11-27",
-  "summary": "gemini-4-hydrogen and gemini-3-flash: 429 GenerateRequestsPerDayPerProjectPerModel-FreeTier (limit 20/day) on the first request; gemini-3.6-flash: replies took ~47 s per request, every section hit the turn timeout (90 s, then 300 s); OpenRouter google/gemma-4-31b-it:free and inclusionai/ling-3.2-flash:free: 429 'temporarily rate-limited upstream'; Groq qwen/qwen3.8-27b: 7,000 input tokens per minute, smaller than one section's turn (429 on the 3rd request)",
+  "summary": "gemini-4-hydrogen and gemini-3-flash: 429 GenerateRequestsPerDayPerProjectPerModel-FreeTier (limit 20/day) on the first request; gemini-3.6-flash: one request completed in 47.0 s, the other 13 did not complete within the 90 s / 300 s turn budget (every section timed out); OpenRouter google/gemma-4-31b-it:free and inclusionai/ling-3.2-flash:free: 429 'temporarily rate-limited upstream'; Groq qwen/qwen3.8-27b: 429 on the 3rd request of one section (input tokens per minute limit 7,000)",
   "runs": [
    {
     "file": "evidence/g2/day1/36flash-k3-baseline.json",

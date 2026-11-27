@@ -4,7 +4,7 @@
 
 ## Affected version and environment
 
-- `openminion==0.1.24` from PyPI (tag `v0.1.24`, commit `5661f65`), installed with no extras:
+- `openminion==0.1.24` from PyPI (tag `v0.1.24`, commit `a520884`), installed with no extras:
   `uv venv -p 3.12 venv && VIRTUAL_ENV=venv uv pip install openminion==0.1.24`
 - Python 3.12.13, macOS (Darwin arm64)
 - `web3` is not installed. It only comes with the `blockchain` extra (`pyproject.toml`: `blockchain = ["web3>=7,<8"]`).
@@ -18,7 +18,7 @@ uv venv -p 3.12 /tmp/om && VIRTUAL_ENV=/tmp/om uv pip install openminion==0.1.24
 
 ## Expected behavior
 
-`sessctl --help` prints usage and exits 0, like the other 19 companion CLIs listed in
+`sessctl --help` prints usage and exits 0, like the other 19 items (21 binaries) listed in
 `docs/runtime-surfaces.md` §4 "Companion operator CLIs". `sessctl` is item 10 on that list, and the doc names no extra for it.
 
 ## Actual behavior
@@ -44,7 +44,8 @@ ModuleNotFoundError: No module named 'web3'
 
 On the same base install, `--help` exits 0 for `telemetryctl`, `opsctl`, `openminiond`, `openminion-tool`, `identityctl`,
 `openminion-controlplane`, `runtimectl`, `brainctl`, `memctl`, `contextctl`, `ctxctl`, `agentregctl`, `artifactctl`,
-`openminion-controlplane-telegram`, `openminion-controlplane-slack`, `skill`, `skillctl`, `a2actl` and `rlmctl`.
+`openminion-controlplane-telegram`, `openminion-controlplane-slack`, `skill`, `skillctl`, `a2actl`, `rlmctl`, `retrievectl`
+and `policyctl`.
 
 ## Cause
 
