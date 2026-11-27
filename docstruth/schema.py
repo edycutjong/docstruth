@@ -80,6 +80,7 @@ Reason = Literal[
     "needs_network",
     "provider_unavailable",
     "flaky",
+    "harness_error",
     "no_checker",
     "qualified",
     "ungrounded_proposal",
@@ -95,6 +96,7 @@ K_REASONS = (
     "needs_network",
     "provider_unavailable",
     "flaky",
+    "harness_error",
     "no_checker",
     "qualified",
 )

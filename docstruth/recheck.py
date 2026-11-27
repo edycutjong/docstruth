@@ -12,6 +12,7 @@ REPORT defaults to the baseline packaged in docstruth/data/.
 
 from __future__ import annotations
 
+import re
 import subprocess
 import time
 from importlib import resources
@@ -26,7 +27,10 @@ LOCATE_SPAN = 6
 
 
 def baseline_path() -> Path:
-    files = sorted(p for p in resources.files("docstruth.data").iterdir() if p.name.endswith(".json"))
+    def version(p) -> tuple[int, ...]:  # baseline-v0.1.24.json; numeric, so 0.1.24 sorts after 0.1.9
+        return tuple(int(x) for x in re.findall(r"\d+", p.name))
+
+    files = sorted((p for p in resources.files("docstruth.data").iterdir() if p.name.endswith(".json")), key=version)
     if not files:
         raise FileNotFoundError("no baseline report packaged in docstruth/data/")
     return Path(str(files[-1]))
@@ -47,8 +51,8 @@ def relocate(lines: list[str], quote: str, hint: int) -> int | None:
 
 def allowed(v: Verdict, allow: list[str]) -> bool:
     """Exact match only: a claim id, `doc:line`, or the whole normalized quote (never a substring)."""
-    keys = {v.claim_id or "", f"{v.claim.doc}:{v.claim.line}", normalize(v.claim.quote)}
-    return any(a in keys or normalize(a) in keys for a in allow)
+    keys = {k for k in (v.claim_id, f"{v.claim.doc}:{v.claim.line}", normalize(v.claim.quote)) if k}
+    return any((a.strip() and a in keys) or (normalize(a) and normalize(a) in keys) for a in allow)
 
 
 def recheck(report: Report, checkout: Path, version: str | None, out: Path) -> tuple[Report, list[tuple]]:

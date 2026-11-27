@@ -11,8 +11,9 @@
 #   key present  -> live run first (at most 12 LLM calls, checked between sections: a turn already started finishes)
 #   no key       -> loud banner, then the labelled proposer=file path through the real checkers; exit 0
 #   low yield    -> a live run that reads < 50% of its sections, or hits a 429, prints a banner and continues with the replay
-# Two greens are reported separately: live-green (>= 1 model-proposed claim reached a checker verdict) and harness-green (the script
-# completed and printed an honest sections_ok/sections_total). Neither means the run found an INVALID.
+# Two greens are reported separately: live-green (>= 1 model-proposed claim reached a VALID or INVALID checker verdict) and
+# harness-green (replay + recheck completed and >= 1 replayed claim reached a checker verdict, so an offline sandbox where
+# every claim is NOT_RUN is not green). Neither means the run found an INVALID.
 # Counts move by a few claims between model runs (a live free model is not bit-for-bit reproducible); the replay and recheck are exact.
 set -uo pipefail
 cd "$(dirname "$0")" || exit 2
@@ -144,8 +145,9 @@ res = {
     "live_claims_proposer_model": lv["claims_proposer_model"] if lv else None,
     "live_valid": lv["valid"] if lv else None,
     "live_invalid_reported_model": lv["invalid_reported_model"] if lv else None,
-    "live_green": bool(lv and lv["claims_proposer_model"] >= 1 and live == "ran"),
-    "harness_green": bool(rp) and replay_rc == "0" and recheck_rc == "0",
+    # a green needs a checker verdict, not just a claim: an offline sandbox makes every claim NOT_RUN and must not be green
+    "live_green": bool(lv and live == "ran" and lv["valid"] + lv["invalid_reported_model"] >= 1),
+    "harness_green": bool(rp) and replay_rc == "0" and recheck_rc == "0" and rp["valid"] + rp["invalid_reported_file"] >= 1,
     "replay_claims": rp["claims"] if rp else None,
     "replay_claims_per_min": round(rp["claims"] / (int(replay_s) / 60), 1) if rp and int(replay_s) else None,
     "replay_valid": rp["valid"] if rp else None,

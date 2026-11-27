@@ -19,6 +19,7 @@ BLOCKED_REASON = {
     "portal": "needs_portal",
     "network": "needs_network",
     "timeout": "flaky",
+    "harness": "harness_error",  # a deterministic non-zero exit or unparseable output: reproducible, not flaky
 }
 # fixed text per guard reason: the proposer's own unmappable_reason string is never copied into the report
 UNMAPPED_TEXT = {

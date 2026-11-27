@@ -43,7 +43,8 @@ def build(v: Verdict, n: int, out: Path, version: str, docs_ref: str) -> Errata:
         else f"per `{where}`"
     )
     stamp = "proposer=file · claims-file" if v.proposer == "file" else None
-    row = f"| {v.claim.quote.strip()[:120]} | {o.observed} (openminion {version}) | {where} | INVALID ({kind}) |"
+    cell = v.claim.quote.strip()[:120].replace("|", "\\|")  # a table-row quote must not break the alignment table
+    row = f"| {cell} | {o.observed} (openminion {version}) | {where} | INVALID ({kind}) |"
     issue = issues / f"{slug}.md"
     issue.write_text(
         f"# Docs vs release: {v.claim.quote.strip()[:80]}\n\n"

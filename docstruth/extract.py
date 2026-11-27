@@ -83,6 +83,8 @@ def parse_model(spec: str) -> tuple[str, str]:
 
 def prepare_home(provider: str, model: str, home: Path) -> Live:
     """A project-local OpenMinion home configured for `provider`/`model` (setup runs once; the key stays in env)."""
+    # one home per provider+model: a setup cached for another provider must never answer for this one
+    home = home / re.sub(r"[^\w.-]+", "_", f"{provider}-{model}")
     home.mkdir(parents=True, exist_ok=True)
     if not (home / ".openminion" / "agents.json").exists():
         exe = Path(sys.executable).with_name("openminion")

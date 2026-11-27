@@ -101,7 +101,7 @@ def judge_all(
                         proposer=it.proposer,
                         claim_id=it.claim_id,
                         verdict="NOT_RUN",
-                        reason="flaky",
+                        reason="harness_error",
                         reason_text=f"checker raised {type(e).__name__}: {str(e)[:200]}",
                     ),
                     None,
@@ -145,7 +145,9 @@ def summarize(r: Report) -> dict:
         "invalid_reported_model": sum(v.proposer == "model" for v in inv),
         "invalid_reported_file": sum(v.proposer == "file" for v in inv),
         # null until an audit pass sets Verdict.audit (never a silent 0)
-        "invalid_confirmed": sum(v.audit == "confirmed" for v in inv) if any(v.audit for v in vs) else None,
+        "invalid_confirmed": (
+            sum(v.audit == "confirmed" for v in inv) if any(v.audit not in (None, "pending") for v in vs) else None
+        ),
         "invalid_new": sum(v.known_issue is None for v in inv) if r.tracker_checked else None,
         "invalid_known": sum(v.known_issue is not None for v in inv) if r.tracker_checked else None,
         "refused_k": sum(reasons[k] for k in K_REASONS),
