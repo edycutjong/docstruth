@@ -323,16 +323,17 @@ def _command_form(args, raw_quote: str, lines: list[str], line_no: int) -> str |
     becoming 'flag absent'. Options and option values ('--agent-id x') may follow; any other bare word refuses."""
     words = args.command.lower().split()
     sub = " ".join(words[1:] if words[0] == "openminion" and len(words) > 1 else words)
-    cands = [(normalize(t).lower(), False) for t in _CODE_SPAN.findall(raw_quote)]
+    spans = [normalize(t) for t in _CODE_SPAN.findall(raw_quote)]
+    cands = [(t, False) for t in spans]  # original case: an all-caps word is a placeholder (NAME), not a subcommand
     if _fence_opened_at(lines, line_no):
-        cands.append((normalize(_shell_command(lines, line_no)).lower(), False))
-    ql = normalize(_CODE_SPAN.sub(" | ", raw_quote)).lower()  # prose only: a code span is judged as written above
-    if _grounded_in(" ".join(words), ql) and words[0] == "openminion":
+        cands.append((normalize(_shell_command(lines, line_no)), False))
+    ql = normalize(_CODE_SPAN.sub(" | ", raw_quote))  # prose only: a code span is judged as written above
+    if _grounded_in(" ".join(words), ql.lower()) and words[0] == "openminion":
         cands.append((ql, True))  # spelled out in prose: where the command ends is unknown unless the flag follows
     starts = []  # (text, end of the command words, prose?) where the words START the written command
     for t, prose in cands:
-        for m in re.finditer(rf"(?<![\w-]){re.escape(sub)}(?![\w-])", t):
-            before = [tok for tok in t[: m.start()].split() if not tok.startswith("-")]
+        for m in re.finditer(rf"(?<![\w-]){re.escape(sub)}(?![\w-])", t, re.I):
+            before = [tok for tok in t[: m.start()].lower().split() if not tok.startswith("-")]
             if not before or before[-1] in ("openminion", "$") or words[0] != "openminion":
                 starts.append((t, m.end(), prose))
     if not starts:
@@ -340,17 +341,24 @@ def _command_form(args, raw_quote: str, lines: list[str], line_no: int) -> str |
             f"'{args.command}' is not written as a command in the sentence (code span, code block or 'openminion ...')"
         )
     flag = (args.flag or "").lower()
-    ok = False
+    ok = flag_here = False
     for t, end, prose in starts:
         rest = t[end:]
-        k = re.search(rf"(?<![\w-]){re.escape(flag)}(?![\w-])", rest) if flag else None
+        k = re.search(rf"(?<![\w-]){re.escape(flag)}(?![\w-])", rest, re.I) if flag else None
         toks = (rest[: k.start()] if k else rest).split()
         if prose and k is None:
             toks = toks[:1]  # in prose the command ends at the first word that cannot extend it ('... init to create')
         prev, stray = "", False
         for tok in toks:
             word = tok.rstrip(".,;:!?)")
-            if _BARE_WORD.fullmatch(word) and not prev.startswith("-") and not (prose and word in _PROSE_WORDS):
+            placeholder = word.isupper() or word[:1] in "<[{$"
+            low = word.lower()
+            if (
+                _BARE_WORD.fullmatch(low)
+                and not placeholder
+                and not prev.startswith("-")
+                and not (prose and low in _PROSE_WORDS)
+            ):
                 stray = True
                 break
             prev = tok
@@ -358,14 +366,22 @@ def _command_form(args, raw_quote: str, lines: list[str], line_no: int) -> str |
             return (
                 f"the written command continues past '{sub}'; testing the shorter command would test another help page"
             )
-        ok = True
+        ok, flag_here = True, flag_here or k is not None
+    if ok and flag and not flag_here:
+        # the flag is not written after this command: accept it only as a standalone option span ('use `--x` with
+        # `openminion y`'), never when it sits inside another written command ('`openminion run --force`')
+        with_flag = [s for s in spans if re.search(rf"(?<![\w-]){re.escape(flag)}(?![\w-])", s, re.I)]
+        if not with_flag or any(not s.lstrip().startswith("-") for s in with_flag):
+            return f"{args.flag} is not written with '{sub}'; it may belong to another command"
     return None if ok else f"the written command continues past '{sub}'"
 
 
 # words that end a command spelled out in prose ('run openminion config init to create the file')
 _PROSE_WORDS = frozenset(
     "to and or with for the a an then in on at from first again once before after when if is are was will can should "
-    "must may it this that which as by of so but until while without into now here there command".split()
+    "must may it this that which as by of so but until while without into now here there command creates writes prints "
+    "shows starts runs opens lists returns exits reads saves accepts takes needs requires prompts uses generates "
+    "launches stops installs checks".split()
 )
 
 
