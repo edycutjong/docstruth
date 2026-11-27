@@ -30,15 +30,19 @@ exit=1
 ```
 
 `--verbosity verbose` before the subcommand printed the same single line (no traceback) in our run.
-`agent inspect --agent-id openminion --json` on the same home exits 0 but prints `"ok": false`.
+`agent inspect --agent-id openminion --json` on the same home also exits 1 and prints:
+
+```
+{"error":{"code":"INTERNAL_ERROR","hint":"rerun with --verbosity verbose for a traceback","message":"OperationalError: no such table: daemon_registry"},"ok":false}
+```
 
 ## Impact
 
 A new user's first look at their agents fails with an internal error that names a database table, not the missing step.
 `README.md:95` at v0.1.24 points readers at `openminion agent inspect --agent-id default --json`. On a fresh config the
-agent id is `openminion`, and `default` is not registered.
+agent id is `openminion`; `default` is not a configured agent id (`agents.json` lists only `openminion`).
 
 ## Logs (secrets removed)
 
-The two command outputs above are the full logs. Tracker search on 2026-11-27: `daemon_registry` found no issue;
+The `agent list` output and the `agent inspect` JSON above are the full logs. Tracker search on 2026-11-27: `daemon_registry` found no issue;
 `agent list` found #393, #495, #239, none about this error.

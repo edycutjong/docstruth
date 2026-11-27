@@ -39,6 +39,22 @@ ARGS: dict[str, tuple[str, dict[str, str]]] = {
     "t4-03": ("roundtrip", {"behaviour": "key_survives:brain.auto_fact_extraction", "value": '{"enabled": false}'}),
 }
 
+# Labels whose gold checker family IS implemented but whose sentence needs a behaviour the MVP checkers do not observe
+# (a file mode, a resolved path, a readiness value, a rejected legacy command, a source-only constant). They are NOT
+# converted: feeding them as unmapped claims would count them as "refused for cause" (K) when the gap is ours.
+NOT_CONVERTED = {
+    "g11": "path of agents.json under --home-root (needs a path-observing checker)",
+    "g12": "config path resolution in cwd (needs a path-observing checker)",
+    "g16": "status readiness output value overall=demo (needs a readiness checker)",
+    "g17": "structure of a fresh agents.json (needs a structure checker)",
+    "g20": "file modes 0700/0600 after setup (needs a file-mode checker)",
+    "g22": "cortensor-portal timeout 480 s is in source only, not in the catalog JSON",
+    "g23": "legacy setup id resolution (needs a setup-run checker)",
+    "g34": "setup pattern for several providers (needs a setup-run checker)",
+    "g35": "no remote request by default (needs a network-observing checker)",
+    "g40": "retired commands are rejected (needs an expected-failure checker)",
+}
+
 KIND = {
     "config_default": "default_value",
     "provider_field": "provider_fact",
@@ -68,11 +84,17 @@ def convert(lab: dict) -> dict:
 
 
 def main() -> int:
-    rows = [convert(lab) for lab in labels()]
+    labs = labels()
+    rows = [convert(lab) for lab in labs if lab["id"] not in NOT_CONVERTED]
+    skipped = ROOT / f"evidence/gold/claims-file-{TAG}.not-converted.json"
+    skipped.write_text(json.dumps(NOT_CONVERTED, indent=1, sort_keys=True) + "\n")
     path = ROOT / f"evidence/gold/claims-file-{TAG}.jsonl"
     path.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows))
     mapped = sum(r["claim"]["checker"] is not None for r in rows)
-    print(f"{path.relative_to(ROOT)}: {len(rows)} claims, {mapped} with a checker, {len(rows) - mapped} unmapped")
+    print(
+        f"{path.relative_to(ROOT)}: {len(rows)} claims, {mapped} with a checker, {len(rows) - mapped} unmapped; "
+        f"{len(NOT_CONVERTED)} labels not converted (listed in {skipped.name})"
+    )
     return 0
 
 

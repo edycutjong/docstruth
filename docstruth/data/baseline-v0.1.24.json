@@ -9,9 +9,9 @@
  "provider_id": "",
  "model_id": "",
  "model_calls": 0,
- "wall_clock_s": 79.2,
+ "wall_clock_s": 39.0,
  "cost_usd": 0.0,
- "started_at": "2026-11-27T01:29:29.967957Z",
+ "started_at": "2026-11-27T01:46:30.488799Z",
  "verdicts": [
   {
    "claim": {
@@ -71,8 +71,8 @@
      ],
      "observed": "6",
      "expected": "6",
-     "duration_ms": 3243,
-     "sandbox_id": "7b6b44f0da",
+     "duration_ms": 1545,
+     "sandbox_id": "41707b15df",
      "decline": null,
      "decline_text": ""
     }
@@ -139,8 +139,8 @@
      ],
      "observed": "600",
      "expected": "600",
-     "duration_ms": 2820,
-     "sandbox_id": "38d35156c3",
+     "duration_ms": 1426,
+     "sandbox_id": "489c4314ca",
      "decline": null,
      "decline_text": ""
     }
@@ -227,8 +227,8 @@
      ],
      "observed": "160",
      "expected": "160",
-     "duration_ms": 2825,
-     "sandbox_id": "c52e2113f6",
+     "duration_ms": 1425,
+     "sandbox_id": "9ed629b75a",
      "decline": null,
      "decline_text": ""
     }
@@ -275,7 +275,7 @@
         "echo"
        ],
        "exit_code": 0,
-       "stdout_excerpt": "Initialized config at /private$TMP/omhome/.openminion/agents.json (storage: /private$TMP/omdata/state/openminion.db)\n"
+       "stdout_excerpt": "Initialized config at $TMP/omhome/.openminion/agents.json (storage: $TMP/omdata/state/openminion.db)\n"
       },
       {
        "command": [
@@ -295,8 +295,8 @@
      ],
      "observed": "0",
      "expected": "0",
-     "duration_ms": 2798,
-     "sandbox_id": "0abecf596f",
+     "duration_ms": 1421,
+     "sandbox_id": "5c6ea34361",
      "decline": null,
      "decline_text": ""
     }
@@ -484,8 +484,8 @@
      ],
      "observed": "survives",
      "expected": "survives",
-     "duration_ms": 8324,
-     "sandbox_id": "32e6bc91bc",
+     "duration_ms": 4061,
+     "sandbox_id": "a648b90d7c",
      "decline": null,
      "decline_text": ""
     }
@@ -757,26 +757,6 @@
   {
    "claim": {
     "doc": "docs/getting-started.md",
-    "line": 63,
-    "quote": "`<OPENMINION_HOME>/.openminion/agents.json`",
-    "kind": "other",
-    "checker": null,
-    "args": {},
-    "unmappable_reason": "no_checker"
-   },
-   "claim_id": "g11",
-   "proposer": "file",
-   "verdict": "UNCHECKABLE",
-   "reason": "no_checker",
-   "reason_text": "no_checker",
-   "observations": [],
-   "errata": null,
-   "audit": null,
-   "known_issue": null
-  },
-  {
-   "claim": {
-    "doc": "docs/getting-started.md",
     "line": 65,
     "quote": "selected by pressing\nEnter",
     "kind": "other",
@@ -785,26 +765,6 @@
     "unmappable_reason": "no_checker"
    },
    "claim_id": "g38",
-   "proposer": "file",
-   "verdict": "UNCHECKABLE",
-   "reason": "no_checker",
-   "reason_text": "no_checker",
-   "observations": [],
-   "errata": null,
-   "audit": null,
-   "known_issue": null
-  },
-  {
-   "claim": {
-    "doc": "docs/getting-started.md",
-    "line": 77,
-    "quote": "use `./.openminion/agents.json` when",
-    "kind": "other",
-    "checker": null,
-    "args": {},
-    "unmappable_reason": "no_checker"
-   },
-   "claim_id": "g12",
    "proposer": "file",
    "verdict": "UNCHECKABLE",
    "reason": "no_checker",
@@ -892,8 +852,8 @@
      ],
      "observed": "require_confirm",
      "expected": "require_confirm",
-     "duration_ms": 2909,
-     "sandbox_id": "8035777083",
+     "duration_ms": 1399,
+     "sandbox_id": "51d5ea83e9",
      "decline": null,
      "decline_text": ""
     }
@@ -964,52 +924,12 @@
      ],
      "observed": "exit 0, flag present",
      "expected": "exit 0, flag present",
-     "duration_ms": 176,
-     "sandbox_id": "4441792558",
+     "duration_ms": 137,
+     "sandbox_id": "c54a12af86",
      "decline": null,
      "decline_text": ""
     }
    ],
-   "errata": null,
-   "audit": null,
-   "known_issue": null
-  },
-  {
-   "claim": {
-    "doc": "docs/getting-started.md",
-    "line": 206,
-    "quote": "`openminion status readiness` therefore reports `overall=demo`",
-    "kind": "other",
-    "checker": null,
-    "args": {},
-    "unmappable_reason": "no_checker"
-   },
-   "claim_id": "g16",
-   "proposer": "file",
-   "verdict": "UNCHECKABLE",
-   "reason": "no_checker",
-   "reason_text": "no_checker",
-   "observations": [],
-   "errata": null,
-   "audit": null,
-   "known_issue": null
-  },
-  {
-   "claim": {
-    "doc": "docs/getting-started.md",
-    "line": 222,
-    "quote": "`openminion config init` writes `providers.<id>` once",
-    "kind": "other",
-    "checker": null,
-    "args": {},
-    "unmappable_reason": "no_checker"
-   },
-   "claim_id": "g17",
-   "proposer": "file",
-   "verdict": "UNCHECKABLE",
-   "reason": "no_checker",
-   "reason_text": "no_checker",
-   "observations": [],
    "errata": null,
    "audit": null,
    "known_issue": null
@@ -1057,8 +977,8 @@
      ],
      "observed": "OPENAI_API_KEY",
      "expected": "OPENAI_API_KEY",
-     "duration_ms": 318,
-     "sandbox_id": "34bc2b1f0d",
+     "duration_ms": 206,
+     "sandbox_id": "403bf3fbd8",
      "decline": null,
      "decline_text": ""
     }
@@ -1110,32 +1030,12 @@
      ],
      "observed": "MINIMAX_API_KEY",
      "expected": "MINIMAX_API_KEY",
-     "duration_ms": 317,
-     "sandbox_id": "4cb03192eb",
+     "duration_ms": 206,
+     "sandbox_id": "29d084357d",
      "decline": null,
      "decline_text": ""
     }
    ],
-   "errata": null,
-   "audit": null,
-   "known_issue": null
-  },
-  {
-   "claim": {
-    "doc": "docs/getting-started.md",
-    "line": 236,
-    "quote": "setup-created config files are owner-only `0600`",
-    "kind": "other",
-    "checker": null,
-    "args": {},
-    "unmappable_reason": "no_checker"
-   },
-   "claim_id": "g20",
-   "proposer": "file",
-   "verdict": "UNCHECKABLE",
-   "reason": "no_checker",
-   "reason_text": "no_checker",
-   "observations": [],
    "errata": null,
    "audit": null,
    "known_issue": null
@@ -1151,46 +1051,6 @@
     "unmappable_reason": "no_checker"
    },
    "claim_id": "g21",
-   "proposer": "file",
-   "verdict": "UNCHECKABLE",
-   "reason": "no_checker",
-   "reason_text": "no_checker",
-   "observations": [],
-   "errata": null,
-   "audit": null,
-   "known_issue": null
-  },
-  {
-   "claim": {
-    "doc": "docs/getting-started.md",
-    "line": 255,
-    "quote": "OpenMinion defaults its existing provider\ntimeout to 480 seconds",
-    "kind": "other",
-    "checker": null,
-    "args": {},
-    "unmappable_reason": "no_checker"
-   },
-   "claim_id": "g22",
-   "proposer": "file",
-   "verdict": "UNCHECKABLE",
-   "reason": "no_checker",
-   "reason_text": "no_checker",
-   "observations": [],
-   "errata": null,
-   "audit": null,
-   "known_issue": null
-  },
-  {
-   "claim": {
-    "doc": "docs/getting-started.md",
-    "line": 276,
-    "quote": "The legacy setup ID `cortensor`\nresolves only to this direct path.",
-    "kind": "other",
-    "checker": null,
-    "args": {},
-    "unmappable_reason": "no_checker"
-   },
-   "claim_id": "g23",
    "proposer": "file",
    "verdict": "UNCHECKABLE",
    "reason": "no_checker",
@@ -1243,8 +1103,8 @@
      ],
      "observed": "false",
      "expected": "false",
-     "duration_ms": 349,
-     "sandbox_id": "8738c043ee",
+     "duration_ms": 207,
+     "sandbox_id": "eabb064ea1",
      "decline": null,
      "decline_text": ""
     }
@@ -1266,230 +1126,6 @@
     "unmappable_reason": null
    },
    "claim_id": "g28",
-   "proposer": "file",
-   "verdict": "VALID",
-   "reason": "match",
-   "reason_text": "observed 'excluded'",
-   "observations": [
-    {
-     "status": "ran",
-     "blocked_reason": null,
-     "steps": [
-      {
-       "command": [
-        "openminion",
-        "--home-root",
-        "$H",
-        "--data-root",
-        "$D",
-        "--no-interactive",
-        "--no-update-check",
-        "config",
-        "import",
-        "canary.yaml"
-       ],
-       "exit_code": 0,
-       "stdout_excerpt": "Imported config from /private$TMP/home/canary.yaml to /private$TMP/omhome/.openminion/agents.json (merged). Provider env vars still override stored values.\n"
-      },
-      {
-       "command": [
-        "openminion",
-        "--home-root",
-        "$H",
-        "--data-root",
-        "$D",
-        "--no-interactive",
-        "--no-update-check",
-        "config",
-        "export",
-        "--out",
-        "plain.yaml"
-       ],
-       "exit_code": 0,
-       "stdout_excerpt": "Exported config to /private$TMP/home/plain.yaml without embedded secrets; env vars remain authoritative.\n"
-      },
-      {
-       "command": [
-        "openminion",
-        "--home-root",
-        "$H",
-        "--data-root",
-        "$D",
-        "--no-interactive",
-        "--no-update-check",
-        "config",
-        "export",
-        "--out",
-        "full.yaml",
-        "--include-secrets"
-       ],
-       "exit_code": 0,
-       "stdout_excerpt": "Exported config to /private$TMP/home/full.yaml (including secrets).\n"
-      }
-     ],
-     "observed": "excluded",
-     "expected": "excluded",
-     "duration_ms": 8276,
-     "sandbox_id": "ea47d2f50e",
-     "decline": null,
-     "decline_text": ""
-    }
-   ],
-   "errata": null,
-   "audit": null,
-   "known_issue": null
-  },
-  {
-   "claim": {
-    "doc": "docs/getting-started.md",
-    "line": 305,
-    "quote": "openminion config export --out openminion-config.yaml",
-    "kind": "cli_flag",
-    "checker": "cli_accepts",
-    "args": {
-     "command": "openminion config export",
-     "flag": "--out"
-    },
-    "unmappable_reason": null
-   },
-   "claim_id": "g25",
-   "proposer": "file",
-   "verdict": "VALID",
-   "reason": "match",
-   "reason_text": "observed 'exit 0, flag present'",
-   "observations": [
-    {
-     "status": "ran",
-     "blocked_reason": null,
-     "steps": [
-      {
-       "command": [
-        "openminion",
-        "--home-root",
-        "$H",
-        "--data-root",
-        "$D",
-        "--no-interactive",
-        "--no-update-check",
-        "config",
-        "export",
-        "--help"
-       ],
-       "exit_code": 0,
-       "stdout_excerpt": "usage: openminion config export [-h] [--out OUTPUT] [--include-secrets]\n\noptions:\n  -h, --help            show this help message and exit\n  --out OUTPUT, --output OUTPUT\n                        Output file path (default: stdout)\n  --include-secrets     Include config-stored secrets in the exported file\n"
-      }
-     ],
-     "observed": "exit 0, flag present",
-     "expected": "exit 0, flag present",
-     "duration_ms": 166,
-     "sandbox_id": "2581ca6287",
-     "decline": null,
-     "decline_text": ""
-    }
-   ],
-   "errata": null,
-   "audit": null,
-   "known_issue": null
-  },
-  {
-   "claim": {
-    "doc": "docs/getting-started.md",
-    "line": 318,
-    "quote": "Add `--force` only when the imported file should replace, rather than merge",
-    "kind": "roundtrip_behaviour",
-    "checker": "roundtrip",
-    "args": {
-     "behaviour": "force_replaces"
-    },
-    "unmappable_reason": null
-   },
-   "claim_id": "g26",
-   "proposer": "file",
-   "verdict": "VALID",
-   "reason": "match",
-   "reason_text": "observed 'replaced'",
-   "observations": [
-    {
-     "status": "ran",
-     "blocked_reason": null,
-     "steps": [
-      {
-       "command": [
-        "openminion",
-        "--home-root",
-        "$H",
-        "--data-root",
-        "$D",
-        "--no-interactive",
-        "--no-update-check",
-        "config",
-        "export",
-        "--out",
-        "before.yaml"
-       ],
-       "exit_code": 0,
-       "stdout_excerpt": "Exported config to /private$TMP/home/before.yaml without embedded secrets; env vars remain authoritative.\n"
-      },
-      {
-       "command": [
-        "openminion",
-        "--home-root",
-        "$H",
-        "--data-root",
-        "$D",
-        "--no-interactive",
-        "--no-update-check",
-        "config",
-        "import",
-        "--force",
-        "partial.yaml"
-       ],
-       "exit_code": 0,
-       "stdout_excerpt": "Imported config from /private$TMP/home/partial.yaml to /private$TMP/omhome/.openminion/agents.json (replaced). Provider env vars still override stored values.\n"
-      },
-      {
-       "command": [
-        "openminion",
-        "--home-root",
-        "$H",
-        "--data-root",
-        "$D",
-        "--no-interactive",
-        "--no-update-check",
-        "config",
-        "export",
-        "--out",
-        "after.yaml"
-       ],
-       "exit_code": 0,
-       "stdout_excerpt": "Exported config to /private$TMP/home/after.yaml without embedded secrets; env vars remain authoritative.\n"
-      }
-     ],
-     "observed": "replaced",
-     "expected": "replaced",
-     "duration_ms": 5714,
-     "sandbox_id": "ed914d26fa",
-     "decline": null,
-     "decline_text": ""
-    }
-   ],
-   "errata": null,
-   "audit": null,
-   "known_issue": null
-  },
-  {
-   "claim": {
-    "doc": "docs/getting-started.md",
-    "line": 319,
-    "quote": "Credentials are not included in a normal export",
-    "kind": "roundtrip_behaviour",
-    "checker": "roundtrip",
-    "args": {
-     "behaviour": "credentials_excluded"
-    },
-    "unmappable_reason": null
-   },
-   "claim_id": "g27",
    "proposer": "file",
    "verdict": "VALID",
    "reason": "match",
@@ -1553,8 +1189,232 @@
      ],
      "observed": "excluded",
      "expected": "excluded",
-     "duration_ms": 8197,
-     "sandbox_id": "5af6038580",
+     "duration_ms": 3902,
+     "sandbox_id": "a052944771",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 305,
+    "quote": "openminion config export --out openminion-config.yaml",
+    "kind": "cli_flag",
+    "checker": "cli_accepts",
+    "args": {
+     "command": "openminion config export",
+     "flag": "--out"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "g25",
+   "proposer": "file",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed 'exit 0, flag present'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "export",
+        "--help"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "usage: openminion config export [-h] [--out OUTPUT] [--include-secrets]\n\noptions:\n  -h, --help            show this help message and exit\n  --out OUTPUT, --output OUTPUT\n                        Output file path (default: stdout)\n  --include-secrets     Include config-stored secrets in the exported file\n"
+      }
+     ],
+     "observed": "exit 0, flag present",
+     "expected": "exit 0, flag present",
+     "duration_ms": 135,
+     "sandbox_id": "94eae2df71",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 318,
+    "quote": "Add `--force` only when the imported file should replace, rather than merge",
+    "kind": "roundtrip_behaviour",
+    "checker": "roundtrip",
+    "args": {
+     "behaviour": "force_replaces"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "g26",
+   "proposer": "file",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed 'replaced'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "export",
+        "--out",
+        "before.yaml"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Exported config to $TMP/home/before.yaml without embedded secrets; env vars remain authoritative.\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "import",
+        "--force",
+        "partial.yaml"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Imported config from $TMP/home/partial.yaml to $TMP/omhome/.openminion/agents.json (replaced). Provider env vars still override stored values.\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "export",
+        "--out",
+        "after.yaml"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Exported config to $TMP/home/after.yaml without embedded secrets; env vars remain authoritative.\n"
+      }
+     ],
+     "observed": "replaced",
+     "expected": "replaced",
+     "duration_ms": 2812,
+     "sandbox_id": "e23eb11db8",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 319,
+    "quote": "Credentials are not included in a normal export",
+    "kind": "roundtrip_behaviour",
+    "checker": "roundtrip",
+    "args": {
+     "behaviour": "credentials_excluded"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "g27",
+   "proposer": "file",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed 'excluded'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "import",
+        "canary.yaml"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Imported config from /private$TMP/home/canary.yaml to /private$TMP/omhome/.openminion/agents.json (merged). Provider env vars still override stored values.\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "export",
+        "--out",
+        "plain.yaml"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Exported config to /private$TMP/home/plain.yaml without embedded secrets; env vars remain authoritative.\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "export",
+        "--out",
+        "full.yaml",
+        "--include-secrets"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Exported config to /private$TMP/home/full.yaml (including secrets).\n"
+      }
+     ],
+     "observed": "excluded",
+     "expected": "excluded",
+     "duration_ms": 4053,
+     "sandbox_id": "813faec42e",
      "decline": null,
      "decline_text": ""
     }
@@ -1804,52 +1664,12 @@
      ],
      "observed": "exit 0, flag present",
      "expected": "exit 0, flag present",
-     "duration_ms": 321,
-     "sandbox_id": "20232ff85a",
+     "duration_ms": 214,
+     "sandbox_id": "f6ff655634",
      "decline": null,
      "decline_text": ""
     }
    ],
-   "errata": null,
-   "audit": null,
-   "known_issue": null
-  },
-  {
-   "claim": {
-    "doc": "docs/getting-started.md",
-    "line": 400,
-    "quote": "The same pattern works for `kimi`, `zai`, `zai-coding`, and `deepseek`",
-    "kind": "other",
-    "checker": null,
-    "args": {},
-    "unmappable_reason": "no_checker"
-   },
-   "claim_id": "g34",
-   "proposer": "file",
-   "verdict": "UNCHECKABLE",
-   "reason": "no_checker",
-   "reason_text": "no_checker",
-   "observations": [],
-   "errata": null,
-   "audit": null,
-   "known_issue": null
-  },
-  {
-   "claim": {
-    "doc": "docs/getting-started.md",
-    "line": 404,
-    "quote": "does not send a remote provider request by default",
-    "kind": "other",
-    "checker": null,
-    "args": {},
-    "unmappable_reason": "no_checker"
-   },
-   "claim_id": "g35",
-   "proposer": "file",
-   "verdict": "UNCHECKABLE",
-   "reason": "no_checker",
-   "reason_text": "no_checker",
-   "observations": [],
    "errata": null,
    "audit": null,
    "known_issue": null
@@ -1865,26 +1685,6 @@
     "unmappable_reason": "no_checker"
    },
    "claim_id": "g36",
-   "proposer": "file",
-   "verdict": "UNCHECKABLE",
-   "reason": "no_checker",
-   "reason_text": "no_checker",
-   "observations": [],
-   "errata": null,
-   "audit": null,
-   "known_issue": null
-  },
-  {
-   "claim": {
-    "doc": "docs/runtime-surfaces.md",
-    "line": 28,
-    "quote": "legacy `focus`, `chat`, `tui`, and `dashboard` command names are retired and rejected",
-    "kind": "other",
-    "checker": null,
-    "args": {},
-    "unmappable_reason": "no_checker"
-   },
-   "claim_id": "g40",
    "proposer": "file",
    "verdict": "UNCHECKABLE",
    "reason": "no_checker",
@@ -2187,8 +1987,8 @@
      ],
      "observed": "exit 0",
      "expected": "exit 0",
-     "duration_ms": 359,
-     "sandbox_id": "07728dfaa9",
+     "duration_ms": 257,
+     "sandbox_id": "6bac7ea107",
      "decline": null,
      "decline_text": ""
     }
@@ -2213,7 +2013,7 @@
    "proposer": "file",
    "verdict": "INVALID",
    "reason": "mismatch_reproduced",
-   "reason_text": "expected 'exit 0', observed \"exit 1: ModuleNotFoundError: No module named 'web3'\" in two fresh sandboxes",
+   "reason_text": "expected 'exit 0', observed \"exit 1: ModuleNotFoundError: No module named 'web3'\" in two fresh home roots of the sandbox venv",
    "observations": [
     {
      "status": "ran",
@@ -2230,8 +2030,8 @@
      ],
      "observed": "exit 1: ModuleNotFoundError: No module named 'web3'",
      "expected": "exit 0",
-     "duration_ms": 1063,
-     "sandbox_id": "e016081add",
+     "duration_ms": 575,
+     "sandbox_id": "e219bc59d5",
      "decline": null,
      "decline_text": ""
     },
@@ -2250,8 +2050,8 @@
      ],
      "observed": "exit 1: ModuleNotFoundError: No module named 'web3'",
      "expected": "exit 0",
-     "duration_ms": 1212,
-     "sandbox_id": "bdd46fc613",
+     "duration_ms": 562,
+     "sandbox_id": "398d940ea2",
      "decline": null,
      "decline_text": ""
     }
@@ -2351,8 +2151,8 @@
      ],
      "observed": "exit 0, flag present",
      "expected": "exit 0, flag present",
-     "duration_ms": 1286,
-     "sandbox_id": "8dcc5c3c77",
+     "duration_ms": 640,
+     "sandbox_id": "5ff83b53d4",
      "decline": null,
      "decline_text": ""
     }

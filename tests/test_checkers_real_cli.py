@@ -19,6 +19,8 @@ def test_norm_scalar():
     assert norm_scalar("2,200") == "2200"
     assert norm_scalar(None) == norm_scalar("") == "unset"
     assert norm_scalar(6.0) == "6"
+    assert norm_scalar("disabled") == norm_scalar(False) == "false"
+    assert norm_scalar("480 seconds") == "480"
 
 
 def test_option_present_needs_an_option_line_not_prose():
@@ -35,9 +37,9 @@ def test_provider_field_reads_the_catalog(sb):
     assert o.steps[0].command[-2:] == ["--list-providers", "--json"]
 
 
-def test_provider_field_unknown_provider_mismatches(sb):
+def test_provider_field_unknown_provider_declines_never_invalid(sb):
     c, a, o = observe(sb, "provider_field", provider_id="nosuchprovider", field="label", expected="x")
-    assert not c.matches(o.observed, c.expected(a)) and "no provider" in o.observed
+    assert o.decline == "no_checker" and o.observed is None and "no provider" in o.decline_text
 
 
 def test_provider_field_bool_and_list(sb):
@@ -110,3 +112,8 @@ def test_cli_accepts_companion_script_starts(sb):
 def test_cli_accepts_foreign_program_declines(sb):
     c, a, o = observe(sb, "cli_accepts", command="ls")
     assert o.decline == "no_checker"
+
+
+def test_roundtrip_string_key_is_never_probed(sb):
+    c, a, o = observe(sb, "roundtrip", behaviour="key_survives:action_policy.default_action")
+    assert o.decline == "no_checker" and o.observed is None

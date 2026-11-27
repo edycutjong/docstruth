@@ -63,17 +63,17 @@
     "checker": "cli_accepts",
     "gold": "VALID",
     "id": "g11",
-    "reason": "no_checker",
+    "reason": "not converted to a claim (scripts/gold_to_claims.py NOT_CONVERTED)",
     "reproduces": false,
-    "verdict": "UNCHECKABLE"
+    "verdict": "absent"
    },
    {
     "checker": "cli_accepts",
     "gold": "VALID",
     "id": "g12",
-    "reason": "no_checker",
+    "reason": "not converted to a claim (scripts/gold_to_claims.py NOT_CONVERTED)",
     "reproduces": false,
-    "verdict": "UNCHECKABLE"
+    "verdict": "absent"
    },
    {
     "checker": "config_default",
@@ -95,17 +95,17 @@
     "checker": "cli_accepts",
     "gold": "VALID",
     "id": "g16",
-    "reason": "no_checker",
+    "reason": "not converted to a claim (scripts/gold_to_claims.py NOT_CONVERTED)",
     "reproduces": false,
-    "verdict": "UNCHECKABLE"
+    "verdict": "absent"
    },
    {
     "checker": "config_default",
     "gold": "VALID",
     "id": "g17",
-    "reason": "no_checker",
+    "reason": "not converted to a claim (scripts/gold_to_claims.py NOT_CONVERTED)",
     "reproduces": false,
-    "verdict": "UNCHECKABLE"
+    "verdict": "absent"
    },
    {
     "checker": "provider_field",
@@ -127,25 +127,25 @@
     "checker": "cli_accepts",
     "gold": "VALID",
     "id": "g20",
-    "reason": "no_checker",
+    "reason": "not converted to a claim (scripts/gold_to_claims.py NOT_CONVERTED)",
     "reproduces": false,
-    "verdict": "UNCHECKABLE"
+    "verdict": "absent"
    },
    {
     "checker": "provider_field",
     "gold": "VALID",
     "id": "g22",
-    "reason": "no_checker",
+    "reason": "not converted to a claim (scripts/gold_to_claims.py NOT_CONVERTED)",
     "reproduces": false,
-    "verdict": "UNCHECKABLE"
+    "verdict": "absent"
    },
    {
     "checker": "cli_accepts",
     "gold": "VALID",
     "id": "g23",
-    "reason": "no_checker",
+    "reason": "not converted to a claim (scripts/gold_to_claims.py NOT_CONVERTED)",
     "reproduces": false,
-    "verdict": "UNCHECKABLE"
+    "verdict": "absent"
    },
    {
     "checker": "provider_field",
@@ -199,25 +199,25 @@
     "checker": "cli_accepts",
     "gold": "VALID",
     "id": "g34",
-    "reason": "no_checker",
+    "reason": "not converted to a claim (scripts/gold_to_claims.py NOT_CONVERTED)",
     "reproduces": false,
-    "verdict": "UNCHECKABLE"
+    "verdict": "absent"
    },
    {
     "checker": "cli_accepts",
     "gold": "VALID",
     "id": "g35",
-    "reason": "no_checker",
+    "reason": "not converted to a claim (scripts/gold_to_claims.py NOT_CONVERTED)",
     "reproduces": false,
-    "verdict": "UNCHECKABLE"
+    "verdict": "absent"
    },
    {
     "checker": "cli_accepts",
     "gold": "VALID",
     "id": "g40",
-    "reason": "no_checker",
+    "reason": "not converted to a claim (scripts/gold_to_claims.py NOT_CONVERTED)",
     "reproduces": false,
-    "verdict": "UNCHECKABLE"
+    "verdict": "absent"
    },
    {
     "checker": "cli_accepts",
@@ -246,7 +246,7 @@
   ],
   "verdict_counts_all_file_claims": {
    "INVALID": 1,
-   "UNCHECKABLE": 61,
+   "UNCHECKABLE": 51,
    "VALID": 17
   }
  },
@@ -276,8 +276,8 @@
   "matched": 0,
   "missed": 79,
   "precision_audit": "n/a (0 reported)",
-  "precision_gold": "n/a (0 reported)",
-  "recall_gold_n_of_m": "0 of 3",
+  "precision_gold": "n/a (no model ran)",
+  "recall_gold_n_of_m": "n/a (no model ran)",
   "verdicts": 0
  },
  "version": "0.1.24"

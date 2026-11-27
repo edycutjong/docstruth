@@ -60,6 +60,7 @@ def match(claim, gold: list[dict]) -> dict | None:
 def score(report: Report, gold: list[dict], audit: list[dict] | None = None) -> dict:
     model = [v for v in report.verdicts if v.proposer == "model"]
     matched_ids: set[str] = set()
+    recalled: set[str] = set()  # gold INVALIDs matched by a model verdict that is itself INVALID
     confusion = {g: dict.fromkeys(VERDICTS, 0) for g in ("VALID", "INVALID", "UNCHECKABLE")}
     extra = 0
     reported_inv, true_inv = 0, 0
@@ -72,6 +73,8 @@ def score(report: Report, gold: list[dict], audit: list[dict] | None = None) -> 
             extra += 1
             continue
         matched_ids.add(g["id"])
+        if g["expected"] == "INVALID" and v.verdict == "INVALID":
+            recalled.add(g["id"])
         confusion[g["expected"]][v.verdict] += 1
     gold_inv = [g for g in gold if g["expected"] == "INVALID"]
     confirmed = {a["claim_id"] for a in (audit or []) if a.get("audit") == "confirmed"}
@@ -81,8 +84,12 @@ def score(report: Report, gold: list[dict], audit: list[dict] | None = None) -> 
         "mode": report.mode,
         "proposer_model": {
             "verdicts": len(model),
-            "precision_gold": round(true_inv / reported_inv, 3) if reported_inv else "n/a (0 reported)",
-            "recall_gold_n_of_m": f"{sum(g['id'] in matched_ids for g in gold_inv)} of {len(gold_inv)}",
+            "precision_gold": (
+                round(true_inv / reported_inv, 3)
+                if reported_inv
+                else ("n/a (0 reported)" if model else "n/a (no model ran)")
+            ),
+            "recall_gold_n_of_m": (f"{len(recalled)} of {len(gold_inv)}" if model else "n/a (no model ran)"),
             "matched": len(matched_ids),
             "missed": len(gold) - len(matched_ids),
             "extra": extra,
@@ -121,7 +128,7 @@ def harness_regression(report: Report, gold: list[dict]) -> dict:
                 "checker": g["checker"],
                 "gold": g["expected"],
                 "verdict": v.verdict if v else "absent",
-                "reason": v.reason if v else None,
+                "reason": v.reason if v else "not converted to a claim (scripts/gold_to_claims.py NOT_CONVERTED)",
                 "reproduces": ok,
             }
         )

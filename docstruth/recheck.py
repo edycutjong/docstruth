@@ -12,6 +12,7 @@ REPORT defaults to the baseline packaged in docstruth/data/.
 
 from __future__ import annotations
 
+import subprocess
 import time
 from importlib import resources
 from pathlib import Path
@@ -45,8 +46,9 @@ def relocate(lines: list[str], quote: str, hint: int) -> int | None:
 
 
 def allowed(v: Verdict, allow: list[str]) -> bool:
-    keys = {v.claim_id or "", f"{v.claim.doc}:{v.claim.line}"}
-    return any(a in keys or (len(a) > 6 and a in v.claim.quote) for a in allow)
+    """Exact match only: a claim id, `doc:line`, or the whole normalized quote (never a substring)."""
+    keys = {v.claim_id or "", f"{v.claim.doc}:{v.claim.line}", normalize(v.claim.quote)}
+    return any(a in keys or normalize(a) in keys for a in allow)
 
 
 def recheck(report: Report, checkout: Path, version: str | None, out: Path) -> tuple[Report, list[tuple]]:
@@ -59,7 +61,12 @@ def recheck(report: Report, checkout: Path, version: str | None, out: Path) -> t
     lines_by: dict[str, list[str]] = {}
     origin: dict[int, Verdict] = {}
     for v in report.verdicts:
-        lines = lines_by.setdefault(v.claim.doc, read_doc(checkout, tag, v.claim.doc))
+        if v.claim.doc not in lines_by:
+            try:
+                lines_by[v.claim.doc] = read_doc(checkout, tag, v.claim.doc)
+            except subprocess.CalledProcessError:
+                lines_by[v.claim.doc] = []  # the doc is gone at this tag: all its claims are doc_changed
+        lines = lines_by[v.claim.doc]
         new_line = relocate(lines, v.claim.quote, v.claim.line)
         if new_line is None:
             delta.append(

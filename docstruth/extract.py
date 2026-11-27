@@ -16,6 +16,7 @@ SDK defect); `ProviderError` -> failure row, and a 429 stops the run (remaining 
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -54,6 +55,11 @@ class Live:
     provider_id: str
     model_id: str
     home: Path
+
+
+def model_claim_id(c: Claim) -> str:
+    """Deterministic id for a model-proposed claim, so audit.jsonl rows can be joined to it."""
+    return "m-" + hashlib.sha1(f"{c.doc}:{c.line}:{c.quote}".encode()).hexdigest()[:10]
 
 
 def parse_model(spec: str) -> tuple[str, str]:
@@ -189,18 +195,25 @@ class Extractor:
         return None if self.live.provider_id == "echo" else self.live.model_id  # echo refuses model overrides
 
     def section(self, sec: Section, lines: list[str], agent=None, depth: int = 0) -> tuple[list[Claim], dict]:
-        """Run one section through the ladder. Returns (claims, info)."""
+        """Run one section through the ladder. Returns (claims, info).
+
+        Only an AgentOutputValidationError walks the ladder; a ProviderError or TurnTimeoutError (first try or re-prompt)
+        goes straight to the failure row, and nothing new starts once a 429 stopped the run or --max-calls is reached.
+        """
         from openminion import AgentOutputValidationError, ProviderError, TurnTimeoutError
 
+        typed = (AgentOutputValidationError, ProviderError, TurnTimeoutError)
         label = f"{sec.doc}:{sec.start}-{sec.end}"
         msg = f"File: {sec.doc} (lines {sec.start}-{sec.end})\n\n{numbered(lines, sec.start, sec.end)}"
         own = agent is None
         a = agent or self._agent()
         call = "Agent.run" if own else "subagent.run"
-        info = {"salvaged": False, "error_type": None}
+        budget = getattr(a, "_docstruth_budget", SECTION_BUDGET_S)
+        info: dict = {"salvaged": False, "error_type": None}
+        n0 = len(self.sdk_calls)
+        partial = None
         try:
-            typed = (AgentOutputValidationError, ProviderError, TurnTimeoutError)
-            r, err = self._turn(a, msg, "extract", call, SECTION_BUDGET_S)
+            r, err = self._turn(a, msg, "extract", call, budget)
             if err is not None and not isinstance(err, typed):
                 raise err  # a setup error (config, import), not a section outcome
             if err is None:
@@ -210,23 +223,36 @@ class Extractor:
                 if got is not None:
                     info["salvaged"] = True
                     return self._own(got, sec), info
-                r2, err2 = self._turn(a, REPROMPT + "\n\n" + msg, "extract-reprompt", call, SECTION_BUDGET_S)  # (2)
-                if err2 is None:
-                    return self._own(r2.output, sec), info
-                got = salvage(getattr(err2, "raw_text", "") or "")
-                if got is not None:
-                    info["salvaged"] = True
-                    return self._own(got, sec), info
-                if depth == 0 and sec.end - sec.start >= 8 and not self._over():  # (3) one split
-                    mid = (sec.start + sec.end) // 2
-                    out: list[Claim] = []
-                    for half in (Section(sec.doc, sec.start, mid, sec.heading), Section(sec.doc, mid + 1, sec.end, "")):
-                        c, i = self.section(half, lines, None, depth + 1)
-                        out += c
-                        info["salvaged"] |= i["salvaged"]
-                    if out:
-                        return out, info
-                err = err2
+                if not self.stop_reason and not self._over():
+                    r2, err2 = self._turn(a, REPROMPT + "\n\n" + msg, "extract-reprompt", call, budget)  # (2)
+                    if err2 is not None and not isinstance(err2, typed):
+                        raise err2
+                    if err2 is None:
+                        return self._own(r2.output, sec), info
+                    err = err2
+                    if isinstance(err2, AgentOutputValidationError):
+                        got = salvage(getattr(err2, "raw_text", "") or "")
+                        if got is not None:
+                            info["salvaged"] = True
+                            return self._own(got, sec), info
+                        big = sec.end - sec.start >= 8
+                        if depth == 0 and big and not self._over() and not self.stop_reason:  # (3) one split
+                            mid = (sec.start + sec.end) // 2
+                            out: list[Claim] = []
+                            failed: list[str] = []
+                            for half in (
+                                Section(sec.doc, sec.start, mid, sec.heading),
+                                Section(sec.doc, mid + 1, sec.end, ""),
+                            ):
+                                c, i = self.section(half, lines, agent, depth + 1)
+                                out += c
+                                info["salvaged"] |= i["salvaged"]
+                                if i["error_type"]:
+                                    failed.append(i["error_type"])
+                            if out and not failed:
+                                return out, info
+                            if out:
+                                partial = out  # one half read, the other failed: keep the claims AND a failure row
             # (4) visible failure row
             et = (
                 "TurnTimeoutError"
@@ -235,24 +261,26 @@ class Extractor:
                 if isinstance(err, ProviderError)
                 else "AgentOutputValidationError"
             )
-            info["error_type"] = et
+            info["error_type"] = f"partial ({et})" if partial else et
             detail = str(err)[:300]
             if et == "TurnTimeoutError":
-                detail += f" [docstruth budget: {SECTION_BUDGET_S} s for this section]"
+                detail += f" [docstruth budget: {budget} s for this {'page' if not own else 'section'}]"
             if et == "ProviderError" and re.search(r"429|RATE_LIMIT|quota", str(err), re.I):
                 self.stop_reason = "quota (429)"
+            if partial:
+                detail = "one half of the split section failed; claims from the other half are kept. " + detail
             if depth == 0:
                 self.failures.append(
                     SectionFailure(
                         doc=sec.doc,
                         section=label,
                         error_type=et,
-                        attempts=2,
+                        attempts=len(self.sdk_calls) - n0,
                         detail=detail,
                         repro=f"docstruth run --model {self.live.provider_id}:{self.live.model_id} --pages {sec.doc}",
                     )
                 )
-            return [], info
+            return (partial or []), info
         finally:
             if own and hasattr(a, "close"):
                 a.close()
@@ -337,6 +365,7 @@ class Extractor:
                 timeout_seconds=n * SECTION_BUDGET_S,
             )
             child.forced_tools = ["list_checkers"]
+            child._docstruth_budget = n * SECTION_BUDGET_S  # logged beside a TurnTimeoutError on this page
             parents[key] = child
         return parents[key]
 
@@ -415,7 +444,7 @@ def run_live(
     )
     ex = Extractor(live, checkout, tag, path=path, max_calls=max_calls)
     claims, results, per = ex.run(secs)
-    items = [pipeline.Item(c, "model") for c in claims]
+    items = [pipeline.Item(c, "model", model_claim_id(c)) for c in claims]
     verdicts, rejections, info, sb = pipeline.judge_all(items, checkout, tag, version, out)
     accepted = {
         id(v.claim) for v in verdicts if v.claim.checker and v.reason not in ("ungrounded_proposal", "qualified")

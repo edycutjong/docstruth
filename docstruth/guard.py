@@ -30,6 +30,17 @@ _PIPE = re.compile(r"\|")
 _SPACE = re.compile(r"\s+")
 _FENCE = re.compile(r"^\s*(```|~~~)")
 _HEADING = re.compile(r"^#{1,6}\s")
+_SENT_END = re.compile(r"[.?!]\s+(?=[A-Z`*\[(])")
+_NUMERIC = re.compile(r"^-?[\d,]+(\.\d+)?$")
+
+
+def _grounded_in(value: str, quote_lower: str) -> bool:
+    """Substring rule; a numeric value must not touch other digits ('6' is not grounded by '60')."""
+    v = normalize(value).lower()
+    if _NUMERIC.match(v):
+        return re.search(rf"(?<![\d.,]){re.escape(v)}(?![\d]|[.,]\d)", quote_lower) is not None
+    return v in quote_lower
+
 
 # qualifiers a checker may not model -> UNCHECKABLE · qualified
 QUALIFIERS: dict[str, re.Pattern[str]] = {
@@ -74,11 +85,13 @@ def window(lines: list[str], line_no: int, spread: int = 2, grow: int = 8) -> li
     n = len(lines)
     lo, hi = max(1, line_no - spread), min(n, line_no + spread)
     spans: list[tuple[int, str]] = []
+    kinds: list[str] = []
     i = lo
     while i <= hi:
         line = lines[i - 1]
         if _is_table(line):
             spans.append((i, normalize(line)))
+            kinds.append("row")
             i += 1
             continue
         if _is_break(line):
@@ -91,10 +104,13 @@ def window(lines: list[str], line_no: int, spread: int = 2, grow: int = 8) -> li
         while e < n and e < hi + grow and not _is_break(lines[e]):
             e += 1
         spans.append((s, normalize(" ".join(lines[s - 1 : e]))))
+        kinds.append("prose")
         i = e + 1
-    # a quote may also run across two adjacent spans (a list item continuing after a break): keep a joined span too
-    if len(spans) > 1:
-        spans.append((spans[0][0], " ".join(t for _, t in spans)))
+    # a quote may run across two ADJACENT PROSE spans (a list item continuing after a break); never across table rows,
+    # so a key from one row can never be paired with a value from the next
+    for k in range(len(spans) - 1):
+        if kinds[k] == kinds[k + 1] == "prose":
+            spans.append((spans[k][0], spans[k][1] + " " + spans[k + 1][1]))
     return spans
 
 
@@ -103,10 +119,10 @@ def sentence_of(span: str, quote: str) -> str:
     k = span.find(quote)
     if k < 0:
         return quote
-    start = max(span.rfind(". ", 0, k), span.rfind("? ", 0, k), span.rfind("! ", 0, k))
-    start = 0 if start < 0 else start + 2
-    ends = [x for x in (span.find(". ", k + len(quote)), span.find("? ", k + len(quote))) if x >= 0]
-    end = min(ends) + 1 if ends else len(span)
+    # a sentence ends at . ? ! followed by a space and a capital letter (so "e.g. when" does not end one)
+    bounds = [m.end() for m in _SENT_END.finditer(span)]
+    start = max([b for b in bounds if b <= k], default=0)
+    end = min([b for b in bounds if b >= k + len(quote)], default=len(span))
     return span[start:end]
 
 
@@ -118,8 +134,18 @@ class GuardResult:
     sentence: str = ""
 
 
+def _in_window(claim: Claim, lines: list[str]) -> str | None:
+    q = normalize(claim.quote)
+    if not q or not 1 <= claim.line <= len(lines):
+        return None
+    return next((t for _, t in window(lines, claim.line) if q in t), None)
+
+
 def check(claim: Claim, lines: list[str]) -> GuardResult:
     if not claim.checker:
+        # even a claim with no checker must quote the doc, or it could pad the refusal / not-claim counts
+        if _in_window(claim, lines) is None:
+            return GuardResult("ungrounded_proposal", f"quote not found in the sentence or row at line {claim.line} ±2")
         why = claim.unmappable_reason or "no_checker"
         return GuardResult("unmapped", why if why in ("guidance_or_opinion", "roadmap") else "no_checker")
     checker = REGISTRY.get(claim.checker)
@@ -140,7 +166,7 @@ def check(claim: Claim, lines: list[str]) -> GuardResult:
         return GuardResult("ungrounded_proposal", f"quote not found in the sentence or row at line {claim.line} ±2")
     ql = q.lower()
     for name, value in grounded_values(checker, args, claim.quote):
-        if normalize(value).lower() not in ql:
+        if not _grounded_in(value, ql):
             return GuardResult("ungrounded_proposal", f"{name} '{value}' is not in the quoted sentence")
     sent = sentence_of(span, q)
     for qual, rx in QUALIFIERS.items():

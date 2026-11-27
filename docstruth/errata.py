@@ -27,7 +27,8 @@ def _slug(v: Verdict) -> str:
 def build(v: Verdict, n: int, out: Path, version: str, docs_ref: str) -> Errata:
     checker = REGISTRY[v.claim.checker]  # type: ignore[index]
     o = v.observations[0]
-    kind = checker.errata_kind if (o.observed or "").startswith("exit ") and o.observed != "exit 0" else "value"
+    crash = re.search(r"No module named '([\w.]+)'", o.observed or "")
+    kind = checker.errata_kind if crash else "value"  # surface only when the crash names a missing module
     if checker.name == "cli_accepts" and o.observed == "exit 0, flag absent":
         kind = "value"
     slug = f"{n:02d}-{_slug(v)}"

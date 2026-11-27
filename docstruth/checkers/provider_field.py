@@ -18,6 +18,13 @@ NO_CRED = re.compile(
     r"\b(needs?|requires?) no (credential|api key|key)\b|\bwithout (a |an )?(credential|api key)\b", re.I
 )
 CRED = re.compile(r"\b(needs?|requires?) (a |an )?(credential|api key|key)\b", re.I)
+NEGATION = re.compile(r"\b(not|no|never|without|doesn't|don't|does not|do not)\b(\W+\w+){0,3}\W*$", re.I)
+
+
+def _positive_cred(quote: str) -> bool:
+    """CRED matched and no negation within 3 words before it ("does not require a credential" is NOT positive)."""
+    m = CRED.search(quote)
+    return bool(m) and not NEGATION.search(quote[: m.start()])
 
 
 class Args(StrictArgs):
@@ -40,7 +47,7 @@ class ProviderField(Checker):
         out = [("provider_id", args.provider_id)]
         if args.field == "requires_credential":
             want = norm_scalar(args.expected)
-            ok = (want == "false" and NO_CRED.search(quote)) or (want == "true" and CRED.search(quote))
+            ok = (want == "false" and NO_CRED.search(quote)) or (want == "true" and _positive_cred(quote))
             if not ok:
                 out.append(("expected", args.expected))  # falls back to the literal substring rule (will refuse)
         else:
@@ -51,26 +58,41 @@ class ProviderField(Checker):
         if observed is None:
             return False
         if observed.startswith("list:"):
-            return norm_scalar(expected) in observed.removeprefix("list:").split(",")
+            have = [x.strip().casefold() for x in observed.removeprefix("list:").split(",")]
+            return all(w.strip().casefold() in have for w in norm_scalar(expected).split(",") if w.strip())
         return norm_scalar(observed).lower() == norm_scalar(expected).lower()
 
     def observe(self, sb: Sandbox, args: Args) -> Observation:
         t0 = time.monotonic()
         with sb.home() as h:
             r = h.om("setup", "--list-providers", "--json")
-            observed = None
-            if r.step.exit_code == 0:
-                try:
-                    providers = {p["id"]: p for p in json.loads(r.stdout)["providers"]}
-                except (ValueError, KeyError, TypeError):
-                    observed = "unparseable --json output"
-                else:
-                    p = providers.get(args.provider_id.lower())
-                    if p is None:
-                        observed = f"no provider '{args.provider_id}' in the catalog"
-                    else:
-                        v = p.get(args.field)
-                        observed = "list:" + ",".join(map(str, v)) if isinstance(v, list) else norm_scalar(v)
-            else:
-                observed = f"exit {r.step.exit_code}"
+            if r.step.exit_code != 0:
+                return self._fail([r], f"setup --list-providers exited {r.step.exit_code}", args.expected, h, t0)
+            try:
+                providers = {p["id"]: p for p in json.loads(r.stdout)["providers"]}
+            except (ValueError, KeyError, TypeError):
+                return self._fail([r], "unparseable --json output", args.expected, h, t0)
+            p = providers.get(args.provider_id.lower())
+            if p is None:
+                return self._obs(
+                    [r],
+                    None,
+                    args.expected,
+                    h,
+                    t0,
+                    decline="no_checker",
+                    decline_text=f"no provider id '{args.provider_id}' in the catalog (not observable here)",
+                )
+            if args.field not in p:
+                return self._obs(
+                    [r],
+                    None,
+                    args.expected,
+                    h,
+                    t0,
+                    decline="no_checker",
+                    decline_text=f"the catalog entry has no field '{args.field}'",
+                )
+            v = p.get(args.field)
+            observed = "list:" + ",".join(map(str, v)) if isinstance(v, list) else norm_scalar(v)
             return self._obs([r], observed, args.expected, h, t0)

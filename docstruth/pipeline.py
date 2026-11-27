@@ -87,7 +87,20 @@ def judge_all(
         lines = lines_by_doc.setdefault(doc, read_doc(checkout, tag, doc))
         t0 = time.monotonic()
         for it in sorted(its, key=lambda i: i.claim.line):
-            v, rej = verdict.judge(it.claim, it.proposer, lines, sb, it.claim_id)
+            try:
+                v, rej = verdict.judge(it.claim, it.proposer, lines, sb, it.claim_id)
+            except Exception as e:  # noqa: BLE001 - a checker crash is NOT_RUN for that claim, never a lost run
+                v, rej = (
+                    Verdict(
+                        claim=it.claim,
+                        proposer=it.proposer,
+                        claim_id=it.claim_id,
+                        verdict="NOT_RUN",
+                        reason="flaky",
+                        reason_text=f"checker raised {type(e).__name__}: {str(e)[:200]}",
+                    ),
+                    None,
+                )
             if v.verdict == "INVALID":
                 n_invalid += 1
                 v.errata = errata.build(v, n_invalid, out, version, tag)
@@ -153,6 +166,7 @@ def totals_line(s: dict) -> str:
     ]
     if s["sections_total"]:
         parts.insert(0, f"sections {s['sections_ok']}/{s['sections_total']}")
+        parts.append(f"sections the extractor could not read {s['section_failures']}")
     return f"[{s['mode']} · openminion {s['version']}] " + " · ".join(parts)
 
 

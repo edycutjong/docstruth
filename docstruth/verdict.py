@@ -25,6 +25,8 @@ BLOCKED_REASON = {
 def _blocked(o: Observation) -> tuple[str, str]:
     reason = BLOCKED_REASON.get(o.blocked_reason or "", "flaky")
     text = f"checker blocked: {o.blocked_reason}" + (" (step timed out)" if o.blocked_reason == "timeout" else "")
+    if o.decline_text:
+        text += f": {o.decline_text}"
     return reason, text
 
 
@@ -95,7 +97,7 @@ def judge(
         **base,
         verdict="INVALID",
         reason="mismatch_reproduced",
-        reason_text=f"expected {expected!r}, observed {o1.observed!r} in two fresh sandboxes",
+        reason_text=f"expected {expected!r}, observed {o1.observed!r} in two fresh home roots of the sandbox venv",
         observations=[o1, o2],
         audit="pending",
     ), None

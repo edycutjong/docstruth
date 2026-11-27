@@ -72,7 +72,7 @@ def test_score_excludes_proposer_file():
     file_v = Verdict(claim=c, proposer="file", claim_id="g44", verdict="INVALID", reason="mismatch_reproduced")
     res = score(_fake_report([file_v]), gold)
     assert res["proposer_model"]["verdicts"] == 0
-    assert res["proposer_model"]["precision_gold"] == "n/a (0 reported)"
+    assert res["proposer_model"]["precision_gold"] == "n/a (no model ran)"
     model_v = file_v.model_copy(update={"proposer": "model", "claim_id": None})
     res = score(_fake_report([model_v]), gold)
     assert res["proposer_model"]["precision_gold"] == 1.0
@@ -87,3 +87,14 @@ def test_harness_regression_lists_g36_g37_and_source_constants_outside():
     )
     assert {"g36", "g37", "g05"} <= set(hr["outside"])
     assert all(r["id"] not in hr["outside"] for r in hr["rows"])
+
+
+def test_recall_needs_the_matched_verdict_to_be_invalid():
+    gold = load_gold(GOLD, RELOC)
+    g44 = next(g for g in gold if g["id"] == "g44")
+    c = Claim(
+        doc=g44["doc"], line=g44["line_at_tag"], quote=g44["quote"], checker="cli_accepts", args={"command": "sessctl"}
+    )
+    v = Verdict(claim=c, proposer="model", verdict="VALID", reason="match")
+    assert score(_fake_report([v]), gold)["proposer_model"]["recall_gold_n_of_m"] == "0 of 3"
+    assert score(_fake_report([]), gold)["proposer_model"]["recall_gold_n_of_m"] == "n/a (no model ran)"

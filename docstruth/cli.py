@@ -141,7 +141,20 @@ def main(argv: list[str] | None = None) -> int:
     if not getattr(a, "func", None):
         p.print_help()
         return 0
-    return a.func(a)
+    if a.cmd == "run":
+        if a.claims and (a.since or a.merge or a.model):
+            p.error("--claims is the model-free path; --model/--since/--merge belong to a live run")
+        if a.merge and not a.since:
+            p.error("--merge needs --since")
+    from subprocess import CalledProcessError
+
+    from .sandbox import SandboxUnavailable
+
+    try:
+        return a.func(a)
+    except (CalledProcessError, RuntimeError, SandboxUnavailable, FileNotFoundError, ValueError) as e:
+        print(f"docstruth: setup error: {type(e).__name__}: {e}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

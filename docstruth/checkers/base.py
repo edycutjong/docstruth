@@ -43,8 +43,13 @@ def norm_scalar(value: object) -> str:
         return str(int(value)) if float(value).is_integer() else str(value)
     s = str(value).strip().strip("`'\"").strip()
     low = s.lower()
-    if low in ("true", "false"):
-        return low
+    if low in ("true", "enabled", "on", "yes"):
+        return "true"
+    if low in ("false", "disabled", "off", "no"):
+        return "false"
+    m = re.fullmatch(r"(-?[\d,]+(?:\.\d+)?)\s*(?:seconds?|secs?|s|ms|tokens?|bytes?)", s, re.I)
+    if m:
+        s = m.group(1)
     if low in ("unset", "none", "null", ""):
         return "unset"
     if re.fullmatch(r"-?\d{1,3}(,\d{3})+(\.\d+)?", s):
@@ -69,7 +74,7 @@ class Checker:
         raise NotImplementedError
 
     def matches(self, observed: str | None, expected: str) -> bool:
-        return observed is not None and norm_scalar(observed) == norm_scalar(expected)
+        return observed is not None and norm_scalar(observed).casefold() == norm_scalar(expected).casefold()
 
     # helpers ---------------------------------------------------------------------------------------------------------
     @staticmethod
@@ -84,6 +89,20 @@ class Checker:
             duration_ms=int((time.monotonic() - t0) * 1000),
             sandbox_id=home.id,
             **kw,
+        )
+
+    @staticmethod
+    def _fail(runs: list[Run], why: str, expected: str, home: HomeRoot, t0: float) -> Observation:
+        """The checker could not observe its subject (non-zero exit, unparseable output): NOT_RUN, never a value."""
+        return Observation(
+            status="blocked",
+            blocked_reason="harness",
+            steps=[r.step for r in runs],
+            observed=None,
+            expected=expected,
+            duration_ms=int((time.monotonic() - t0) * 1000),
+            sandbox_id=home.id,
+            decline_text=why,
         )
 
     @staticmethod

@@ -1,0 +1,12 @@
+{
+ "g11": "path of agents.json under --home-root (needs a path-observing checker)",
+ "g12": "config path resolution in cwd (needs a path-observing checker)",
+ "g16": "status readiness output value overall=demo (needs a readiness checker)",
+ "g17": "structure of a fresh agents.json (needs a structure checker)",
+ "g20": "file modes 0700/0600 after setup (needs a file-mode checker)",
+ "g22": "cortensor-portal timeout 480 s is in source only, not in the catalog JSON",
+ "g23": "legacy setup id resolution (needs a setup-run checker)",
+ "g34": "setup pattern for several providers (needs a setup-run checker)",
+ "g35": "no remote request by default (needs a network-observing checker)",
+ "g40": "retired commands are rejected (needs an expected-failure checker)"
+}

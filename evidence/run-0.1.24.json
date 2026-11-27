@@ -3,18 +3,18 @@
  "docs_ref": "v0.1.24",
  "docs_commit": "a52088443c67a47c8fbf660f47ec6f748b3247f3",
  "mode": "proposer=file",
- "measured_at": "2026-11-27T01:29:29.967957Z",
+ "measured_at": "2026-11-27T01:46:30.488799Z",
  "run_dir": "evidence/v0.1.24",
  "sections_ok_of_total": "n/a (no model ran)",
- "claims": 79,
+ "claims": 69,
  "claims_proposer_model": 0,
- "claims_proposer_file": 79,
+ "claims_proposer_file": 69,
  "valid": 17,
  "invalid_reported_model": 0,
  "invalid_reported_file": 1,
- "refused_k": 55,
+ "refused_k": 45,
  "refused_k_by_reason": {
-  "no_checker": 55
+  "no_checker": 45
  },
  "not_claims": 5,
  "guard_rejections_model": 0,
@@ -23,10 +23,10 @@
  "census_fails": [
   "sessctl"
  ],
- "precision_gold_model": "n/a (0 reported)",
- "recall_gold_model": "0 of 3",
+ "precision_gold_model": "n/a (no model ran)",
+ "recall_gold_model": "n/a (no model ran)",
  "harness_regression_file": "17 of 28",
  "sandbox_extras_installed": [],
  "model_calls": 0,
- "wall_clock_s": 79.2
+ "wall_clock_s": 39.0
 }

@@ -143,7 +143,7 @@ def test_unknown_checker_and_bad_args_are_refused():
 
 
 def test_unmapped_claim_keeps_its_reason():
-    c = Claim(doc="docs/x.md", line=1, quote="Title", checker=None, unmappable_reason="roadmap")
+    c = Claim(doc="docs/x.md", line=16, quote="The timeout is 30 seconds", checker=None, unmappable_reason="roadmap")
     r = guard.check(c, DOC)
     assert (r.status, r.reason) == ("unmapped", "roadmap")
 
@@ -166,3 +166,71 @@ def test_model_output_cannot_carry_a_verdict():
     cl = ClaimList.model_validate(raw)
     dumped = cl.claims[0].model_dump()
     assert "verdict" not in dumped and "proposer" not in dumped
+
+
+# ---- regressions from P1b QA round 1 ------------------------------------------------------------------------------------
+def test_quote_straddling_two_table_rows_is_refused():
+    c = claim(
+        5,
+        "`runtime.tool_selection.max_tools_per_turn` | `6` | Maximum entries in the shortlist. | "
+        "`runtime.tool_schema_shortlisting_enabled`",
+        "config_default",
+        key="runtime.tool_selection.max_tools_per_turn",
+        expected="6",
+    )
+    assert guard.check(c, DOC).status == "ungrounded_proposal"
+
+
+def test_numeric_expected_needs_a_digit_boundary():
+    lines = ["# T", "", "| `max_items` | `60` |"]
+    c = Claim(
+        doc="docs/x.md",
+        line=3,
+        quote="`max_items` | `60`",
+        checker="config_default",
+        args={"key": "max_items", "expected": "6"},
+    )
+    assert guard.check(c, lines).status == "ungrounded_proposal"
+    c2 = c.model_copy(update={"args": {"key": "max_items", "expected": "60"}})
+    assert guard.check(c2, lines).status == "accepted"
+
+
+def test_negated_credential_sentence_cannot_ground_true():
+    lines = ["# T", "", "The `ollama` preset does not require a credential."]
+    c = Claim(
+        doc="docs/x.md",
+        line=3,
+        quote="The `ollama` preset does not require a credential.",
+        checker="provider_field",
+        args={"provider_id": "ollama", "field": "requires_credential", "expected": "true"},
+    )
+    assert guard.check(c, lines).status == "ungrounded_proposal"
+
+
+def test_unmapped_claim_with_invented_quote_is_ungrounded():
+    c = Claim(doc="docs/x.md", line=8, quote="Totally invented sentence", checker=None, unmappable_reason="roadmap")
+    assert guard.check(c, DOC).status == "ungrounded_proposal"
+
+
+def test_qualifier_after_an_abbreviation_is_still_seen():
+    lines = ["# T", "", "The limit is `6`, e.g. when the agent is idle it is `600`."]
+    c = Claim(
+        doc="docs/x.md",
+        line=3,
+        quote="The limit is `6`",
+        checker="config_default",
+        args={"key": "limit", "expected": "6"},
+    )
+    assert guard.check(c, lines).status == "qualified"
+
+
+def test_roundtrip_behaviour_needs_a_keyword_in_the_sentence():
+    lines = ["# T", "", "Banana pudding is best served cold."]
+    c = Claim(
+        doc="docs/x.md",
+        line=3,
+        quote="Banana pudding is best served cold.",
+        checker="roundtrip",
+        args={"behaviour": "force_replaces"},
+    )
+    assert guard.check(c, lines).status == "ungrounded_proposal"

@@ -12,6 +12,7 @@ Behaviours (all observed in a fresh echo-provider home):
 from __future__ import annotations
 
 import json
+import re
 import time
 from pathlib import Path
 
@@ -67,9 +68,21 @@ def mutate(v: object) -> object:
         return not v
     if isinstance(v, int):
         return v + 1
-    if isinstance(v, str):
-        return v + "-docstruth"
-    return None
+    return None  # strings/enums are never probed: an arbitrary string may be validated away (no false INVALID)
+
+
+def _bool_int_leaves(v: object) -> bool:
+    if isinstance(v, dict):
+        return bool(v) and all(_bool_int_leaves(x) for x in v.values())
+    return isinstance(v, (bool, int))
+
+
+# a behaviour is grounded only when the sentence talks about it (a2a/QA: no behaviour on an unrelated sentence)
+KEYWORDS = {
+    "merge_preserves_unrelated": re.compile(r"merge|preserv|keeps?\b|unrelated", re.I),
+    "force_replaces": re.compile(r"--force|\bforce\b|replac|overwrit", re.I),
+    "credentials_excluded": re.compile(r"credential|secret|api[_ ]?key|token", re.I),
+}
 
 
 class Roundtrip(Checker):
@@ -86,6 +99,8 @@ class Roundtrip(Checker):
     def ground(args: Args, quote: str) -> list[tuple[str, str]]:
         if args.behaviour.startswith("key_survives:"):
             return [("key", args.behaviour.split(":", 1)[1].split(".")[-1])]
+        if not KEYWORDS[args.behaviour].search(quote):
+            return [("behaviour keyword", f"<a word about {args.behaviour}>")]  # never in the quote -> refused
         return []
 
     def _export(self, h: HomeRoot, name: str, *extra: str) -> tuple[Run, dict]:
@@ -108,7 +123,7 @@ class Roundtrip(Checker):
         with sb.home() as h:
             init = h.om("config", "init", "--provider", "echo")
             if init.step.exit_code != 0:
-                return self._obs([init], f"config init exit {init.step.exit_code}", self.expected(args), h, t0)
+                return self._fail([init], f"config init exited {init.step.exit_code}", self.expected(args), h, t0)
             if b == "credentials_excluded":
                 r1 = self._import(h, "canary.yaml", nest("providers.openai.api_key", CANARY), force=False)
                 r2, plain = self._export(h, "plain.yaml")
@@ -138,7 +153,17 @@ class Roundtrip(Checker):
                     try:
                         val = json.loads(args.value)
                     except ValueError:
-                        val = args.value
+                        val = None
+                    if not _bool_int_leaves(val):
+                        return self._obs(
+                            [init, r1],
+                            None,
+                            "survives",
+                            h,
+                            t0,
+                            decline="no_checker",
+                            decline_text="probe values must be booleans or integers (JSON)",
+                        )
                 else:
                     val = mutate(flat_before.get(key))
                     if val is None:
@@ -156,7 +181,7 @@ class Roundtrip(Checker):
             r3, after = self._export(h, "after.yaml")
             runs = [r1, r2, r3]
             if r2.step.exit_code != 0:
-                return self._obs(runs, f"import exit {r2.step.exit_code}", self.expected(args), h, t0)
+                return self._fail(runs, f"config import exited {r2.step.exit_code}", self.expected(args), h, t0)
             flat_after = flatten(after)
             touched = set(flatten(partial))
             changed = sorted(
@@ -174,7 +199,17 @@ class Roundtrip(Checker):
                 observed = "replaced" if changed else "merged (no unrelated key changed)"
             else:
                 got = {k: v for k, v in flat_after.items() if k in touched}
-                observed = "survives" if got == flatten(partial) else f"dropped ({json.dumps(got)[:200]})"
+                if got != flatten(partial):
+                    return self._obs(
+                        runs,
+                        None,
+                        "survives",
+                        h,
+                        t0,
+                        decline="no_checker",
+                        decline_text=f"probe value not kept ({json.dumps(got)[:150]}); it may be validated away",
+                    )
+                observed = "survives"
             return self._obs(runs, observed, self.expected(args), h, t0)
 
 

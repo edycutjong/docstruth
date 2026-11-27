@@ -46,7 +46,7 @@ class Step(BaseModel):
 
 class Observation(BaseModel):
     status: Literal["ran", "blocked"]
-    blocked_reason: Literal["credential", "quota", "portal", "network", "timeout"] | None = None
+    blocked_reason: Literal["credential", "quota", "portal", "network", "timeout", "harness"] | None = None
     steps: list[Step] = Field(default_factory=list)
     observed: str | None = None
     expected: str = ""

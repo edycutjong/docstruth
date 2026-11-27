@@ -49,11 +49,23 @@ class ConfigDefault(Checker):
             r2 = h.om("config", "show")
             runs = [r1, r2]
             if r1.step.exit_code != 0 or r2.step.exit_code != 0:
-                return self._obs(runs, f"exit {r1.step.exit_code}/{r2.step.exit_code}", args.expected, h, t0)
+                return self._fail(
+                    runs, f"config init/show exited {r1.step.exit_code}/{r2.step.exit_code}", args.expected, h, t0
+                )
             try:
                 cfg = json.loads(r2.stdout)
             except ValueError:
-                return self._obs(runs, "unparseable config show output", args.expected, h, t0)
+                return self._fail(runs, "unparseable config show output", args.expected, h, t0)
+            if args.key.startswith("agents."):
+                return self._obs(
+                    runs,
+                    None,
+                    args.expected,
+                    h,
+                    t0,
+                    decline="no_checker",
+                    decline_text="agents.* values depend on the provider of this echo-provider init",
+                )
             v = lookup(cfg, args.key)
             if v is _MISSING:
                 return self._obs(
