@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Recreate every published number from a clean clone.
 #
-#   ./reproduce.sh            live run on the two canonical sections if a model key is set, then the model-free replay + recheck
+#   ./reproduce.sh            live run on the two canonical sections if a model key is set, then the model-free replay + recheck,
+#                             then the PLANTED check (planted value errors in a throwaway doc copy; never counted as findings)
 #   ./reproduce.sh --replay   skip the live run (labelled proposer=file path only)
 #   ./reproduce.sh --full     live run on all 3 docs (needs more than one free-quota day; NOT the judge path)
 #
@@ -126,13 +127,38 @@ $DS recheck --out "$OUT/recheck" 2>&1 | tee "$OUT/recheck.log"
 RECHECK_RC=${PIPESTATUS[0]}
 RECHECK_S=$(( $(date +%s) - K0 ))
 
+# PLANTED check (key-free, no model): value errors are planted in a throwaway copy of two docs (scripts/make_tripwire.py);
+# the checkers must flag every planted one and none of the untouched controls. These are NOT findings and never join
+# the totals above; they show what the checkers can see.
+P0=$(date +%s)
+rm -rf "$OUT/planted"
+python3 -I scripts/make_tripwire.py "$OUT/planted" --tag "v$OM_VERSION" > "$OUT/planted.log" 2>&1 \
+  && $DS run --claims "$OUT/planted/claims.jsonl" --docs "$OUT/planted/repo" --docs-ref "v$OM_VERSION" --no-census \
+       --out "$OUT/planted/out" >> "$OUT/planted.log" 2>&1
+PLANTED_RC=$?
+PLANTED_S=$(( $(date +%s) - P0 ))
+
 TOTAL_S=$(( $(date +%s) - T0 ))
-python3 -I - "$OUT" "$LIVE" "${LIVE_S:-0}" "$REPLAY_S" "$RECHECK_S" "$TOTAL_S" "$REPLAY_RC" "$RECHECK_RC" "$OM_VERSION" "$PROVIDER" "$MODEL" "$MODE" "$LIVE_NOTE" <<'PY'
+python3 -I - "$OUT" "$LIVE" "${LIVE_S:-0}" "$REPLAY_S" "$RECHECK_S" "$TOTAL_S" "$REPLAY_RC" "$RECHECK_RC" "$OM_VERSION" "$PROVIDER" "$MODEL" "$MODE" "$LIVE_NOTE" "$PLANTED_RC" "$PLANTED_S" <<'PY'
 import json, os, sys
-out, live, live_s, replay_s, recheck_s, total_s, replay_rc, recheck_rc, om, prov, model, mode, note = sys.argv[1:14]
+out, live, live_s, replay_s, recheck_s, total_s, replay_rc, recheck_rc, om, prov, model, mode, note, planted_rc, planted_s = sys.argv[1:16]
 def load(p):
     return json.load(open(p)) if os.path.exists(p) else None
 lv, rp = load(f"{out}/live/summary.json"), load(f"{out}/replay/summary.json")
+exp, prep = load(f"{out}/planted/expected.json"), load(f"{out}/planted/out/report.json")
+planted = None
+if planted_rc == "0" and exp and prep:
+    got = {v["claim_id"]: v["verdict"] for v in prep["verdicts"]}
+    want = {k for k, v in exp.items() if v == "INVALID"}
+    planted = {
+        "label": "PLANTED value errors in a throwaway doc copy; NOT findings",
+        "planted": len(want),
+        "flagged_invalid": sum(got.get(k) == "INVALID" for k in want),
+        "controls": len(exp) - len(want),
+        "false_invalid_on_controls": sum(got.get(k) == "INVALID" for k in exp if k not in want),
+        "verdicts_as_expected": sum(got.get(k) == v for k, v in exp.items()),
+        "seconds": int(planted_s),
+    }
 res = {
     "openminion_version": om,
     "script_mode": mode,
@@ -157,6 +183,8 @@ res = {
     "replay_guard_refused": rp["guard_rejections_file"] if rp else None,
     "replay_refused_k_by_reason": rp["refused_k_by_reason"] if rp else None,
     "replay_census": f"docs name {rp['census_named']} companion CLIs; {rp['census_start']} start on a base install" if rp else None,
+    "planted_check": planted,
+    "planted_green": bool(planted and planted["verdicts_as_expected"] == len(exp)),
 }
 json.dump(res, open(f"{out}/reproduce-summary.json", "w"), indent=1, sort_keys=True)
 print("\n== reproduce summary (out/reproduce/reproduce-summary.json) ==")
@@ -168,8 +196,14 @@ if res["harness_green"] is False:
     print("harness FAILED: the replay or the recheck exited non-zero (see out/reproduce/*.log)")
 if rp:
     print(f"replay (proposer=file, NOT model results): {rp['claims']} claims · {rp['valid']} VALID · {rp['invalid_reported_file']} INVALID from the claims file · K {rp['refused_k']} {rp['refused_k_by_reason']} · not claims {rp['not_claims']} · guard-refused {rp['guard_rejections_file']} · {res['replay_census']}")
-print(f"wall clock: total {total_s} s · replay {replay_s} s ({res['replay_claims_per_min']} claims/min) · recheck {recheck_s} s")
+if planted:
+    print(f"PLANTED (not findings): {planted['planted']} planted value errors · {planted['flagged_invalid']} flagged INVALID · {planted['false_invalid_on_controls']} false INVALID on {planted['controls']} untouched controls · {planted['verdicts_as_expected']} of {len(exp)} verdicts as expected")
+if not res["planted_green"]:
+    print("PLANTED CHECK FAILED: see out/reproduce/planted.log")
+print(f"wall clock: total {total_s} s · replay {replay_s} s ({res['replay_claims_per_min']} claims/min) · recheck {recheck_s} s · planted {planted_s} s")
+sys.exit(0 if res["planted_green"] else 3)
 PY
+PLANTED_OK=$?
 # exit 0 when the harness ran (a missing key is not a failure); non-zero when the replay or the recheck itself failed
-if [ "$REPLAY_RC" -ne 0 ] || [ "$RECHECK_RC" -ne 0 ]; then exit 1; fi
+if [ "$REPLAY_RC" -ne 0 ] || [ "$RECHECK_RC" -ne 0 ] || [ "$PLANTED_OK" -ne 0 ]; then exit 1; fi
 exit 0
