@@ -215,3 +215,6 @@ class Report(BaseModel):
     sections: list[SectionResult] = Field(default_factory=list)
     # set only by a tracker lookup; until then invalid_new / invalid_known are null (never "all new")
     tracker_checked: bool = False
+    # set by `docstruth recheck`: the run whose claims were re-judged here with NO model call (its mode, model_calls,
+    # wall clock and sdk_calls are that run's record, kept for provenance, not work done by the re-check)
+    replayed_from: str | None = None

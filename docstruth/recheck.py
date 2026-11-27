@@ -110,6 +110,10 @@ def recheck(report: Report, checkout: Path, version: str | None, out: Path) -> t
         census=report.census if version == report.openminion_version else [],
     )
     rep.wall_clock_s = round(time.monotonic() - t0, 1)
+    rep.replayed_from = (
+        f"{report.mode} run started {report.started_at.isoformat()} on openminion {report.openminion_version}"
+        + (f" ({report.provider_id}/{report.model_id})" if report.provider_id else "")
+    )
     if version == report.openminion_version and report.sections:
         # same release: keep the extraction record (it is what produced the claims) and recount per-section acceptance
         # with the current guard; recheck itself makes no model call

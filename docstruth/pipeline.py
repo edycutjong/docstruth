@@ -131,6 +131,7 @@ def summarize(r: Report) -> dict:
     sec_ok = sum(s.ok for s in r.sections)
     return {
         "mode": r.mode,
+        "replayed_from": r.replayed_from,
         "version": r.openminion_version,
         "docs_ref": r.docs_ref,
         "sections_ok": sec_ok if r.sections else None,
@@ -189,7 +190,8 @@ def totals_line(s: dict) -> str:
     if s["sections_total"]:
         parts.insert(0, f"sections {s['sections_ok']}/{s['sections_total']}")
         parts.append(f"sections the extractor could not read {s['section_failures']}")
-    return f"[{s['mode']} · openminion {s['version']}] " + " · ".join(parts)
+    replay = " · re-judged with no model call" if s.get("replayed_from") else ""
+    return f"[{s['mode']} · openminion {s['version']}{replay}] " + " · ".join(parts)
 
 
 def write(r: Report, out: Path) -> dict:
