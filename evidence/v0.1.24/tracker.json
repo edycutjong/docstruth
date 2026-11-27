@@ -1,0 +1,155 @@
+{
+ "date": "2026-11-27",
+ "known": [],
+ "openminion_version": "0.1.24",
+ "repo": "OpenMinion/openminion",
+ "searches": [
+  {
+   "claim_id": "g44",
+   "date": "2026-11-27",
+   "hits": [
+    {
+     "number": 826,
+     "state": "open",
+     "title": "session: diff_session_branches hashes session_id/timestamps into refs and carry_forward_branch_fields drops summary refs",
+     "url": "https://github.com/openminion/openminion/issues/826"
+    }
+   ],
+   "note": "1 keyword hit(s); read each before treating one as a duplicate",
+   "query": "sessctl"
+  },
+  {
+   "claim_id": null,
+   "date": "2026-11-27",
+   "hits": [],
+   "note": "no matching issue found (query 'ModuleNotFoundError web3', OpenMinion/openminion, 2026-11-27)",
+   "query": "ModuleNotFoundError web3"
+  },
+  {
+   "claim_id": null,
+   "date": "2026-11-27",
+   "hits": [],
+   "note": "no matching issue found (query 'daemon_registry', OpenMinion/openminion, 2026-11-27)",
+   "query": "daemon_registry"
+  },
+  {
+   "claim_id": null,
+   "date": "2026-11-27",
+   "hits": [
+    {
+     "number": 724,
+     "state": "open",
+     "title": "Ollama: `forced_tools` is silently not enforced",
+     "url": "https://github.com/openminion/openminion/issues/724"
+    },
+    {
+     "number": 808,
+     "state": "open",
+     "title": "Echo (demo) provider silently produces \"successful\" runs that never call tools",
+     "url": "https://github.com/openminion/openminion/issues/808"
+    },
+    {
+     "number": 883,
+     "state": "open",
+     "title": "api: Agent(output_type=BaseModel) raises AgentOutputValidationError on policy confirmation prompt and denial",
+     "url": "https://github.com/openminion/openminion/issues/883"
+    },
+    {
+     "number": 248,
+     "state": "closed",
+     "title": "[0.1.3+] @tool-decorated functions passed via Agent(tools=...) are never exposed to the model; turn still reports success",
+     "url": "https://github.com/openminion/openminion/issues/248"
+    },
+    {
+     "number": 410,
+     "state": "closed",
+     "title": "[0.1.11] Id-less tool calls reuse call_1 across model steps and fail the turn with \"session event idempotency conflict\"",
+     "url": "https://github.com/openminion/openminion/issues/410"
+    },
+    {
+     "number": 567,
+     "state": "open",
+     "title": "Agent.run(output_type=...) fails on the console channel because of the 'openminion: ' prefix",
+     "url": "https://github.com/openminion/openminion/issues/567"
+    },
+    {
+     "number": 257,
+     "state": "closed",
+     "title": "[0.1.4] Handoff tools (`transfer_to_*`) are hidden from the model; still broken on dev after #250",
+     "url": "https://github.com/openminion/openminion/issues/257"
+    },
+    {
+     "number": 270,
+     "state": "closed",
+     "title": "[0.1.5] `Agent.run(approval_callback=...)` is never called for action-policy confirmations; the request comes back as reply text",
+     "url": "https://github.com/openminion/openminion/issues/270"
+    },
+    {
+     "number": 395,
+     "state": "closed",
+     "title": "Freshness obligation is reset to the default contract on a continuation step with no user input and no typed contract",
+     "url": "https://github.com/openminion/openminion/issues/395"
+    },
+    {
+     "number": 326,
+     "state": "closed",
+     "title": "[0.1.8] Rate limit (429) during a turn is still returned as reply text with `run_state=completed` (#251 fix incomplete)",
+     "url": "https://github.com/openminion/openminion/issues/326"
+    },
+    {
+     "number": 328,
+     "state": "closed",
+     "title": "[0.1.8] Closure judge replaces a correct, tool-grounded answer with a refusal (\"I do not have access to ...\")",
+     "url": "https://github.com/openminion/openminion/issues/328"
+    },
+    {
+     "number": 541,
+     "state": "closed",
+     "title": "A second Agent.run on the same session does not answer a waiting tool confirmation: it is routed to a new thread",
+     "url": "https://github.com/openminion/openminion/issues/541"
+    },
+    {
+     "number": 524,
+     "state": "closed",
+     "title": "A tool call the user denies leaves its arguments in a `tool_outcome` memory candidate when memory writes are allowed",
+     "url": "https://github.com/openminion/openminion/issues/524"
+    },
+    {
+     "number": 496,
+     "state": "closed",
+     "title": "Turn writes `decision` records and a `tool_outcome` candidate without a memory.write check under `NEVER write memory records`",
+     "url": "https://github.com/openminion/openminion/issues/496"
+    },
+    {
+     "number": 419,
+     "state": "closed",
+     "title": "A text entry answer ends the turn without the freshness check, also when the turn's typed obligations require live, sourced, exact-date evidence",
+     "url": "https://github.com/openminion/openminion/issues/419"
+    }
+   ],
+   "note": "15 keyword hit(s); read each before treating one as a duplicate",
+   "query": "forced_tools"
+  },
+  {
+   "claim_id": null,
+   "date": "2026-11-27",
+   "hits": [
+    {
+     "number": 257,
+     "state": "closed",
+     "title": "[0.1.4] Handoff tools (`transfer_to_*`) are hidden from the model; still broken on dev after #250",
+     "url": "https://github.com/openminion/openminion/issues/257"
+    }
+   ],
+   "note": "1 keyword hit(s); read each before treating one as a duplicate",
+   "query": "UNEXECUTABLE_TOOL_ENVELOPE"
+  },
+  {
+   "claim_id": null,
+   "date": "2026-11-27",
+   "hits": [],
+   "note": "no matching issue found (query 'retry-after 429', OpenMinion/openminion, 2026-11-27)",
+   "query": "retry-after 429"
+  }
+ ]
+}
