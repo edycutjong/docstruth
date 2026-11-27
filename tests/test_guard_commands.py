@@ -59,3 +59,13 @@ def test_continued_shell_command_in_a_code_block():
 def test_console_script_in_a_code_span_and_command_spelled_out_in_prose():
     assert kind(16, "`sessctl` manages sessions.", command="sessctl") == "accepted"
     assert kind(18, "Run openminion config init to create the file.", command="openminion config init") == "accepted"
+
+
+def test_proposer_free_text_never_reaches_the_report():
+    from docstruth import verdict
+
+    c = Claim(
+        doc="docs/x.md", line=16, quote="`sessctl` manages sessions.", unmappable_reason="FALSE: the CLI rejects it"
+    )
+    v, _ = verdict.judge(c, "model", DOC, None)
+    assert v.verdict == "UNCHECKABLE" and v.reason == "no_checker" and "FALSE" not in v.reason_text

@@ -20,6 +20,12 @@ BLOCKED_REASON = {
     "network": "needs_network",
     "timeout": "flaky",
 }
+# fixed text per guard reason: the proposer's own unmappable_reason string is never copied into the report
+UNMAPPED_TEXT = {
+    "guidance_or_opinion": "proposer: guidance or opinion, not a checkable fact",
+    "roadmap": "proposer: a roadmap statement, not a fact about this release",
+    "no_checker": "no checker family applies",
+}
 
 
 def _blocked(o: Observation) -> tuple[str, str]:
@@ -41,7 +47,7 @@ def judge(
             **base,
             verdict="UNCHECKABLE",
             reason=g.reason,
-            reason_text=claim.unmappable_reason or "no checker family applies",
+            reason_text=UNMAPPED_TEXT.get(g.reason, UNMAPPED_TEXT["no_checker"]),
         ), None
     if g.status in ("ungrounded_proposal", "qualified"):
         rej = GuardRejection(
