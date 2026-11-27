@@ -96,3 +96,30 @@ def test_one_written_instance_that_continues_refuses():
     doc = ["Use `openminion config` to view it, or `openminion config export` to save it."]
     c = Claim(doc="docs/x.md", line=1, quote=doc[0], checker="cli_accepts", args={"command": "openminion config"})
     assert guard.check(c, doc).status == "ungrounded_proposal"
+
+
+def _cli(quote, **args):
+    return guard.check(Claim(doc="docs/x.md", line=1, quote=quote, checker="cli_accepts", args=args), [quote]).status
+
+
+def test_a_flag_inside_another_written_command_is_refused():
+    q = "Run `openminion init` to create the file; `openminion run --force` skips prompts."
+    assert _cli(q, command="openminion init", flag="--force") == "ungrounded_proposal"
+    assert _cli(q, command="openminion run", flag="--force") == "accepted"
+    assert _cli("`openminion config export` and then `--out` writes a file.", command="openminion config export",
+                flag="--out") == "accepted"  # fmt: skip
+
+
+def test_placeholders_and_prose_verbs_do_not_extend_a_command():
+    assert _cli("Send one with `openminion chat MESSAGE --model x`.", command="openminion chat", flag="--model") == (
+        "accepted"
+    )
+    assert _cli("openminion config init creates the file.", command="openminion config init") == "accepted"
+
+
+def test_requires_credential_phrase_must_be_in_the_providers_own_clause():
+    q = "Ollama needs no credential, but OpenAI requires an API key."
+    a = {"provider_id": "openai", "field": "requires_credential", "expected": "false"}
+    assert guard.check(Claim(line=1, quote=q, checker="provider_field", args=a), [q]).status == "ungrounded_proposal"
+    a = {"provider_id": "ollama", "field": "requires_credential", "expected": "false"}
+    assert guard.check(Claim(line=1, quote=q, checker="provider_field", args=a), [q]).status == "accepted"

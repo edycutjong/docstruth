@@ -155,3 +155,8 @@ def test_option_present_finds_every_declared_option_on_real_help_pages(sb):
             cmd,
             [t for t in toks if not option_present(r.stdout, t)],
         )
+
+
+def test_provider_field_value_of_another_provider_declines_never_invalid(sb):
+    c, a, o = observe(sb, "provider_field", provider_id="groq", field="credential_env", expected="OPENAI_API_KEY")
+    assert o.decline and "provider 'openai'" in o.decline_text, o.decline_text
