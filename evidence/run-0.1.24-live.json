@@ -1,0 +1,67 @@
+{
+ "openminion_version": "0.1.24",
+ "docs_ref": "v0.1.24",
+ "docs_commit": "a52088443c67a47c8fbf660f47ec6f748b3247f3",
+ "mode": "live",
+ "measured_at": "2026-11-27T02:51:03.209316Z",
+ "run_dir": "evidence/v0.1.24-live",
+ "sections_ok_of_total": "4/24",
+ "claims": 26,
+ "claims_proposer_model": 26,
+ "claims_proposer_file": 0,
+ "valid": 6,
+ "invalid_reported_model": 0,
+ "invalid_reported_file": 0,
+ "refused_k": 8,
+ "refused_k_by_reason": {
+  "no_checker": 8
+ },
+ "not_claims": 0,
+ "guard_rejections_model": 12,
+ "guard_rejections_file": 0,
+ "census": "docs name 22 companion CLIs; 21 start on a base install",
+ "census_fails": [
+  "sessctl"
+ ],
+ "precision_gold_model": "n/a (0 reported)",
+ "recall_gold_model": "0 of 3",
+ "harness_regression_file": "n/a (no proposer=file verdicts)",
+ "sandbox_extras_installed": [],
+ "model_calls": 132,
+ "wall_clock_s": 1297.3,
+ "provider_id": "openrouter",
+ "model_id": "particle-ai/particle-1:free",
+ "section_errors_by_type": {
+  "AgentOutputValidationError": 4
+ },
+ "gold_matched": 15,
+ "gold_total": 79,
+ "extra_not_in_gold": 11,
+ "confusion_gold_x_verdict": {
+  "INVALID": {
+   "INVALID": 0,
+   "NOT_RUN": 0,
+   "UNCHECKABLE": 0,
+   "VALID": 0
+  },
+  "NOT_RUN": {
+   "INVALID": 0,
+   "NOT_RUN": 0,
+   "UNCHECKABLE": 0,
+   "VALID": 0
+  },
+  "UNCHECKABLE": {
+   "INVALID": 0,
+   "NOT_RUN": 0,
+   "UNCHECKABLE": 5,
+   "VALID": 0
+  },
+  "VALID": {
+   "INVALID": 0,
+   "NOT_RUN": 0,
+   "UNCHECKABLE": 6,
+   "VALID": 4
+  }
+ },
+ "false_invalid_vs_gold": 0
+}

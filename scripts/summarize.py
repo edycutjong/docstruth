@@ -50,7 +50,21 @@ def main(run_dir: str) -> int:
         "model_calls": s.get("model_calls", 0),
         "wall_clock_s": rep["wall_clock_s"],
     }
-    path = ROOT / "evidence" / f"run-{s['version']}.json"
+    if s["mode"] != "proposer=file":
+        conf = pm.get("confusion_gold_x_verdict", {})
+        out.update(
+            provider_id=rep.get("provider_id"),
+            model_id=rep.get("model_id"),
+            section_errors_by_type=s.get("section_errors_by_type", {}),
+            gold_matched=pm.get("matched"),
+            gold_total=(pm.get("matched") or 0) + (pm.get("missed") or 0),
+            extra_not_in_gold=pm.get("extra"),
+            confusion_gold_x_verdict=conf,
+            # a labelled VALID or UNCHECKABLE sentence that came out INVALID: the error a truth tool must not make
+            false_invalid_vs_gold=sum(conf.get(g, {}).get("INVALID", 0) for g in ("VALID", "UNCHECKABLE", "NOT_RUN")),
+        )
+    suffix = "" if s["mode"] == "proposer=file" else f"-{s['mode']}"
+    path = ROOT / "evidence" / f"run-{s['version']}{suffix}.json"
     path.write_text(json.dumps(out, indent=1) + "\n")
     print(f"wrote {path.relative_to(ROOT)}")
     for k in (
