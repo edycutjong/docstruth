@@ -32,16 +32,16 @@ Step-by-step output to expect: [DEMO.md](DEMO.md).
 | Planted-error control (3 planted value errors, 3 controls) | 3 flagged INVALID, 0 false INVALID on the controls | `evidence/reproduce-0.1.24/replay-planted-summary.json` |
 | Live model run, 2 sections (`particle-ai/particle-1:free`, 12 calls, 247 s for the whole script) | 1 of 2 sections read, 5 model-proposed claims, 4 VALID, 0 INVALID | `evidence/reproduce-0.1.24/` |
 
-Read these honestly. The 69 claims come from AI-assisted labels kept in `evidence/gold/` (proposer `file`), not from the model: free-tier models read few sections (3 of 24 on the three-doc live run, `evidence/run-0.1.24-live.json`). The one INVALID is therefore a deterministic finding on a labelled claim, not something the live agent discovered. The live agent found 0 INVALID. The original bar for the extractor (at least 5 INVALID surviving re-check at 85% precision) was not met; see [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md).
+Read these honestly. The 69 claims come from AI-assisted labels kept in `evidence/gold/` (proposer `file`), not from the model: free-tier models read few sections (3 of 24 on the three-doc live run, `evidence/run-0.1.24-live.json`). The one INVALID is therefore a deterministic finding on a labelled claim, not something the live agent discovered. The live agent found 0 INVALID. The original bar for the extractor (a pre-registered bar of at least 5 INVALID surviving re-check, recorded in our planning notes, not published here) was not met; the published extraction bar (3 of 4 sections, `evidence/g2.json`) was not met either; see [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md).
 
 ## 🧱 Building blocks tested
 
 | Building block | Result | Evidence |
 |---|---|---|
 | `Agent(output_type=ClaimList)` | works on echo; on one free model 1 of 4 sections validated natively | `evidence/sdk-probe-0.1.24.json`, `evidence/g2.json` |
-| `subagent(...)` per-page fan-out | runs; with the one free model tried, 0 of 3 sections reached before the request cap | `evidence/g2.json` |
+| `subagent(...)` per-page fan-out | runs; on the one free model tried, 0 of 4 sections counted (the 3 reached all ended in `AgentOutputValidationError`; the 20-request cap hit before section 4) | `evidence/g2.json` |
 | `forced_tools` | sent in the request payload (4 of 4 sections); enforcement not measured | `findings/building-blocks.jsonl` bb-04 |
-| `@tool` + action policy | bare `@tool` needs confirmation, which a headless subagent cannot give: `min_scope="READ_ONLY"` fixes it | bb-11 |
+| `@tool` + action policy | bare `@tool` needs confirmation, which a headless subagent cannot give: `min_scope="READ_ONLY"` removed the confirmation reply (0 of 6; one other rejection remained) | bb-11 |
 | `ProviderError` / `AgentOutputValidationError` / `TurnTimeoutError` | all three raised and handled | `evidence/sdk-calls.md` |
 | `openminion config` / CLI surfaces | `config export/import` round-trip, `setup --list-providers --json`, `--help` census checked; `agent list` fails on a fresh config (bb-10) | `findings/building-blocks.jsonl` |
 

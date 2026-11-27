@@ -4,9 +4,9 @@ What docstruth used from OpenMinion `0.1.24`, what worked, and what did not. Eve
 
 | Block | Used for | Result | Evidence |
 |---|---|---|---|
-| `Agent(output_type=ClaimList)` | typed claim proposals | **Worked** on echo. **Partly** on the free model: 1 of 4 sections validated (native); 11 of 15 reached sections ended in `AgentOutputValidationError` starting with the `openminion:` persona prefix | bb-12, `evidence/g2.json` |
+| `Agent(output_type=ClaimList)` | typed claim proposals | **Worked** on echo. **Partly** on the free model: 1 of 4 sections validated (native); 11 of 15 reached sections ended in an unsalvaged `AgentOutputValidationError` starting with the `openminion:` persona prefix | bb-12, `evidence/g2.json` |
 | `Agent.run` / `AgentRunResult` | read the reply | **Worked**, with a quirk: `result.text` starts with `openminion: ` on the default console channel (open upstream #567); a single JSON object still validates | bb-02 |
-| `subagent(...)` fan-out with `timeout_seconds` | one call per doc section | **Ran**, but 0 of 3 sections reached before our 20-request cap on the free model. Its signature has `output_type` and `timeout_seconds`, no `forced_tools` | bb-04, bb-12 |
+| `subagent(...)` fan-out with `timeout_seconds` | one call per doc section | **Ran**, but 0 of 4 sections counted (the 3 reached all ended in `AgentOutputValidationError`; the 20-request cap hit before section 4) on the free model. Its signature has `output_type` and `timeout_seconds`, no `forced_tools` | bb-04, bb-12 |
 | `forced_tools` | make the model call the checker tools | **Not demonstrated.** Set as an attribute it reaches the request payload (4 of 4 sections); enforcement was not measured, and echo never calls tools | bb-04 |
 | `@tool` + action policy | read-only checker tools | **Did not work by default.** A bare `@tool` is `WRITE_SAFE`; in a headless subagent the confirmation ends in `AgentOutputValidationError` (3 of 8 sections), not a typed error. `min_scope="READ_ONLY"` removed it (0 of 6 completed sections) | bb-11 |
 | Typed errors `ProviderError`, `AgentOutputValidationError`, `TurnTimeoutError` | recovery ladder | **Worked**: each raised and handled | `evidence/sdk-calls.md` |
