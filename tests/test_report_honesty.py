@@ -37,6 +37,36 @@ def test_baseline_pick_is_numeric():
 
 
 def test_only_usage_and_import_errors_can_be_errata():
-    assert _USAGE.search("openminion: error: argument cmd: invalid choice: 'init'")
-    assert _IMPORT.search("ModuleNotFoundError: No module named 'web3'")
+    named = [
+        m.group(1) for m in _USAGE.finditer("openminion: error: argument cmd: invalid choice: 'init' (choose from")
+    ]
+    assert named == ["init"]
+    assert not list(_USAGE.finditer("Error: OPENAI_API_KEY is not set\nusage: sessctl [-h]"))  # no subject: not usage
+    assert _IMPORT.search("Traceback (most recent call last):\nModuleNotFoundError: No module named 'web3'")
+    assert not _IMPORT.search("WARNING optional plugin skipped (ImportError: x)\nfatal: lock held")
     assert not _IMPORT.search("PermissionError: [Errno 13] Permission denied: '/var/run/x.sock'")
+
+
+def test_list_wording_the_checker_cannot_split_declines():
+    from docstruth.checkers.provider_field import Args, ProviderField
+
+    c = ProviderField()
+    assert c.matches("list:gpt-4o,gpt-4o-mini,o1", "gpt-4o, gpt-4o-mini, or o1")
+    assert c.matches("list:gpt-4o,gpt-4o-mini", "gpt-4o / gpt-4o-mini")
+    assert c.matches("list:openai/gpt-4o,x", "openai/gpt-4o")  # an unspaced '/' is part of an OpenRouter id
+    a = Args(provider_id="openai", field="recommended_models", expected="gpt-4o or the newest model")
+    assert "not a plain list" in (c.mispaired({"recommended_models": ["gpt-4o"]}, a) or "")
+
+
+def test_a_failing_help_is_a_surface_erratum_never_read_exit(tmp_path):
+    from docstruth import errata
+    from docstruth.schema import Step
+
+    c = Claim(doc="docs/x.md", line=3, quote="`openminion graph view`", checker="cli_accepts",
+              args={"command": "openminion graph view"})  # fmt: skip
+    step = Step(command=["openminion", "graph", "view", "--help"], exit_code=2, stdout_excerpt="invalid choice: 'view'")
+    o = Observation(status="ran", steps=[step], observed="exit 2", expected="exit 0", duration_ms=0, sandbox_id="s")
+    v = Verdict(claim=c, proposer="model", verdict="INVALID", reason="mismatch_reproduced", reason_text="",
+                observations=[o, o])  # fmt: skip
+    e = errata.build(v, 1, tmp_path, "0.1.24", "v0.1.24")
+    assert e.kind == "surface" and e.for_read is None and e.code_fix_path is None

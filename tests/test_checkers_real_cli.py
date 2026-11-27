@@ -138,3 +138,20 @@ def test_cli_accepts_foreign_program_declines(sb):
 def test_roundtrip_string_key_is_never_probed(sb):
     c, a, o = observe(sb, "roundtrip", behaviour="key_survives:action_policy.default_action")
     assert o.decline == "no_checker" and o.observed is None
+
+
+def test_option_present_finds_every_declared_option_on_real_help_pages(sb):
+    """Independent parse of the option column vs option_present, on real help at the fixed COLUMNS=80 (a full scan of
+    48 pages found 0 misses on 0.1.24)."""
+    import re
+
+    for cmd in ([], ["config", "export"], ["config", "import"], ["graph", "view"]):
+        with sb.home() as h:
+            r = h.om(*cmd, "--help", timeout=60)
+        assert r.step.exit_code == 0
+        toks = [t for ln in r.stdout.splitlines() if (m := re.match(r"^\s{1,6}(-\S.*?)(\s{2,}|$)", ln))
+                for t in re.findall(r"(?<![\w-])(--?[A-Za-z][\w-]*)", m.group(1))]  # fmt: skip
+        assert toks and all(option_present(r.stdout, t) for t in toks), (
+            cmd,
+            [t for t in toks if not option_present(r.stdout, t)],
+        )
