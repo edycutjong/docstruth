@@ -38,5 +38,5 @@ between runs; the replay and `recheck` are exact.
 - `findings/building-blocks.jsonl`: OpenMinion behaviours measured on 0.1.24.
 - `upstream/issues/`: bug report drafts for OpenMinion (not filed yet).
 - `scripts/`: `summarize.py` (headline numbers of a run into `evidence/run-0.1.24.json`), `bench.py` (latency, calls, claims/min of a saved run), `tracker_lookup.py` (OpenMinion issue search for each INVALID, query and date
-  recorded: `evidence/v0.1.24/tracker.json`), `make_tripwire.py` (planted falsehoods in a throwaway doc copy, used by the tests only),
+  recorded: `evidence/v0.1.24/tracker.json`), `make_tripwire.py` (planted value errors in a throwaway doc copy, used by the tests and by the PLANTED step of `reproduce.sh`; never counted as findings),
   `check_submission_readiness.py`.

@@ -48,8 +48,12 @@ def option_lines(help_text: str) -> list[str]:
 
 
 def option_present(help_text: str, flag: str) -> bool:
+    """The flag is declared: on a usage line, or in the option column of an option line (before the 2+ space gap that
+    starts its description), so '--x  Overrides --force' does not declare --force."""
     tok = re.compile(rf"(?<![\w-]){re.escape(flag)}(?![\w-])")
-    return any(tok.search(line) for line in option_lines(help_text))
+    declared = [ln if ln.lower().startswith("usage:") else re.split(r"\s{2,}", ln.strip(), maxsplit=1)[0]
+                for ln in option_lines(help_text)]  # fmt: skip
+    return any(tok.search(d) for d in declared)
 
 
 class CliAccepts(Checker):

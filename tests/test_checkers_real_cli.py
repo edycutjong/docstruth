@@ -28,6 +28,9 @@ def test_option_present_needs_an_option_line_not_prose():
     assert option_present(text, "--force")
     assert not option_present(text, "--out")
     assert not option_present("  --forced  x", "--force")
+    assert not option_present("  --include-secrets     Include secrets; overrides --force", "--force")
+    assert option_present("  --out OUTPUT, --output OUTPUT\n", "--output")
+    assert option_present("│ --home-root  PATH  The home root │", "--home-root")
 
 
 # ---- provider_field ----------------------------------------------------------------------------------------------------
