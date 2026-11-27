@@ -37,7 +37,12 @@ def build(v: Verdict, n: int, out: Path, version: str, docs_ref: str) -> Errata:
     where = f"{v.claim.doc}:{v.claim.line} at {docs_ref}"
     script = "\n".join(" ".join(s.command) for s in o.steps)
     actual = "\n".join(f"$ {' '.join(s.command)}  # exit {s.exit_code}\n{s.stdout_excerpt}" for s in o.steps)
-    stamp = "proposer=file · hand-found" if v.proposer == "file" else None
+    exp_note = (
+        f"the doc names this command at `{where}`; the check is that `--help` exits 0"
+        if v.claim.checker == "cli_accepts"
+        else f"per `{where}`"
+    )
+    stamp = "proposer=file · claims-file" if v.proposer == "file" else None
     row = f"| {v.claim.quote.strip()[:120]} | {o.observed} (openminion {version}) | {where} | INVALID ({kind}) |"
     issue = issues / f"{slug}.md"
     issue.write_text(
@@ -45,7 +50,7 @@ def build(v: Verdict, n: int, out: Path, version: str, docs_ref: str) -> Errata:
         f"Drafted by docstruth; a human reviews and files it. {('Stamp: ' + stamp) if stamp else ''}\n\n"
         f"**Affected version + environment:** openminion {version} (PyPI, base install, no extras), docs at {docs_ref}.\n\n"
         f"**Reproduction steps:**\n```sh\n{script}\n```\n\n"
-        f"**Expected** (per `{where}`): {o.expected}\n\n**Actual:** {o.observed}\n\n"
+        f"**Expected** ({exp_note}): {o.expected}\n\n**Actual:** {o.observed}\n\n"
         f"**Impact:** the doc sentence does not hold on the shipped release; readers following it hit the actual "
         f"behaviour above.\n\n**Logs (secrets removed):**\n```\n{actual}\n```\n\n"
         f"Claim alignment:\n\n| Public claim | Current shipped surface | Proof location | Status |\n|---|---|---|---|\n{row}\n"

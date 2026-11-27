@@ -1,4 +1,4 @@
-"""QA round 3: false-INVALID paths left after round 2 (negation, truncated values, unpaired non-numeric values, units)."""
+"""Third review round: false-INVALID paths left after round 2 (negation, truncated values, unpaired non-numeric values, units)."""
 
 from docstruth import guard
 from docstruth.schema import Claim

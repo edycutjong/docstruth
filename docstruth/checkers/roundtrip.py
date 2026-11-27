@@ -77,13 +77,13 @@ def _bool_int_leaves(v: object) -> bool:
     return isinstance(v, (bool, int))
 
 
-# a behaviour is grounded only when the sentence talks about it (a2a/QA: no behaviour on an unrelated sentence)
+# a behaviour is grounded only when the sentence talks about it (no behaviour on an unrelated sentence)
 KEYWORDS = {
     "merge_preserves_unrelated": re.compile(r"merge|preserv|keeps?\b|unrelated", re.I),
     "force_replaces": re.compile(r"--force|\bforce\b|replac|overwrit", re.I),
     "credentials_excluded": re.compile(r"credential|secret|api[_ ]?key|token", re.I),
 }
-# polarity (QA r2): the sentence must also say the direction the checker tests, and must not narrow it with "only"
+# polarity: the sentence must also say the direction the checker tests, and must not narrow it with "only"
 POLARITY = {
     "merge_preserves_unrelated": re.compile(r"merge|preserv|keeps?\b|untouched|unchanged", re.I),
     "force_replaces": re.compile(r"replac|overwrit", re.I),

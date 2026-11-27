@@ -137,7 +137,7 @@ def summarize(r: Report) -> dict:
         "sections_total": len(r.sections) if r.sections else None,
         "section_errors_by_type": dict(Counter(f.error_type for f in r.section_failures)),
         "claims": len(vs),
-        # a mixed report holds one verdict per proposer, so a sentence both read is counted twice in "claims" (QA r3)
+        # a mixed report holds one verdict per proposer, so a sentence both read is counted twice in "claims"
         "distinct_sentences": len({(v.claim.doc, v.claim.line, v.claim.quote) for v in vs}),
         "claims_proposer_model": sum(v.proposer == "model" for v in vs),
         "claims_proposer_file": sum(v.proposer == "file" for v in vs),
@@ -178,7 +178,7 @@ def totals_line(s: dict) -> str:
         claims,
         f"VALID {s['valid']}",
         f"INVALID (model-proposed) {s['invalid_reported_model']}",
-        f"hand-found, re-checked twice: {s['invalid_reported_file']}",
+        f"from the claims file, re-checked twice: {s['invalid_reported_file']}",
         f"{s['refused_k']} claims it refused to judge",
         f"{s['guard_rejections']} model proposals the guard refused",
         f"file claims the guard refused {s['guard_rejections_file']}",

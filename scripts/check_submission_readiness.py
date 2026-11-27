@@ -135,6 +135,22 @@ def main(argv: list[str] | None = None) -> int:
                 bare_num = num.strip(",")
                 if (len(bare_num.replace(",", "").replace(".", "")) >= 2 or "." in bare_num) and bare_num not in known:
                     fails.append(f"{rel}:{n}: number {num!r} is not in evidence/ or findings/")
+    # kitchen vocabulary anywhere in tracked text (code comments, tests, evidence notes): judges read the repo, not only the README
+    tracked = subprocess.run(["git", "ls-files"], capture_output=True, text=True, cwd=ROOT).stdout.split()
+    skip = {"scripts/check_submission_readiness.py", "tests/test_readiness_script.py", "uv.lock"}
+    for rel_path in tracked:
+        fp = ROOT / rel_path
+        if rel_path in skip or fp.suffix in {".png", ".svg", ".html", ".patch", ".lock"} or not fp.is_file():
+            continue
+        try:
+            body = fp.read_text()
+        except UnicodeDecodeError:
+            continue
+        for n, line in enumerate(body.splitlines(), 1):
+            for rx, why in KITCHEN:
+                m = rx.search(line)
+                if m:
+                    fails.append(f"{rel_path}:{n}: {why} in tracked text: {m.group(0)!r}")
     readme = ROOT / "README.md"
     if readme.exists() and not VIDEO.search(strip_comments(readme.read_text())):
         (pending if a.phase == "p1c" else fails).append(

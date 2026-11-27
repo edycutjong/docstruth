@@ -1,4 +1,4 @@
-"""QA round 2: guard paths that let a model pick what a checker tests (each one could end in a false INVALID)."""
+"""Second review round: guard paths that let a model pick what a checker tests (each one could end in a false INVALID)."""
 
 from docstruth import guard
 from docstruth.checkers.cli_accepts import option_present

@@ -8,7 +8,7 @@ label's `evidence` field names the command or source it was decided from, and `d
 |---|---|---|
 | `labels.jsonl` | 53 claims from `getting-started.md`, `turn-budgets.md`, `runtime-surfaces.md` at openminion v0.1.21 (never edited; sha256 prefix `8ab2b0ab`): 42 VALID / 8 UNCHECKABLE / 3 INVALID | never |
 | `claims-v<tag>.json` | the frozen set relocated to a newer tag by `scripts/relocate.py` (`line_at_tag`, `moved`, `status`) | regenerated |
-| `labels-v<tag>.jsonl` | claims in the v0.1.21 → v0.1.24 changed lines: `turn-budgets.md:51-112` (14, P1a), `runtime-surfaces.md:92-106` (7) and `getting-started.md:347-354` (5) (P1b, before any extractor run read those hunks) | a verdict changes only with a `note` saying why (t4-02 was set back to UNCHECKABLE in 7d95671 after evidence review) |
+| `labels-v<tag>.jsonl` | claims in the v0.1.21 → v0.1.24 changed lines: `turn-budgets.md:51-112` (14, labelled first), `runtime-surfaces.md:92-106` (7) and `getting-started.md:347-354` (5) (labelled afterwards, still before any extractor run read those hunks) | a verdict changes only with a `note` saying why (t4-02 was set back to UNCHECKABLE in 7d95671 after evidence review) |
 
 Keys per label: `id, doc, line, quote, checker, expected, reason, evidence, note` (`labels-v<tag>.jsonl` adds `section`).
 

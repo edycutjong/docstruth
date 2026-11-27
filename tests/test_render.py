@@ -45,7 +45,7 @@ def test_red_strike_only_on_a_model_proposed_invalid_and_quotes_are_escaped(tmp_
     assert html.count('class="struck"') == 1
     assert "<b>x</b>" not in html and "&lt;b&gt;x&lt;/b&gt;" in html
     assert "1 INVALID (model-proposed, re-checked twice)" in html
-    assert "hand-found, re-checked twice: 0" in html and "<script>" in html
+    assert "from the claims file, re-checked twice: 0" in html and "<script>" in html
 
 
 def test_filter_result_is_announced_and_empty_docs_hide_with_their_heading(tmp_path):

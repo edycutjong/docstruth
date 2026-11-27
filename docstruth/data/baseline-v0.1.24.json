@@ -2035,7 +2035,7 @@
     "patch_path": null,
     "patch_check": "n/a",
     "code_fix_path": "upstream/fixes/01-sessctl.md",
-    "stamp": "proposer=file · hand-found"
+    "stamp": "proposer=file · claims-file"
    },
    "audit": "pending",
    "known_issue": null

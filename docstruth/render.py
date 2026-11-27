@@ -3,7 +3,7 @@
 Masthead (the first-screen figure) · one galley per doc page (doc:line, the quoted sentence, the verdict mark) · the errata
 slip under each INVALID · refusal ledger (K by reason; guard-refused model proposals in their own block, never summed
 with K) · gold score / harness regression · SDK ledger · companion-CLI census. Red (--after) marks only a model-proposed
-INVALID; a hand-found INVALID gets the same slip without the strike. JavaScript only adds the filter chips and the copy
+INVALID; a claims-file INVALID gets the same slip without the strike. JavaScript only adds the filter chips and the copy
 buttons; without it everything is visible.
 """
 
@@ -52,7 +52,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--before);outli
 .slip pre{white-space:pre-wrap;word-break:break-word;margin:8px 0;background:var(--bg);padding:10px;
 border-left:2px solid var(--rule)}
 .stamp{font:13px var(--font-data);color:var(--muted)}
-details{margin:8px 0}summary{cursor:pointer;font-family:var(--font-data);font-size:14px}
+details{margin:8px 0}summary{cursor:pointer;font-family:var(--font-data);font-size:14px}summary:hover{text-decoration:underline}
 table{border-collapse:collapse;width:100%;font:14px/1.4 var(--font-data);margin:8px 0}
 th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
 th{font-weight:400;color:var(--muted)}
@@ -142,7 +142,9 @@ def _line(v: Verdict, run_dir: Path, n: int) -> str:
     glyph, word = MARK[v.verdict]
     if v.reason == "ungrounded_proposal":  # not in K: the guard overruled the model's proposal
         glyph, word = "⊘", "guard"
-    elif v.verdict == "INVALID" and v.proposer == "file":  # hand-found: same slip, no strike, no red (ui.md S3)
+    elif (
+        v.verdict == "INVALID" and v.proposer == "file"
+    ):  # claims-file INVALID: same slip, no strike, no red (ui.md S3)
         word = "INVALID"
     model_inv = v.verdict == "INVALID" and v.proposer == "model"
     quote = f'<span class="{"struck" if model_inv else ""}">{_e(v.claim.quote)}</span>'
@@ -175,7 +177,7 @@ def render(r: Report, s: dict, score: dict | None, run_dir: Path) -> str:
             if s.get("sections_total") and s["invalid_reported_model"] == 0 and s["sections_ok"] < s["sections_total"]
             else []
         ),
-        f'<p class="own">hand-found, re-checked twice: {s["invalid_reported_file"]}</p>',
+        f'<p class="own">from the claims file, re-checked twice: {s["invalid_reported_file"]}</p>',
         f'<p class="own">model proposals the guard refused: {s["guard_rejections"]}</p>',
         f'<p class="prov">mode {_e(r.mode)} · openminion {_e(r.openminion_version)} '
         f"(extras: {_e(', '.join(r.sandbox.extras_installed) or 'none')}) · cost ${r.cost_usd:.2f} · "

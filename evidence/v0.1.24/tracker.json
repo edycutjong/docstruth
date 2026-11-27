@@ -5,20 +5,6 @@
  "repo": "OpenMinion/openminion",
  "searches": [
   {
-   "claim_id": "g44",
-   "date": "2026-11-27",
-   "hits": [
-    {
-     "number": 826,
-     "state": "open",
-     "title": "session: diff_session_branches hashes session_id/timestamps into refs and carry_forward_branch_fields drops summary refs",
-     "url": "https://github.com/openminion/openminion/issues/826"
-    }
-   ],
-   "note": "1 keyword hit(s); read each before treating one as a duplicate",
-   "query": "sessctl"
-  },
-  {
    "claim_id": null,
    "date": "2026-11-27",
    "hits": [],
@@ -150,6 +136,466 @@
    "hits": [],
    "note": "no matching issue found (query 'retry-after 429', OpenMinion/openminion, 2026-11-27)",
    "query": "retry-after 429"
+  },
+  {
+   "claim_id": "g44",
+   "date": "2026-11-27",
+   "hits": [
+    {
+     "number": 826,
+     "state": "open",
+     "title": "session: diff_session_branches hashes session_id/timestamps into refs and carry_forward_branch_fields drops summary refs",
+     "url": "https://github.com/openminion/openminion/issues/826"
+    }
+   ],
+   "note": "1 keyword hit(s); read each before treating one as a duplicate",
+   "query": "sessctl"
+  },
+  {
+   "claim_id": null,
+   "date": "2026-11-27",
+   "hits": [
+    {
+     "number": 717,
+     "state": "open",
+     "title": "Provider retry ignores Retry-After on 429, so a per-minute rate limit always ends the turn",
+     "url": "https://github.com/openminion/openminion/issues/717"
+    },
+    {
+     "number": 759,
+     "state": "open",
+     "title": "llm: add a provider cooldown registry and honour Retry-After instead of a constant retry backoff",
+     "url": "https://github.com/openminion/openminion/issues/759"
+    }
+   ],
+   "note": "2 keyword hit(s); read each before treating one as a duplicate",
+   "query": "429 retry"
+  },
+  {
+   "claim_id": null,
+   "date": "2026-11-27",
+   "hits": [
+    {
+     "number": 745,
+     "state": "open",
+     "title": "README `Agent` + `@tool` snippet stops at a policy confirmation: its bare `lookup_order` is the #464 pattern, and the `@tool` risk options are undocumented",
+     "url": "https://github.com/openminion/openminion/issues/745"
+    },
+    {
+     "number": 870,
+     "state": "open",
+     "title": "Multi-step task with a search tool plus an approval-gated tool returns a canned \"could not safely update the task conditions\" reply as a completed run",
+     "url": "https://github.com/openminion/openminion/issues/870"
+    },
+    {
+     "number": 454,
+     "state": "open",
+     "title": "SDK Agent.run rejects aliased @tool arguments (top-level and nested) before the handler runs",
+     "url": "https://github.com/openminion/openminion/issues/454"
+    },
+    {
+     "number": 724,
+     "state": "open",
+     "title": "Ollama: `forced_tools` is silently not enforced",
+     "url": "https://github.com/openminion/openminion/issues/724"
+    },
+    {
+     "number": 474,
+     "state": "open",
+     "title": "@tool handler crashes with TypeError for functions with positional-only parameters",
+     "url": "https://github.com/openminion/openminion/issues/474"
+    },
+    {
+     "number": 384,
+     "state": "open",
+     "title": "Agent.run returns run_state=\"completed\" when the runtime hits an internal error",
+     "url": "https://github.com/openminion/openminion/issues/384"
+    },
+    {
+     "number": 774,
+     "state": "open",
+     "title": "[0.1.22] Handoff cannot bound or approve the delegated target run: build_delegate_tool calls target.run(message) with no timeout or approval_callback",
+     "url": "https://github.com/openminion/openminion/issues/774"
+    },
+    {
+     "number": 526,
+     "state": "open",
+     "title": "[0.1.15] examples/sdk/delegation.py --mode handoff always ends at a policy confirmation, and Handoff has no way to declare the handoff's risk",
+     "url": "https://github.com/openminion/openminion/issues/526"
+    },
+    {
+     "number": 797,
+     "state": "open",
+     "title": "[0.1.23] A turn that times out during a tool call leaves the session unusable: every later run fails with 'Tool transcript invariant failed'",
+     "url": "https://github.com/openminion/openminion/issues/797"
+    },
+    {
+     "number": 259,
+     "state": "closed",
+     "title": "[0.1.4] `tool(fn, dangerous=True, ...)` silently drops its options; `tool(fn, name=\"x\")` returns the decorator instead of a tool",
+     "url": "https://github.com/openminion/openminion/issues/259"
+    },
+    {
+     "number": 464,
+     "state": "closed",
+     "title": "[0.1.14] `examples/sdk/tool_agent.py` stops at a policy confirmation since 0.1.11: `lookup_order` declares no risk, so it is classified `write` / unknown reversibility",
+     "url": "https://github.com/openminion/openminion/issues/464"
+    },
+    {
+     "number": 371,
+     "state": "closed",
+     "title": "Child agent tool registration waits on the parent's tool-registry lock during a shared-runtime handoff",
+     "url": "https://github.com/openminion/openminion/issues/371"
+    },
+    {
+     "number": 419,
+     "state": "closed",
+     "title": "A text entry answer ends the turn without the freshness check, also when the turn's typed obligations require live, sourced, exact-date evidence",
+     "url": "https://github.com/openminion/openminion/issues/419"
+    },
+    {
+     "number": 524,
+     "state": "closed",
+     "title": "A tool call the user denies leaves its arguments in a `tool_outcome` memory candidate when memory writes are allowed",
+     "url": "https://github.com/openminion/openminion/issues/524"
+    },
+    {
+     "number": 284,
+     "state": "closed",
+     "title": "[0.1.7] Handoff tools (`transfer_to_*`) stop at a \"Risk: financial\" confirmation: risk is guessed from substrings of the tool name",
+     "url": "https://github.com/openminion/openminion/issues/284"
+    },
+    {
+     "number": 395,
+     "state": "closed",
+     "title": "Freshness obligation is reset to the default contract on a continuation step with no user input and no typed contract",
+     "url": "https://github.com/openminion/openminion/issues/395"
+    },
+    {
+     "number": 496,
+     "state": "closed",
+     "title": "Turn writes `decision` records and a `tool_outcome` candidate without a memory.write check under `NEVER write memory records`",
+     "url": "https://github.com/openminion/openminion/issues/496"
+    },
+    {
+     "number": 328,
+     "state": "closed",
+     "title": "[0.1.8] Closure judge replaces a correct, tool-grounded answer with a refusal (\"I do not have access to ...\")",
+     "url": "https://github.com/openminion/openminion/issues/328"
+    }
+   ],
+   "note": "18 keyword hit(s); read each before treating one as a duplicate",
+   "query": "min_scope"
+  },
+  {
+   "claim_id": null,
+   "date": "2026-11-27",
+   "hits": [
+    {
+     "number": 745,
+     "state": "open",
+     "title": "README `Agent` + `@tool` snippet stops at a policy confirmation: its bare `lookup_order` is the #464 pattern, and the `@tool` risk options are undocumented",
+     "url": "https://github.com/openminion/openminion/issues/745"
+    },
+    {
+     "number": 813,
+     "state": "open",
+     "title": "tool: add file.mkdir and file.copy to the file family",
+     "url": "https://github.com/openminion/openminion/issues/813"
+    },
+    {
+     "number": 774,
+     "state": "open",
+     "title": "[0.1.22] Handoff cannot bound or approve the delegated target run: build_delegate_tool calls target.run(message) with no timeout or approval_callback",
+     "url": "https://github.com/openminion/openminion/issues/774"
+    },
+    {
+     "number": 526,
+     "state": "open",
+     "title": "[0.1.15] examples/sdk/delegation.py --mode handoff always ends at a policy confirmation, and Handoff has no way to declare the handoff's risk",
+     "url": "https://github.com/openminion/openminion/issues/526"
+    },
+    {
+     "number": 259,
+     "state": "closed",
+     "title": "[0.1.4] `tool(fn, dangerous=True, ...)` silently drops its options; `tool(fn, name=\"x\")` returns the decorator instead of a tool",
+     "url": "https://github.com/openminion/openminion/issues/259"
+    },
+    {
+     "number": 464,
+     "state": "closed",
+     "title": "[0.1.14] `examples/sdk/tool_agent.py` stops at a policy confirmation since 0.1.11: `lookup_order` declares no risk, so it is classified `write` / unknown reversibility",
+     "url": "https://github.com/openminion/openminion/issues/464"
+    },
+    {
+     "number": 262,
+     "state": "closed",
+     "title": "[0.1.4] MCP `approval.risk_levels` is not validated; values like `critical` are accepted but can never match",
+     "url": "https://github.com/openminion/openminion/issues/262"
+    }
+   ],
+   "note": "7 keyword hit(s); read each before treating one as a duplicate",
+   "query": "WRITE_SAFE"
+  },
+  {
+   "claim_id": null,
+   "date": "2026-11-27",
+   "hits": [
+    {
+     "number": 746,
+     "state": "open",
+     "title": "Every turn starts with an undocumented fact-extraction request that carries the agent's prompt, and `agents.<id>.auto_fact_extraction` is silently ignored",
+     "url": "https://github.com/openminion/openminion/issues/746"
+    },
+    {
+     "number": 718,
+     "state": "open",
+     "title": "Groq: freshness classifier enum and required task_update fail as HTTP 400 tool_use_failed and end or burn the turn",
+     "url": "https://github.com/openminion/openminion/issues/718"
+    },
+    {
+     "number": 724,
+     "state": "open",
+     "title": "Ollama: `forced_tools` is silently not enforced",
+     "url": "https://github.com/openminion/openminion/issues/724"
+    },
+    {
+     "number": 720,
+     "state": "open",
+     "title": "Closure judge can replace a valid output_type answer with a truncated copy, raising AgentOutputValidationError",
+     "url": "https://github.com/openminion/openminion/issues/720"
+    },
+    {
+     "number": 530,
+     "state": "closed",
+     "title": "[0.1.15] Native structured synthesis is instructed not to execute the user task",
+     "url": "https://github.com/openminion/openminion/issues/530"
+    },
+    {
+     "number": 635,
+     "state": "open",
+     "title": "freshness: a missing entry contract costs a second full LLM call, even for \"Hello\"",
+     "url": "https://github.com/openminion/openminion/issues/635"
+    },
+    {
+     "number": 328,
+     "state": "closed",
+     "title": "[0.1.8] Closure judge replaces a correct, tool-grounded answer with a refusal (\"I do not have access to ...\")",
+     "url": "https://github.com/openminion/openminion/issues/328"
+    },
+    {
+     "number": 659,
+     "state": "closed",
+     "title": "Budget answer-only finalization drops pending and already-applied user steering",
+     "url": "https://github.com/openminion/openminion/issues/659"
+    },
+    {
+     "number": 269,
+     "state": "closed",
+     "title": "[0.1.5] `Agent(tools=[])` exposes every default tool; there is no way to run an SDK turn without tools",
+     "url": "https://github.com/openminion/openminion/issues/269"
+    },
+    {
+     "number": 419,
+     "state": "closed",
+     "title": "A text entry answer ends the turn without the freshness check, also when the turn's typed obligations require live, sourced, exact-date evidence",
+     "url": "https://github.com/openminion/openminion/issues/419"
+    },
+    {
+     "number": 543,
+     "state": "closed",
+     "title": "[0.1.15] Research drops a correct child answer when raw tool output has a long prefix",
+     "url": "https://github.com/openminion/openminion/issues/543"
+    },
+    {
+     "number": 395,
+     "state": "closed",
+     "title": "Freshness obligation is reset to the default contract on a continuation step with no user input and no typed contract",
+     "url": "https://github.com/openminion/openminion/issues/395"
+    },
+    {
+     "number": 555,
+     "state": "open",
+     "title": "skill: importing a skill from a URL exhausts the turn budget before ingestion completes",
+     "url": "https://github.com/openminion/openminion/issues/555"
+    },
+    {
+     "number": 602,
+     "state": "open",
+     "title": "brain: truncated or safety-filtered provider responses are reported as a normal stop",
+     "url": "https://github.com/openminion/openminion/issues/602"
+    },
+    {
+     "number": 347,
+     "state": "closed",
+     "title": "Gemini's OpenAI-compatible endpoint uses only the last system message, so schema-only control calls (closure judge, repair, reflect) run without their context",
+     "url": "https://github.com/openminion/openminion/issues/347"
+    },
+    {
+     "number": 284,
+     "state": "closed",
+     "title": "[0.1.7] Handoff tools (`transfer_to_*`) stop at a \"Risk: financial\" confirmation: risk is guessed from substrings of the tool name",
+     "url": "https://github.com/openminion/openminion/issues/284"
+    }
+   ],
+   "note": "16 keyword hit(s); read each before treating one as a duplicate",
+   "query": "submit_output"
+  },
+  {
+   "claim_id": null,
+   "date": "2026-11-27",
+   "hits": [
+    {
+     "number": 870,
+     "state": "open",
+     "title": "Multi-step task with a search tool plus an approval-gated tool returns a canned \"could not safely update the task conditions\" reply as a completed run",
+     "url": "https://github.com/openminion/openminion/issues/870"
+    },
+    {
+     "number": 804,
+     "state": "open",
+     "title": "Agent.run with a user message over 12,000 characters returns a canned \"restate the task\" reply as a completed run",
+     "url": "https://github.com/openminion/openminion/issues/804"
+    },
+    {
+     "number": 719,
+     "state": "open",
+     "title": "An invalid optional task_update on a first turn ends it with \"Please restate the current task\"",
+     "url": "https://github.com/openminion/openminion/issues/719"
+    }
+   ],
+   "note": "3 keyword hit(s); read each before treating one as a duplicate",
+   "query": "could not safely update"
+  },
+  {
+   "claim_id": null,
+   "date": "2026-11-27",
+   "hits": [
+    {
+     "number": 883,
+     "state": "open",
+     "title": "api: Agent(output_type=BaseModel) raises AgentOutputValidationError on policy confirmation prompt and denial",
+     "url": "https://github.com/openminion/openminion/issues/883"
+    },
+    {
+     "number": 622,
+     "state": "open",
+     "title": "run: one-shot turns report success for work that did not run (failed tool claim, policy confirmation)",
+     "url": "https://github.com/openminion/openminion/issues/622"
+    },
+    {
+     "number": 745,
+     "state": "open",
+     "title": "README `Agent` + `@tool` snippet stops at a policy confirmation: its bare `lookup_order` is the #464 pattern, and the `@tool` risk options are undocumented",
+     "url": "https://github.com/openminion/openminion/issues/745"
+    },
+    {
+     "number": 526,
+     "state": "open",
+     "title": "[0.1.15] examples/sdk/delegation.py --mode handoff always ends at a policy confirmation, and Handoff has no way to declare the handoff's risk",
+     "url": "https://github.com/openminion/openminion/issues/526"
+    },
+    {
+     "number": 678,
+     "state": "open",
+     "title": "destructive-action approval gate is unwired dead code and hardcodes a vendor model",
+     "url": "https://github.com/openminion/openminion/issues/678"
+    },
+    {
+     "number": 567,
+     "state": "open",
+     "title": "Agent.run(output_type=...) fails on the console channel because of the 'openminion: ' prefix",
+     "url": "https://github.com/openminion/openminion/issues/567"
+    },
+    {
+     "number": 474,
+     "state": "open",
+     "title": "@tool handler crashes with TypeError for functions with positional-only parameters",
+     "url": "https://github.com/openminion/openminion/issues/474"
+    },
+    {
+     "number": 270,
+     "state": "closed",
+     "title": "[0.1.5] `Agent.run(approval_callback=...)` is never called for action-policy confirmations; the request comes back as reply text",
+     "url": "https://github.com/openminion/openminion/issues/270"
+    },
+    {
+     "number": 239,
+     "state": "closed",
+     "title": "[0.1.3] Policy confirmation ignored, allowlist conflict, context drift, and hallucinated HTTP status on ping request",
+     "url": "https://github.com/openminion/openminion/issues/239"
+    },
+    {
+     "number": 541,
+     "state": "closed",
+     "title": "A second Agent.run on the same session does not answer a waiting tool confirmation: it is routed to a new thread",
+     "url": "https://github.com/openminion/openminion/issues/541"
+    },
+    {
+     "number": 464,
+     "state": "closed",
+     "title": "[0.1.14] `examples/sdk/tool_agent.py` stops at a policy confirmation since 0.1.11: `lookup_order` declares no risk, so it is classified `write` / unknown reversibility",
+     "url": "https://github.com/openminion/openminion/issues/464"
+    },
+    {
+     "number": 524,
+     "state": "closed",
+     "title": "A tool call the user denies leaves its arguments in a `tool_outcome` memory candidate when memory writes are allowed",
+     "url": "https://github.com/openminion/openminion/issues/524"
+    },
+    {
+     "number": 621,
+     "state": "closed",
+     "title": "run: a clarify tool call is silently dropped in one-shot turns",
+     "url": "https://github.com/openminion/openminion/issues/621"
+    },
+    {
+     "number": 257,
+     "state": "closed",
+     "title": "[0.1.4] Handoff tools (`transfer_to_*`) are hidden from the model; still broken on dev after #250",
+     "url": "https://github.com/openminion/openminion/issues/257"
+    },
+    {
+     "number": 751,
+     "state": "open",
+     "title": "cli: `openminion time <subcommand>` fails with tool_not_found on the default daemon route",
+     "url": "https://github.com/openminion/openminion/issues/751"
+    },
+    {
+     "number": 284,
+     "state": "closed",
+     "title": "[0.1.7] Handoff tools (`transfer_to_*`) stop at a \"Risk: financial\" confirmation: risk is guessed from substrings of the tool name",
+     "url": "https://github.com/openminion/openminion/issues/284"
+    },
+    {
+     "number": 496,
+     "state": "closed",
+     "title": "Turn writes `decision` records and a `tool_outcome` candidate without a memory.write check under `NEVER write memory records`",
+     "url": "https://github.com/openminion/openminion/issues/496"
+    }
+   ],
+   "note": "17 keyword hit(s); read each before treating one as a duplicate",
+   "query": "policy confirmation"
+  },
+  {
+   "claim_id": null,
+   "date": "2026-11-27",
+   "hits": [
+    {
+     "number": 884,
+     "state": "open",
+     "title": "brain: _looks_like_unexecutable_tool_payload_text misclassifies structured JSON replies containing status and summary",
+     "url": "https://github.com/openminion/openminion/issues/884"
+    },
+    {
+     "number": 257,
+     "state": "closed",
+     "title": "[0.1.4] Handoff tools (`transfer_to_*`) are hidden from the model; still broken on dev after #250",
+     "url": "https://github.com/openminion/openminion/issues/257"
+    }
+   ],
+   "note": "2 keyword hit(s); read each before treating one as a duplicate",
+   "query": "unexecutable"
   }
  ]
 }

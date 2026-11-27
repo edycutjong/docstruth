@@ -51,7 +51,7 @@ class ConfigDefault(Checker):
     @staticmethod
     def ground(args: Args, quote: str) -> list[tuple[str, str]]:
         # the full dotted key in the sentence, or a compound leaf (max_tools_per_turn) that observe() checks is unique;
-        # a bare generic leaf (port, host, mode, name) could be any key, so it is refused (QA r2)
+        # a bare generic leaf (port, host, mode, name) could be any key, so it is refused
         flat = quote.replace("`", "")
         leaf = args.key.split(".")[-1]
         if args.key in flat:

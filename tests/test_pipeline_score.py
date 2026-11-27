@@ -43,7 +43,7 @@ def test_run_claims_g01_g36_g37_g44(tmp_path, checkout, sb):
     # g36 and g37 are gold INVALID but must not come out INVALID from the MVP checkers
     assert by["g36"].verdict != "INVALID" and by["g37"].verdict != "INVALID"
     e = by["g44"].errata
-    assert e.kind == "surface" and e.stamp == "proposer=file · hand-found" and e.patch_check == "n/a"
+    assert e.kind == "surface" and e.stamp == "proposer=file · claims-file" and e.patch_check == "n/a"
     assert (tmp_path / e.issue_md_path).exists() and (tmp_path / e.code_fix_path).exists()
     assert s["mode"] == "proposer=file" and s["invalid_reported_model"] == 0 and s["invalid_reported_file"] == 1
     assert json.loads((tmp_path / "summary.json").read_text())["claims"] == 4

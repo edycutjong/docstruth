@@ -57,7 +57,7 @@ def load_gold(files: list[Path], relocation: Path | None) -> list[dict]:
 
 
 def match(claim, gold: list[dict]) -> dict | None:
-    """Same doc, |line delta| <= 2, and token Jaccard >= 0.6, or (QA r2) the labelled quote verbatim inside the proposed
+    """Same doc, |line delta| <= 2, and token Jaccard >= 0.6, or the labelled quote verbatim inside the proposed
     one when both name the same checker. Ties go to the smaller line distance."""
     best, best_key = None, None
     for g in gold:
@@ -87,7 +87,7 @@ def score(report: Report, gold: list[dict], audit: list[dict] | None = None) -> 
     reported_inv, true_inv = 0, 0
     for v in model:
         if v.reason == "ungrounded_proposal":
-            continue  # the guard refused it, so it was never judged: no gold match, no matrix cell, not "extra" (QA r2)
+            continue  # the guard refused it, so it was never judged: no gold match, no matrix cell, not "extra"
         g = match(v.claim, gold)
         if v.verdict == "INVALID":
             reported_inv += 1

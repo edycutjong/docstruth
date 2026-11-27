@@ -3,7 +3,7 @@
     python scripts/make_tripwire.py OUT_DIR [--checkout ~/.cache/docstruth/openminion] [--tag v0.1.24]
 
 Writes OUT_DIR/repo (a tiny git repo whose tag `<tag>` holds docs/turn-budgets.md and docs/getting-started.md with fixed value
-mutations), OUT_DIR/claims.jsonl (the committed hand-labelled claims, rewritten to match the mutated sentences, plus untouched
+mutations), OUT_DIR/claims.jsonl (the committed AI-assisted-labelled claims, rewritten to match the mutated sentences, plus untouched
 controls) and OUT_DIR/expected.json (claim id -> expected verdict). Deterministic and seedless. It is ground truth for the test
 suite (tests/test_tripwire.py); it is not a demo and never appears in the video.
 """

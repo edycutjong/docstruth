@@ -37,7 +37,7 @@ _NUMERIC = re.compile(r"^-?[\d,]+(\.\d+)?$")
 def _grounded_in(value: str, quote_lower: str) -> bool:
     """Token rule: a numeric value must not touch other digits ('6' is not grounded by '60'); any other value must not
     touch a word character or hyphen on either side, nor continue as a dotted key, so a truncated value is not grounded
-    by a longer one ('--home' by '--home-root', 'warn' by 'warning', 'gpt-4o' by 'gpt-4o-mini') (QA r3)."""
+    by a longer one ('--home' by '--home-root', 'warn' by 'warning', 'gpt-4o' by 'gpt-4o-mini')."""
     v = normalize(value).lower()
     if not v:
         return False
@@ -60,7 +60,7 @@ QUALIFIERS: dict[str, re.Pattern[str]] = {
     "was": re.compile(r"\bwas\b", re.I),
     "no longer": re.compile(r"\bno longer\b", re.I),
     "changed from": re.compile(r"\bchanged from\b", re.I),
-    # QA r3: hedges and scope limits a checker observing one fresh install cannot represent
+    # hedges and scope limits a checker observing one fresh install cannot represent
     "hedge": re.compile(
         r"\b(typically|usually|generally|often|normally|depending|depends on|varies|vary|except|otherwise|"
         r"at most|at least|up to|approximately|about|around|roughly)\b",
@@ -232,7 +232,7 @@ def _pairing(name: str, args, sent: str) -> str | None:
             if why:
                 return why
     elif name == "config_default" and exp and not _adjacent(str(args.key).lower().split(".")[-1], exp, sl):
-        # non-numeric default not written right after its key: refuse when another subject could own it (QA r3)
+        # non-numeric default not written right after its key: refuse when another subject could own it
         if _BOOLISH.fullmatch(exp) and len({b.lower() for b in _BOOLISH.findall(sl)}) > 1:
             return "the sentence states more than one boolean-like value; which one is the key's is not decidable"
         key, leaf = str(args.key).lower(), str(args.key).lower().split(".")[-1]
@@ -253,7 +253,7 @@ _CONTRAST = re.compile(r"\b(instead|deprecated|removed|replaced by|rather than|a
 
 
 def _negated(values: list[str], sent: str) -> str | None:
-    """'does not accept --x; use --y instead' or 'does not default to 6': the checker would test the opposite (QA r3).
+    """'does not accept --x; use --y instead' or 'does not default to 6': the checker would test the opposite.
     A negation counts within 40 characters before a tested value; a contrast word anywhere in the sentence."""
     sl = normalize(sent).lower()
     m = _CONTRAST.search(sl)

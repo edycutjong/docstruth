@@ -60,7 +60,7 @@ class CliAccepts(Checker):
     @staticmethod
     def ground(args: Args, quote: str) -> list[tuple[str, str]]:
         # every command word must be in the sentence ('openminion' may be left out), so a model cannot test a command the
-        # sentence never named (QA r2); the flag too when given
+        # sentence never named; the flag too when given
         words = args.command.split()
         phrase = " ".join(words[1:] if words[0] == "openminion" and len(words) > 1 else words)
         return [("command", phrase)] + ([("flag", args.flag)] if args.flag else [])

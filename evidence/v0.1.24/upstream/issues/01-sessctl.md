@@ -1,6 +1,6 @@
 # Docs vs release: `sessctl`
 
-Drafted by docstruth; a human reviews and files it. Stamp: proposer=file · hand-found
+Drafted by docstruth; a human reviews and files it. Stamp: proposer=file · claims-file
 
 **Affected version + environment:** openminion 0.1.24 (PyPI, base install, no extras), docs at v0.1.24.
 
@@ -9,7 +9,7 @@ Drafted by docstruth; a human reviews and files it. Stamp: proposer=file · hand
 sessctl --help
 ```
 
-**Expected** (per `docs/runtime-surfaces.md:152 at v0.1.24`): exit 0
+**Expected** (the doc names this command at `docs/runtime-surfaces.md:152 at v0.1.24`; the check is that `--help` exits 0): exit 0
 
 **Actual:** exit 1: ModuleNotFoundError: No module named 'web3'
 

@@ -59,3 +59,17 @@ def test_missing_required_evidence_fails(tmp_path, capsys):
     (tmp_path / "evidence" / "g2.json").unlink()
     rc, out = _run(crs, tmp_path, capsys)
     assert rc == 1 and "missing required file: evidence/g2.json" in out
+
+
+def test_kitchen_words_in_tracked_code_fail(tmp_path, capsys):
+    import subprocess
+
+    crs = _load()
+    _tree(tmp_path, "ok\n")
+    (tmp_path / "mod.py").write_text("# fixed in P1b (QA r2)\nx = 1\n")
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "add", "-A"], check=True)
+    rc, out = _run(crs, tmp_path, capsys)
+    assert (
+        rc == 1 and "mod.py:1: phase id in tracked text: 'P1b'" in out and "kitchen vocabulary in tracked text" in out
+    )

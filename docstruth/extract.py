@@ -2,7 +2,7 @@
 it never sets a verdict. Claims then go through the same guard -> checker -> verdict path as `run --claims`.
 
 Paths:
-- `baseline` (default until the Gate G2 verdict picks another): one bare `Agent(output_type=ClaimList, tools=[])` turn per
+- `baseline` (default; evidence/g2.json ranks the paths): one bare `Agent(output_type=ClaimList, tools=[])` turn per
   heading section, the section inlined with line numbers.
 - `fanout`: one `subagent(parent, name="page-k", timeout_seconds=n_sections * 90)` per doc page, read-only `@tool`s
   (`read_lines`, `list_checkers`, `checker_signature`) and `forced_tools=["list_checkers"]` set on the child Agent

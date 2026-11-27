@@ -168,7 +168,7 @@ def test_model_output_cannot_carry_a_verdict():
     assert "verdict" not in dumped and "proposer" not in dumped
 
 
-# ---- regressions from P1b QA round 1 ------------------------------------------------------------------------------------
+# ---- regressions from the first review round -----------------------------------------------------------------------------------
 def test_quote_straddling_two_table_rows_is_refused():
     c = claim(
         5,

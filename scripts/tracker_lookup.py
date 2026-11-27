@@ -4,7 +4,7 @@
 
 For every INVALID verdict in <run_dir>/report.json the search token is the claim's subject (the command for `cli_accepts`, the config
 key, the provider id, the round-trip behaviour); `--term` adds free-text searches (for example a finding's error string). Output:
-<run_dir>/tracker.json with {repo, date, searches: [{query, hits: [{number, title, state, url}]}]}. A search with no hits is recorded as
+<run_dir>/tracker.json (earlier queries are kept; a repeated query is replaced) with {repo, date, searches: [{query, hits: [{number, title, state, url}]}]}. A search with no hits is recorded as
 "no matching issue found (query, date)"; the tool never writes "absent from the tracker" without the query. A keyword hit is NOT a
 duplicate: `--apply` sets `tracker_checked` and `known_issue` only for the claim ids named by `--known ID=#N` (read the hit first), then
 `invalid_new` / `invalid_known` in summary.json follow. Needs `gh` (authenticated); read-only, files nothing.
@@ -77,12 +77,17 @@ def main(argv: list[str] | None = None) -> int:
         )
         searches.append(s)
         print(f"{q!r}: {s['note']}")
+    prev = json.loads((d / "tracker.json").read_text()) if (d / "tracker.json").exists() else {}
+    ran = {x["query"] for x in searches}
+    searches = [
+        x for x in prev.get("searches", []) if x["query"] not in ran
+    ] + searches  # earlier queries stay on record
     out = {
         "repo": REPO,
         "date": today,
         "openminion_version": rep["openminion_version"],
         "searches": searches,
-        "known": a.known,
+        "known": sorted(set(prev.get("known", [])) | set(a.known)),
     }
     (d / "tracker.json").write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
     print(f"wrote {d / 'tracker.json'}")

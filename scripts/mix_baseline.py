@@ -1,4 +1,4 @@
-"""Package the recheck baseline as one mixed report: the proposer=file run (hand-labelled claims) plus the live
+"""Package the recheck baseline as one mixed report: the proposer=file run (AI-assisted-labelled claims) plus the live
 proposer=model run, both at the same openminion version and docs commit. Verdicts are copied, never recomputed.
 
     python scripts/mix_baseline.py evidence/v0.1.24/report.json evidence/v0.1.24-live/report.json \

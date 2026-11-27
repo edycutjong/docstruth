@@ -40,7 +40,7 @@ exit=1
 
 A new user's first look at their agents fails with an internal error that names a database table, not the missing step.
 `README.md:95` at v0.1.24 points readers at `openminion agent inspect --agent-id default --json`. On a fresh config the
-agent id is `openminion`; `default` is not a configured agent id (`agents.json` lists only `openminion`).
+agent id is `openminion`; `default` is not a configured agent id on a fresh config (only `openminion` is configured).
 
 ## Logs (secrets removed)
 

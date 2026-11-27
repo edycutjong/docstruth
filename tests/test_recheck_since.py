@@ -63,3 +63,20 @@ def test_since_selects_only_changed_sections(checkout):
     secs = extract.split_sections("docs/turn-budgets.md", lines)
     got = extract.since_sections(secs, checkout, "v0.1.21", "v0.1.24")
     assert [(s.start, s.end) for s in got] == [(51, 112)]
+
+
+def test_merge_into_replaces_verdicts_inside_a_read_section_and_keeps_the_rest(small_report, checkout, tmp_path):
+    """`run --since REF --merge REPORT`: a section the new run read replaces the saved verdicts inside it; saved verdicts
+    outside it are re-checked at this version and kept; the mixed report is labelled."""
+    saved = Report.model_validate_json(small_report.read_text())
+    g01 = next(v for v in saved.verdicts if v.claim_id == "g01")  # turn-budgets.md:12
+    new_v = g01.model_copy(update={"claim_id": "m-new", "proposer": "model"})
+    live = Report.model_validate_json(small_report.read_text()).model_copy(
+        update={"verdicts": [new_v], "mode": "live", "release_delta": []}
+    )
+    sec = extract.Section("docs/turn-budgets.md", 8, 30, "## What the defaults control")
+    merged = extract.merge_into(small_report, live, [sec], checkout, "0.1.24", tmp_path)
+    ids = sorted(v.claim_id for v in merged.verdicts)
+    assert ids == ["g44", "m-new", "t4-03"]  # g01 (inside 8-30) replaced by the new verdict; g44 and t4-03 kept
+    assert merged.mode == "mixed"
+    assert {v.proposer for v in merged.verdicts} == {"file", "model"}

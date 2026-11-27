@@ -63,12 +63,17 @@ PY
     echo "live run: ${PROVIDER}:${MODEL} · canonical sections 1 and 2 · --max-calls 12 (checked between sections; a started turn finishes)"
   fi
   L0=$(date +%s)
-  $DS run --model "${PROVIDER}:${MODEL}" "${SECTIONS_ARGS[@]}" "${MAXCALLS[@]}" --out "$OUT/live" 2>&1 | tee "$OUT/live.log"
+  $DS run --model "${PROVIDER}:${MODEL}" ${SECTIONS_ARGS[@]+"${SECTIONS_ARGS[@]}"} ${MAXCALLS[@]+"${MAXCALLS[@]}"} --out "$OUT/live" 2>&1 | tee "$OUT/live.log"
   LIVE_RC=${PIPESTATUS[0]}
   LIVE_S=$(( $(date +%s) - L0 ))
   LIVE=ran
   if [ "$LIVE_RC" -ne 0 ] || [ ! -f "$OUT/live/summary.json" ]; then
+    LIVE=failed
     LIVE_NOTE="the live run did not complete (exit ${LIVE_RC})"
+    echo "================================================================"
+    echo " LIVE RUN FAILED (exit ${LIVE_RC}): the agent produced no result (bad key, model removed, or a setup error: see above)."
+    echo " The replay below is NOT a model result."
+    echo "================================================================"
   fi
 else
   if [ "$MODE" = replay ]; then
@@ -78,7 +83,7 @@ else
     echo " NO MODEL KEY — the agent did not run"
     echo " Needed: ${KEYVAR:-OPENROUTER_API_KEY or GEMINI_API_KEY} in the environment (a free key takes about 2 minutes:"
     echo " openrouter.ai/keys, a ':free' model id, or aistudio.google.com/apikey)."
-    echo " Continuing with the labelled proposer=file path: committed, hand-labelled claims through the real guard + checkers."
+    echo " Continuing with the labelled proposer=file path: committed, AI-assisted-labelled claims through the real guard + checkers."
     echo "================================================================"
   fi
 fi
@@ -90,7 +95,7 @@ import json
 s = json.load(open('$OUT/live/summary.json'))
 ok, tot = s.get('sections_ok') or 0, s.get('sections_total') or 0
 log = open('$OUT/live.log').read() if __import__('os').path.exists('$OUT/live.log') else ''
-bad = (tot == 0) or (ok * 2 < tot) or ('429' in log)
+bad = (tot == 0) or (ok * 2 < tot) or ('quota (429)' in log)
 print('1' if bad else '0')")
   if [ "$YIELD_BAD" = 1 ]; then
     echo "================================================================"
@@ -100,7 +105,7 @@ print('1' if bad else '0')")
   fi
 fi
 
-# model-free replay of the committed hand-labelled claims (proposer=file)
+# model-free replay of the committed AI-assisted-labelled claims (proposer=file)
 R0=$(date +%s)
 $DS run --claims evidence/gold/claims-file-v0.1.24.jsonl --out "$OUT/replay" 2>&1 | tee "$OUT/replay.log"
 REPLAY_RC=${PIPESTATUS[0]}
@@ -138,6 +143,8 @@ res = {
     "replay_valid": rp["valid"] if rp else None,
     "replay_invalid_reported_file": rp["invalid_reported_file"] if rp else None,
     "replay_refused_k": rp["refused_k"] if rp else None,
+    "replay_not_claims": rp["not_claims"] if rp else None,
+    "replay_guard_refused": rp["guard_rejections_file"] if rp else None,
     "replay_refused_k_by_reason": rp["refused_k_by_reason"] if rp else None,
     "replay_census": f"docs name {rp['census_named']} companion CLIs; {rp['census_start']} start on a base install" if rp else None,
 }
@@ -145,8 +152,12 @@ json.dump(res, open(f"{out}/reproduce-summary.json", "w"), indent=1, sort_keys=T
 print("\n== reproduce summary (out/reproduce/reproduce-summary.json) ==")
 print(f"openminion {om} · live run: {live}" + (f" ({prov}:{model}, sections ok {res['sections_ok_of_total']}, model claims {res['live_claims_proposer_model']})" if lv else ""))
 print(f"live-green: {res['live_green']} · harness-green: {res['harness_green']}")
+if res["harness_green"] is False:
+    print("harness FAILED: the replay or the recheck exited non-zero (see out/reproduce/*.log)")
 if rp:
-    print(f"replay (proposer=file, NOT model results): {rp['claims']} claims · {rp['valid']} VALID · {rp['invalid_reported_file']} INVALID hand-found · K {rp['refused_k']} {rp['refused_k_by_reason']} · {res['replay_census']}")
+    print(f"replay (proposer=file, NOT model results): {rp['claims']} claims · {rp['valid']} VALID · {rp['invalid_reported_file']} INVALID from the claims file · K {rp['refused_k']} {rp['refused_k_by_reason']} · not claims {rp['not_claims']} · guard-refused {rp['guard_rejections_file']} · {res['replay_census']}")
 print(f"wall clock: total {total_s} s · replay {replay_s} s ({res['replay_claims_per_min']} claims/min) · recheck {recheck_s} s")
 PY
+# exit 0 when the harness ran (a missing key is not a failure); non-zero when the replay or the recheck itself failed
+if [ "$REPLAY_RC" -ne 0 ] || [ "$RECHECK_RC" -ne 0 ]; then exit 1; fi
 exit 0
