@@ -6,7 +6,7 @@
 
 Every checkable sentence gets one of four verdicts: `VALID`, `INVALID`, `NOT_RUN` or `UNCHECKABLE`. The model proposes which sentences are claims. Deterministic checkers decide the verdict. A model never sets one.
 
-Pinned to `openminion==0.1.24` · Python 3.11+ · MIT
+Pinned to `openminion==0.1.24` · Python (see pyproject.toml) · MIT
 
 </div>
 

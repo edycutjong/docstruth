@@ -15,7 +15,7 @@ What docstruth used from OpenMinion `0.1.24`, what worked, and what did not. Eve
 | Turn cost / `brain.auto_fact_extraction` | LLM calls per turn | **Matches docs**: 3 calls per bare echo turn, 4th for messages of 8+ characters, removable by config | bb-03 |
 | `config export` / `config import` / `config show` | `roundtrip`, `config_default` checkers | **Worked** (export is YAML only, `show` is JSON) | `docstruth/checkers/` |
 | `setup --list-providers --json` | `provider_field` checker | **Worked** | `docstruth/checkers/provider_field.py` |
-| `<companion> --help` census | `cli_accepts` + census | **Found a bug**: 21 of 22 start, `sessctl` exits 1 (`ModuleNotFoundError: web3`) | bb-01, bb-09 |
+| each companion CLI `--help` census | `cli_accepts` + census | **Found a bug**: 21 of 22 start, `sessctl` exits 1 (`ModuleNotFoundError: web3`) | bb-01, bb-09 |
 | `openminion agent list` | agent registry | **Failed** on a fresh config: `no such table: daemon_registry` (draft, tracker search empty) | bb-10 |
 | Free-tier providers | the extractor | **Mostly unusable**: Gemini 20 requests/day per project per model; Groq 7,000 input tokens/min was below one section's turn; one Gemini model timed out at 90 s and 300 s | bb-07 |
 

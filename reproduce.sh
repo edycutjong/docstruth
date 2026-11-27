@@ -136,7 +136,7 @@ python3 -I scripts/make_tripwire.py "$OUT/planted" --tag "v$OM_VERSION" > "$OUT/
   && $DS run --claims "$OUT/planted/claims.jsonl" --docs "$OUT/planted/repo" --docs-ref "v$OM_VERSION" --no-census \
        --out "$OUT/planted/out" >> "$OUT/planted.log" 2>&1
 PLANTED_RC=$?
-PLANTED_S=$(( $(date +%s) - P0 ))
+PLANTED_S=$(( $(date +%s) - T0 ))
 
 TOTAL_S=$(( $(date +%s) - T0 ))
 python3 -I - "$OUT" "$LIVE" "${LIVE_S:-0}" "$REPLAY_S" "$RECHECK_S" "$TOTAL_S" "$REPLAY_RC" "$RECHECK_RC" "$OM_VERSION" "$PROVIDER" "$MODEL" "$MODE" "$LIVE_NOTE" "$PLANTED_RC" "$PLANTED_S" <<'PY'
