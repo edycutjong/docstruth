@@ -340,20 +340,33 @@ def _command_form(args, raw_quote: str, lines: list[str], line_no: int) -> str |
             f"'{args.command}' is not written as a command in the sentence (code span, code block or 'openminion ...')"
         )
     flag = (args.flag or "").lower()
+    ok = False
     for t, end, prose in starts:
         rest = t[end:]
         k = re.search(rf"(?<![\w-]){re.escape(flag)}(?![\w-])", rest) if flag else None
+        toks = (rest[: k.start()] if k else rest).split()
         if prose and k is None:
-            return None
+            toks = toks[:1]  # in prose the command ends at the first word that cannot extend it ('... init to create')
         prev, stray = "", False
-        for tok in (rest[: k.start()] if k else rest).split():
-            if _BARE_WORD.fullmatch(tok) and not prev.startswith("-"):
+        for tok in toks:
+            word = tok.rstrip(".,;:!?)")
+            if _BARE_WORD.fullmatch(word) and not prev.startswith("-") and not (prose and word in _PROSE_WORDS):
                 stray = True
                 break
             prev = tok
-        if not stray:
-            return None
-    return f"the written command continues past '{sub}'; testing the shorter command would test another help page"
+        if stray:  # one written instance that continues past the command refuses, whatever the others show
+            return (
+                f"the written command continues past '{sub}'; testing the shorter command would test another help page"
+            )
+        ok = True
+    return None if ok else f"the written command continues past '{sub}'"
+
+
+# words that end a command spelled out in prose ('run openminion config init to create the file')
+_PROSE_WORDS = frozenset(
+    "to and or with for the a an then in on at from first again once before after when if is are was will can should "
+    "must may it this that which as by of so but until while without into now here there command".split()
+)
 
 
 def _in_example(lines: list[str], line_no: int) -> str | None:

@@ -78,3 +78,21 @@ def test_an_empty_expected_value_is_never_grounded():
     assert guard.check(c, row).status == "ungrounded_proposal"
     c = Claim(line=1, quote=row[0], checker="config_default", args={"key": key, "expected": "6"})
     assert guard.check(c, row).status == "accepted"
+
+
+def test_prose_commands_obey_the_whole_command_rule():
+    doc = ["Run openminion config export to write a file.", "Run openminion config init."]
+    c = Claim(doc="docs/x.md", line=1, quote=doc[0], checker="cli_accepts", args={"command": "openminion config"})
+    assert guard.check(c, doc).status == "ungrounded_proposal"
+    c = Claim(
+        doc="docs/x.md", line=1, quote=doc[0], checker="cli_accepts", args={"command": "openminion config export"}
+    )
+    assert guard.check(c, doc).status == "accepted"
+    c = Claim(doc="docs/x.md", line=2, quote=doc[1], checker="cli_accepts", args={"command": "openminion config init"})
+    assert guard.check(c, doc).status == "accepted"
+
+
+def test_one_written_instance_that_continues_refuses():
+    doc = ["Use `openminion config` to view it, or `openminion config export` to save it."]
+    c = Claim(doc="docs/x.md", line=1, quote=doc[0], checker="cli_accepts", args={"command": "openminion config"})
+    assert guard.check(c, doc).status == "ungrounded_proposal"
