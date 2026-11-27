@@ -1,0 +1,283 @@
+{
+ "harness_regression": {
+  "k": 17,
+  "k_of_n": "17 of 28",
+  "n": 28,
+  "n_definition": "labels whose gold checker is implemented, minus g36/g37 and source_constant labels",
+  "outside": {
+   "g05": "source_constant (read from source)",
+   "g07": "source_constant (read from source)",
+   "g08": "source_constant (read from source)",
+   "g14": "source_constant (read from source)",
+   "g36": "labelled cli_accepts; the MVP --help check cannot decide it",
+   "g37": "no checker (read from source)",
+   "t4-05": "source_constant (read from source)",
+   "t4-06": "source_constant (read from source)",
+   "t4-08": "source_constant (read from source)",
+   "t4-09": "source_constant (read from source)",
+   "t4-11": "source_constant (read from source)"
+  },
+  "rows": [
+   {
+    "checker": "config_default",
+    "gold": "VALID",
+    "id": "g01",
+    "reason": "match",
+    "reproduces": true,
+    "verdict": "VALID"
+   },
+   {
+    "checker": "config_default",
+    "gold": "VALID",
+    "id": "g02",
+    "reason": "match",
+    "reproduces": true,
+    "verdict": "VALID"
+   },
+   {
+    "checker": "config_default",
+    "gold": "VALID",
+    "id": "g03",
+    "reason": "match",
+    "reproduces": true,
+    "verdict": "VALID"
+   },
+   {
+    "checker": "config_default",
+    "gold": "VALID",
+    "id": "g04",
+    "reason": "match",
+    "reproduces": true,
+    "verdict": "VALID"
+   },
+   {
+    "checker": "config_default",
+    "gold": "VALID",
+    "id": "g06",
+    "reason": "ungrounded_proposal",
+    "reproduces": false,
+    "verdict": "UNCHECKABLE"
+   },
+   {
+    "checker": "cli_accepts",
+    "gold": "VALID",
+    "id": "g11",
+    "reason": "no_checker",
+    "reproduces": false,
+    "verdict": "UNCHECKABLE"
+   },
+   {
+    "checker": "cli_accepts",
+    "gold": "VALID",
+    "id": "g12",
+    "reason": "no_checker",
+    "reproduces": false,
+    "verdict": "UNCHECKABLE"
+   },
+   {
+    "checker": "config_default",
+    "gold": "VALID",
+    "id": "g13",
+    "reason": "match",
+    "reproduces": true,
+    "verdict": "VALID"
+   },
+   {
+    "checker": "cli_accepts",
+    "gold": "VALID",
+    "id": "g15",
+    "reason": "match",
+    "reproduces": true,
+    "verdict": "VALID"
+   },
+   {
+    "checker": "cli_accepts",
+    "gold": "VALID",
+    "id": "g16",
+    "reason": "no_checker",
+    "reproduces": false,
+    "verdict": "UNCHECKABLE"
+   },
+   {
+    "checker": "config_default",
+    "gold": "VALID",
+    "id": "g17",
+    "reason": "no_checker",
+    "reproduces": false,
+    "verdict": "UNCHECKABLE"
+   },
+   {
+    "checker": "provider_field",
+    "gold": "VALID",
+    "id": "g18",
+    "reason": "match",
+    "reproduces": true,
+    "verdict": "VALID"
+   },
+   {
+    "checker": "provider_field",
+    "gold": "VALID",
+    "id": "g19",
+    "reason": "match",
+    "reproduces": true,
+    "verdict": "VALID"
+   },
+   {
+    "checker": "cli_accepts",
+    "gold": "VALID",
+    "id": "g20",
+    "reason": "no_checker",
+    "reproduces": false,
+    "verdict": "UNCHECKABLE"
+   },
+   {
+    "checker": "provider_field",
+    "gold": "VALID",
+    "id": "g22",
+    "reason": "no_checker",
+    "reproduces": false,
+    "verdict": "UNCHECKABLE"
+   },
+   {
+    "checker": "cli_accepts",
+    "gold": "VALID",
+    "id": "g23",
+    "reason": "no_checker",
+    "reproduces": false,
+    "verdict": "UNCHECKABLE"
+   },
+   {
+    "checker": "provider_field",
+    "gold": "VALID",
+    "id": "g24",
+    "reason": "match",
+    "reproduces": true,
+    "verdict": "VALID"
+   },
+   {
+    "checker": "roundtrip",
+    "gold": "VALID",
+    "id": "g25",
+    "reason": "match",
+    "reproduces": true,
+    "verdict": "VALID"
+   },
+   {
+    "checker": "roundtrip",
+    "gold": "VALID",
+    "id": "g26",
+    "reason": "match",
+    "reproduces": true,
+    "verdict": "VALID"
+   },
+   {
+    "checker": "roundtrip",
+    "gold": "VALID",
+    "id": "g27",
+    "reason": "match",
+    "reproduces": true,
+    "verdict": "VALID"
+   },
+   {
+    "checker": "roundtrip",
+    "gold": "VALID",
+    "id": "g28",
+    "reason": "match",
+    "reproduces": true,
+    "verdict": "VALID"
+   },
+   {
+    "checker": "cli_accepts",
+    "gold": "VALID",
+    "id": "g33",
+    "reason": "match",
+    "reproduces": true,
+    "verdict": "VALID"
+   },
+   {
+    "checker": "cli_accepts",
+    "gold": "VALID",
+    "id": "g34",
+    "reason": "no_checker",
+    "reproduces": false,
+    "verdict": "UNCHECKABLE"
+   },
+   {
+    "checker": "cli_accepts",
+    "gold": "VALID",
+    "id": "g35",
+    "reason": "no_checker",
+    "reproduces": false,
+    "verdict": "UNCHECKABLE"
+   },
+   {
+    "checker": "cli_accepts",
+    "gold": "VALID",
+    "id": "g40",
+    "reason": "no_checker",
+    "reproduces": false,
+    "verdict": "UNCHECKABLE"
+   },
+   {
+    "checker": "cli_accepts",
+    "gold": "INVALID",
+    "id": "g44",
+    "reason": "mismatch_reproduced",
+    "reproduces": true,
+    "verdict": "INVALID"
+   },
+   {
+    "checker": "cli_accepts",
+    "gold": "VALID",
+    "id": "g51",
+    "reason": "match",
+    "reproduces": true,
+    "verdict": "VALID"
+   },
+   {
+    "checker": "roundtrip",
+    "gold": "VALID",
+    "id": "t4-03",
+    "reason": "match",
+    "reproduces": true,
+    "verdict": "VALID"
+   }
+  ],
+  "verdict_counts_all_file_claims": {
+   "INVALID": 1,
+   "UNCHECKABLE": 49,
+   "VALID": 17
+  }
+ },
+ "mode": "proposer=file",
+ "proposer_model": {
+  "confusion_gold_x_verdict": {
+   "INVALID": {
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "UNCHECKABLE": 0,
+    "VALID": 0
+   },
+   "UNCHECKABLE": {
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "UNCHECKABLE": 0,
+    "VALID": 0
+   },
+   "VALID": {
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "UNCHECKABLE": 0,
+    "VALID": 0
+   }
+  },
+  "extra": 0,
+  "matched": 0,
+  "missed": 67,
+  "precision_audit": "n/a (0 reported)",
+  "precision_gold": "n/a (0 reported)",
+  "recall_gold_n_of_m": "0 of 3",
+  "verdicts": 0
+ },
+ "version": "0.1.24"
+}

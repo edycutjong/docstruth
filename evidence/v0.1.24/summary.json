@@ -1,0 +1,35 @@
+{
+ "census_named": 22,
+ "census_start": 21,
+ "claims": 67,
+ "claims_proposer_file": 67,
+ "claims_proposer_model": 0,
+ "doc_changed": 0,
+ "docs_ref": "v0.1.24",
+ "guard_rejections": 0,
+ "guard_rejections_file": 1,
+ "invalid_confirmed": 0,
+ "invalid_known": 0,
+ "invalid_new": 1,
+ "invalid_reported_file": 1,
+ "invalid_reported_model": 0,
+ "mode": "proposer=file",
+ "model_calls": 0,
+ "not_claims": 5,
+ "refused_k": 43,
+ "refused_k_by_reason": {
+  "no_checker": 43
+ },
+ "sandbox": {
+  "extras_installed": [],
+  "openminion_version": "0.1.24",
+  "python": "3.12.13",
+  "venv_path_hash": "3267e1a7e61f"
+ },
+ "section_errors_by_type": {},
+ "section_failures": 0,
+ "sections_ok": null,
+ "sections_total": null,
+ "valid": 17,
+ "version": "0.1.24"
+}
