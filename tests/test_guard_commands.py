@@ -1,0 +1,61 @@
+"""cli_accepts proposals: the model assembles `command` from words of the sentence. A command the doc never WROTE, or a
+shorter prefix of the written command, must be refused before it can become a false INVALID."""
+
+from docstruth import guard
+from docstruth.schema import Claim
+
+DOC = """# T
+
+Use openminion to init your config.
+
+Export it with `openminion config export --output cfg.yaml`.
+
+Run `openminion graph view --html-out viewer.html` for a page.
+
+Inspect one agent with `openminion agent inspect --agent-id ops --json`.
+
+```bash
+openminion setup --provider openrouter \\
+  --model qwen3.7-plus
+```
+
+`sessctl` manages sessions.
+
+Run openminion config init to create the file.
+""".splitlines()
+
+
+def kind(line, quote, **args):
+    c = Claim(doc="docs/x.md", line=line, quote=quote, checker="cli_accepts", args=args)
+    return guard.check(c, DOC).status
+
+
+def test_prose_words_are_not_a_command():
+    assert kind(3, "Use openminion to init your config.", command="openminion init") == "ungrounded_proposal"
+
+
+def test_a_shorter_prefix_of_the_written_command_is_refused():
+    q = "Export it with `openminion config export --output cfg.yaml`."
+    assert kind(5, q, command="openminion config", flag="--output") == "ungrounded_proposal"
+    assert kind(5, q, command="openminion config") == "ungrounded_proposal"
+    assert kind(5, q, command="openminion config export", flag="--output") == "accepted"
+
+
+def test_dropping_a_middle_word_is_refused():
+    q = "Run `openminion graph view --html-out viewer.html` for a page."
+    assert kind(7, q, command="openminion view", flag="--html-out") == "ungrounded_proposal"
+    assert kind(7, q, command="openminion graph view", flag="--html-out") == "accepted"
+
+
+def test_option_values_between_command_and_flag_are_allowed():
+    q = "Inspect one agent with `openminion agent inspect --agent-id ops --json`."
+    assert kind(9, q, command="openminion agent inspect", flag="--json") == "accepted"
+
+
+def test_continued_shell_command_in_a_code_block():
+    assert kind(13, "--model qwen3.7-plus", command="openminion setup", flag="--model") == "accepted"
+
+
+def test_console_script_in_a_code_span_and_command_spelled_out_in_prose():
+    assert kind(16, "`sessctl` manages sessions.", command="sessctl") == "accepted"
+    assert kind(18, "Run openminion config init to create the file.", command="openminion config init") == "accepted"

@@ -182,6 +182,10 @@ def check(claim: Claim, lines: list[str]) -> GuardResult:
             where = normalize(_shell_command(lines, claim.line)).lower() + " " + ql
         if not _grounded_in(value, where):
             return GuardResult("ungrounded_proposal", f"{name} '{value}' is not in the quoted sentence")
+    if checker.name == "cli_accepts":
+        why = _command_form(args, claim.quote, lines, claim.line)
+        if why:
+            return GuardResult("ungrounded_proposal", why)
     sent = sentence_of(span, q)
     for qual, rx in QUALIFIERS.items():
         if qual in checker.modelled_qualifiers:
@@ -298,13 +302,64 @@ def _shell_command(lines: list[str], line_no: int) -> str:
     return " ".join(ln.rstrip().rstrip("\\") for ln in lines[start - 1 : line_no])
 
 
-def _in_example(lines: list[str], line_no: int) -> str | None:
-    """A value inside a fenced code block is an example unless the lines just above the fence call it a default."""
+def _fence_opened_at(lines: list[str], line_no: int) -> int:
+    """The line of the code fence line_no sits inside, or 0 when it is not inside one."""
     inside, opened = False, 0
     for n, ln in enumerate(lines[: line_no - 1], 1):
         if _FENCE.match(ln):
             inside, opened = not inside, n
-    if not inside:
+    return opened if inside else 0
+
+
+_CODE_SPAN = re.compile(r"`([^`]+)`")
+_BARE_WORD = re.compile(r"[a-z][a-z0-9_-]*")
+
+
+def _command_form(args, raw_quote: str, lines: list[str], line_no: int) -> str | None:
+    """cli_accepts: the model assembles `command` from words of the sentence, so (1) the sentence must WRITE the command
+    (a code span, a code block, or 'openminion <sub>' spelled out), not just use its words in prose ('init your config'
+    is not `openminion init`), and the words must start that written command; (2) the command must be the WHOLE written
+    command, so a shorter one whose help lacks the flag ('config' for `config export --out`) is refused instead of
+    becoming 'flag absent'. Options and option values ('--agent-id x') may follow; any other bare word refuses."""
+    words = args.command.lower().split()
+    sub = " ".join(words[1:] if words[0] == "openminion" and len(words) > 1 else words)
+    cands = [(normalize(t).lower(), False) for t in _CODE_SPAN.findall(raw_quote)]
+    if _fence_opened_at(lines, line_no):
+        cands.append((normalize(_shell_command(lines, line_no)).lower(), False))
+    ql = normalize(_CODE_SPAN.sub(" | ", raw_quote)).lower()  # prose only: a code span is judged as written above
+    if _grounded_in(" ".join(words), ql) and words[0] == "openminion":
+        cands.append((ql, True))  # spelled out in prose: where the command ends is unknown unless the flag follows
+    starts = []  # (text, end of the command words, prose?) where the words START the written command
+    for t, prose in cands:
+        for m in re.finditer(rf"(?<![\w-]){re.escape(sub)}(?![\w-])", t):
+            before = [tok for tok in t[: m.start()].split() if not tok.startswith("-")]
+            if not before or before[-1] in ("openminion", "$") or words[0] != "openminion":
+                starts.append((t, m.end(), prose))
+    if not starts:
+        return (
+            f"'{args.command}' is not written as a command in the sentence (code span, code block or 'openminion ...')"
+        )
+    flag = (args.flag or "").lower()
+    for t, end, prose in starts:
+        rest = t[end:]
+        k = re.search(rf"(?<![\w-]){re.escape(flag)}(?![\w-])", rest) if flag else None
+        if prose and k is None:
+            return None
+        prev, stray = "", False
+        for tok in (rest[: k.start()] if k else rest).split():
+            if _BARE_WORD.fullmatch(tok) and not prev.startswith("-"):
+                stray = True
+                break
+            prev = tok
+        if not stray:
+            return None
+    return f"the written command continues past '{sub}'; testing the shorter command would test another help page"
+
+
+def _in_example(lines: list[str], line_no: int) -> str | None:
+    """A value inside a fenced code block is an example unless the lines just above the fence call it a default."""
+    opened = _fence_opened_at(lines, line_no)
+    if not opened:
         return None
     intro = " ".join(lines[max(0, opened - 4) : opened - 1]).lower()
     return None if "default" in intro else "the sentence is inside a code example, not a statement of a default"
