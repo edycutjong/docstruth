@@ -7,13 +7,13 @@ automated audit pass ran the commands in a temporary OpenMinion home, outside th
 |---|---|---|
 | `labels.jsonl` | 53 claims from `getting-started.md`, `turn-budgets.md`, `runtime-surfaces.md` at openminion v0.1.21 (never edited; sha256 prefix `8ab2b0ab`): 42 VALID / 8 UNCHECKABLE / 3 INVALID | never |
 | `claims-v<tag>.json` | the frozen set relocated to a newer tag by `scripts/relocate.py` (`line_at_tag`, `moved`, `status`) | regenerated |
-| `labels-v<tag>.jsonl` | claims in the largest changed hunk (`turn-budgets.md:51-112` at v0.1.24); the changed hunks `runtime-surfaces.md:92-106` and `getting-started.md:347-354` are not labelled yet | a verdict changes only on new checker evidence, in its own commit, with a `note` |
+| `labels-v<tag>.jsonl` | claims in the v0.1.21 → v0.1.24 changed lines: `turn-budgets.md:51-112` (14, P1a), `runtime-surfaces.md:92-106` (7) and `getting-started.md:347-354` (5) (P1b, before any extractor run read those hunks) | a verdict changes only on new checker evidence, in its own commit, with a `note` |
 
 Keys per label: `id, doc, line, quote, checker, expected, reason, evidence, note` (`labels-v<tag>.jsonl` adds `section`).
 
 - `expected`: `VALID` · `INVALID` · `UNCHECKABLE`. No gold label is `NOT_RUN`: that verdict belongs to a run, not to a sentence.
 - `reason` (UNCHECKABLE only): `no_checker` · `guidance_or_opinion` · `interactive` · `roadmap`.
-- `checker`: the checker family that would decide the claim. `turn_calls` counts LLM calls per turn on the built-in echo provider (`scripts/sdk_probe.py`). `source_constant`: the value is only visible in source;
+- `checker`: the checker family that would decide the claim (rs-07 is `source_constant`: decided by printing a docstring). `turn_calls` counts LLM calls per turn on the built-in echo provider (`scripts/sdk_probe.py`). `source_constant`: the value is only visible in source;
   `none`: no checker applies (interactive, roadmap, opinion, or needs a model run). Such labels are UNCHECKABLE, except
   g14 (VALID) and g37 (INVALID), decided by reading source. The loader maps vocabulary names only and never changes a verdict.
 
