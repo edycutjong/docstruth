@@ -29,8 +29,8 @@ def build(v: Verdict, n: int, out: Path, version: str, docs_ref: str) -> Errata:
     o = v.observations[0]
     crash = re.search(r"No module named '([\w.]+)'", o.observed or "")
     kind = checker.errata_kind if crash else "value"  # surface only when the crash names a missing module
-    if checker.name == "cli_accepts" and o.observed == "exit 0, flag absent":
-        kind = "value"
+    if checker.name == "cli_accepts":  # a --help that fails is a surface erratum; only a missing flag is a value
+        kind = "value" if o.observed == "exit 0, flag absent" else "surface"
     slug = f"{n:02d}-{_slug(v)}"
     issues = out / "upstream" / "issues"
     issues.mkdir(parents=True, exist_ok=True)
@@ -62,6 +62,7 @@ def build(v: Verdict, n: int, out: Path, version: str, docs_ref: str) -> Errata:
         m = re.search(r"No module named '([\w.]+)'", o.observed or "")
         mod = m.group(1) if m else None
         extra = EXTRA_FOR_MODULE.get(mod or "", "<extra>")
+    if kind == "surface" and m:  # a code-fix draft only when the crash names the missing module
         fixes = out / "upstream" / "fixes"
         fixes.mkdir(parents=True, exist_ok=True)
         code_fix = str((fixes / f"{slug}.md").relative_to(out))
@@ -72,7 +73,7 @@ def build(v: Verdict, n: int, out: Path, version: str, docs_ref: str) -> Errata:
             f"2. Docs: name the extra next to the command in `{v.claim.doc}`, e.g. "
             f"\"requires `pip install 'openminion[{extra}]'`\".\n"
         )
-    else:
+    elif kind == "value":  # never a doc patch that says 'read exit 2'
         for_read = f"for “{v.claim.quote.strip()[:120]}” read “{o.observed}” (openminion {version})"
     return Errata(
         kind=kind,
