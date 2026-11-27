@@ -101,7 +101,8 @@ print('1' if bad else '0')")
     LIVE=degraded
     FIRST_ERR=$(python3 -I -c "
 import json
-r = json.load(open('$OUT/live/report.json'))
+import os
+r = json.load(open('$OUT/live/report.json')) if os.path.exists('$OUT/live/report.json') else {}
 f = (r.get('section_failures') or [{}])[0]
 print((f.get('error_type') or '') + ': ' + (f.get('detail') or '')[:160] if f else '')")
     echo "================================================================"
@@ -158,7 +159,7 @@ res = {
 json.dump(res, open(f"{out}/reproduce-summary.json", "w"), indent=1, sort_keys=True)
 print("\n== reproduce summary (out/reproduce/reproduce-summary.json) ==")
 print(f"openminion {om} · live run: {live}" + (f" ({prov}:{model}, sections ok {res['sections_ok_of_total']}, model claims {res['live_claims_proposer_model']})" if lv else ""))
-print(f"live-green: {res['live_green']} · harness-green: {res['harness_green']}")
+print(f"live-green: {res['live_green']} · harness-green (replay + recheck only, not a model result): {res['harness_green']}")
 if live in ("degraded", "failed"):
     print(f"LIVE RUN {live.upper()}: the agent did not give a usable result; the replay numbers above are NOT model results")
 if res["harness_green"] is False:

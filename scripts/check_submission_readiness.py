@@ -11,6 +11,7 @@ text inside <!-- ... --> comments is draft notes and is skipped):
   3. numbers: every figure of 2+ digits or with a decimal, outside code spans, URLs and version strings (0.1.24), must appear as a token in
      evidence/ or findings/ text, or be the pytest test count (--pytest-count)
   4. required files exist; the video link (youtube / youtu.be / vimeo / loom) is in README.md
+The vocabulary list and the number check are NOT exhaustive: a number passes if the same digits appear anywhere in evidence/ or findings/ (a wrong claim built from a real number is not caught), so evidence-reviewer stays the fact check.
 --phase p1c lists the P2 files and the video link as PENDING instead of FAIL. Exit 1 on any FAIL.
 """
 
@@ -32,7 +33,7 @@ KITCHEN = [
     (
         re.compile(
             r"Gate G2|\bQA r\d|\ba2a\b|autopilot|HUMAN-TODO|hand-found|hand-labelled|decision\.md|specs?/(spec|progress)\.md|"
-            r"progress\.md|\bCI is green|\bgreen CI",
+            r"progress\.md|\bCI is green|\bgreen CI|\bCI (?:passes|passing)|review round",
             re.I,
         ),
         "kitchen vocabulary",
@@ -141,7 +142,7 @@ def main(argv: list[str] | None = None) -> int:
                 fails.append(f"{rel}:{n}: bare claim id {m.group(0)!r} outside backticks")
             scrub = re.sub(r"`[^`]*`|\]\([^)]*\)|https?://\S+|\b\d+\.\d+\.\d+\b|\b20\d\d-\d\d-\d\d\b", " ", line)
             for m1 in re.finditer(
-                r"(?<![\w./:#-])(\d)\s+(?:INVALID|VALID|new bugs?|bugs?|claims?|sections?|tests?)\b", scrub
+                r"(?<![\w./:#-])(\d)\s+(?:INVALIDs?|VALIDs?|new bugs?|bugs?|claims?|sections?|tests?)\b", scrub
             ):
                 if m1.group(1) not in known:
                     fails.append(
