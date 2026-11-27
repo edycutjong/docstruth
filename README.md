@@ -38,7 +38,7 @@ Read these honestly. The 69 claims come from AI-assisted labels kept in `evidenc
 
 | Building block | Result | Evidence |
 |---|---|---|
-| `Agent(output_type=ClaimList)` | works on echo; on one free model 1 of 4 sections validated natively | `evidence/sdk-probe-0.1.24.json`, `evidence/g2.json` |
+| `Agent(output_type=ClaimList)` | works on echo; on one free model 2 of 4 sections validated natively (one returned an empty list); 1 of 4 produced a gold-matched claim | `evidence/sdk-probe-0.1.24.json`, `evidence/g2.json` |
 | `subagent(...)` per-page fan-out | runs; on the one free model tried, 0 of 4 sections counted (the 3 reached all ended in `AgentOutputValidationError`; the 20-request cap hit before section 4) | `evidence/g2.json` |
 | `forced_tools` | sent in the request payload (4 of 4 sections); enforcement not measured | `findings/building-blocks.jsonl` bb-04 |
 | `@tool` + action policy | bare `@tool` needs confirmation, which a headless subagent cannot give: `min_scope="READ_ONLY"` removed the confirmation reply (0 of 6; one other rejection remained) | bb-11 |
@@ -51,7 +51,7 @@ Full table with what did not work: [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_T
 
 ```mermaid
 flowchart LR
-  D[OpenMinion docs at the release tag] --> A[Agent + subagent per section<br/>output_type=ClaimList]
+  D[OpenMinion docs at the release tag] --> A[Agent turn per section<br/>output_type=ClaimList]
   A -->|proposed claims| G[Guard<br/>quote must be verbatim in the doc]
   G --> C[Checkers in a no-extras sandbox venv<br/>provider_field · config_default · roundtrip · cli_accepts]
   C -->|two fresh observations| V[Verdict engine]
@@ -59,9 +59,9 @@ flowchart LR
   G -.refuses.-> U[UNCHECKABLE with reason]
 ```
 
-1. The agent reads one doc section per `subagent` call and returns a typed `ClaimList`.
+1. The agent reads one heading section per `Agent` turn (an optional `subagent` fan-out path reads one doc page per call) and returns a typed `ClaimList`.
 2. The guard drops any claim whose quote is not in the doc, and refuses negated, contrasted or ungrounded sentences.
-3. A checker runs the real CLI in a sandbox with a fresh home root and a scrubbed environment, twice.
+3. A checker runs the real CLI in a sandbox with a fresh home root and a scrubbed environment; a mismatch is re-run in a second fresh home root.
 4. Only a mismatch seen twice becomes `INVALID`. A harness failure is `NOT_RUN`, never a mismatch.
 
 ## 🔬 What each checker can and cannot falsify
