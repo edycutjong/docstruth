@@ -31,6 +31,15 @@ def jaccard(a: str, b: str) -> float:
     return len(ta & tb) / len(ta | tb) if ta | tb else 0.0
 
 
+def _flat(s: str) -> str:
+    return " ".join(re.sub(r"[`*|]", " ", s or "").lower().split())
+
+
+def contains(proposed: str, labelled: str) -> bool:
+    lab = _flat(labelled)
+    return bool(lab) and lab in _flat(proposed)
+
+
 def load_gold(files: list[Path], relocation: Path | None) -> list[dict]:
     reloc = {}
     if relocation and relocation.exists():
@@ -52,6 +61,8 @@ def match(claim, gold: list[dict]) -> dict | None:
         if g["doc"] != claim.doc or abs(g["line_at_tag"] - claim.line) > 2:
             continue
         j = jaccard(claim.quote, g["quote"])
+        if j < 0.6 and contains(claim.quote, g["quote"]):
+            j = 0.6  # the labelled quote is verbatim inside the proposed one (e.g. a whole table row quoted)
         if j >= 0.6 and j > best_j:
             best, best_j = g, j
     return best

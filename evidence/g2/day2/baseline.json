@@ -1,0 +1,214 @@
+{
+ "arm": "baseline",
+ "provider_id": "openrouter",
+ "model_id": "particle-ai/particle-1:free",
+ "key_slots": [
+  0
+ ],
+ "tag": "v0.1.24",
+ "openminion": "0.1.24",
+ "requests_total": 14,
+ "cap": 20,
+ "capped": false,
+ "counted": 1,
+ "native": 1,
+ "salvaged": 0,
+ "not_reached": [],
+ "sections": [
+  {
+   "section": 1,
+   "doc": "turn-budgets.md",
+   "start": 8,
+   "end": 30,
+   "ok_parse": true,
+   "native": true,
+   "stats": {
+    "input_tokens": 7224,
+    "output_tokens": 3281,
+    "cache_read_tokens": 512,
+    "llm_calls": 3,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "duration_ms": 23156
+   },
+   "raw_prefix": "openminion: {\n\"claims\": [\n{\n\"checker\": \"config_default\",\n\"subject\": \"runtime.too",
+   "claims": [
+    {
+     "quote": "| `runtime.tool_selection.max_tools_per_turn` | `6` |",
+     "line": 12,
+     "checker": "config_default",
+     "subject": "runtime.tool_selection.max_tools_per_turn",
+     "field": "value",
+     "expected": "6",
+     "guard": "accepted",
+     "gold": "g01"
+    },
+    {
+     "quote": "| `runtime.tool_selection.tool_prompt_token_budget` | `600` |",
+     "line": 13,
+     "checker": "config_default",
+     "subject": "runtime.tool_selection.tool_prompt_token_budget",
+     "field": "value",
+     "expected": "600",
+     "guard": "accepted",
+     "gold": "g02"
+    },
+    {
+     "quote": "| `security.tool_policy.max_calls_per_run` | `160` |",
+     "line": 15,
+     "checker": "config_default",
+     "subject": "security.tool_policy.max_calls_per_run",
+     "field": "value",
+     "expected": "160",
+     "guard": "accepted",
+     "gold": "g03"
+    },
+    {
+     "quote": "| `runtime.session_context_token_budget` | `0` |",
+     "line": 16,
+     "checker": "config_default",
+     "subject": "runtime.session_context_token_budget",
+     "field": "value",
+     "expected": "0",
+     "guard": "accepted",
+     "gold": "g04"
+    }
+   ],
+   "requests": 3,
+   "seconds": 23.6,
+   "guard_accepted": 4,
+   "gold_matched": 4,
+   "gold_matched_jaccard_only": 4,
+   "counted": true
+  },
+  {
+   "section": 2,
+   "doc": "getting-started.md",
+   "start": 301,
+   "end": 324,
+   "ok_parse": true,
+   "native": true,
+   "stats": {
+    "input_tokens": 6351,
+    "output_tokens": 2875,
+    "cache_read_tokens": 512,
+    "llm_calls": 3,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "duration_ms": 21165
+   },
+   "raw_prefix": "openminion: {\n\"claims\": [],\n\"rationale\": \"Lines 301\u2013324 document config export/i",
+   "claims": [],
+   "requests": 3,
+   "seconds": 21.4,
+   "guard_accepted": 0,
+   "gold_matched": 0,
+   "gold_matched_jaccard_only": 0,
+   "counted": false
+  },
+  {
+   "section": 3,
+   "doc": "runtime-surfaces.md",
+   "start": 139,
+   "end": 169,
+   "error": "AgentOutputValidationError",
+   "raw_text": "openminion: No checkable claims in this passage.\n\nLines 143\u2013162 are a bare inventory of companion CLI names, and lines 166\u2013168 are qualitative \"best for\" descriptions. None of the available checkers cover CLI inventory, subsystem purpose statements, or bare tool names \u2014 the checker set only tests provider fields, config defaults, and similar keyed values. There is no `expected` value here that any of them could confirm or refute against the product.\n\nI'm not judging whether the list is accurate \u2014 just noting that nothing in these lines is falsifiable by the checkers I have. If you want coverage of this section, it would need a new checker for CLI presence (e.g., resolving each name against an installed entry point).",
+   "ok_parse": false,
+   "claims": [],
+   "requests": 3,
+   "seconds": 9.0,
+   "guard_accepted": 0,
+   "gold_matched": 0,
+   "gold_matched_jaccard_only": 0,
+   "counted": false
+  },
+  {
+   "section": 4,
+   "doc": "turn-budgets.md",
+   "start": 51,
+   "end": 112,
+   "error": "AgentOutputValidationError",
+   "raw_text": "openminion: Extracted 6 checkable claims from turn-budgets.md (lines 51-112), all under the config_default checker for the top-level `brain.auto_fact_extraction` section:\n\n1. `brain.auto_fact_extraction.enabled` \u2192 `true` (line 63)\n2. `brain.auto_fact_extraction.model_tier` \u2192 `reflect` (line 64)\n3. `brain.auto_fact_extraction.max_items_per_turn` \u2192 `5` (line 65)\n4. `brain.auto_fact_extraction.min_user_message_chars` \u2192 `8` (line 66)\n5. `brain.auto_fact_extraction.initial_confidence` \u2192 `0.3` (line 67)\n6. `brain.auto_fact_extraction.timeout_seconds` \u2192 `20` (line 68)\n\nEach claim's quote is verbatim from its single source line, with the expected value contained in the quote.",
+   "ok_parse": false,
+   "claims": [],
+   "requests": 5,
+   "seconds": 28.4,
+   "guard_accepted": 0,
+   "gold_matched": 0,
+   "gold_matched_jaccard_only": 0,
+   "counted": false
+  }
+ ],
+ "http_log": [
+  {
+   "n": 1,
+   "status": 200,
+   "t": 3.04
+  },
+  {
+   "n": 2,
+   "status": 200,
+   "t": 3.02
+  },
+  {
+   "n": 3,
+   "status": 200,
+   "t": 3.02
+  },
+  {
+   "n": 4,
+   "status": 200,
+   "t": 3.03
+  },
+  {
+   "n": 5,
+   "status": 200,
+   "t": 3.01
+  },
+  {
+   "n": 6,
+   "status": 200,
+   "t": 2.09
+  },
+  {
+   "n": 7,
+   "status": 200,
+   "t": 2.66
+  },
+  {
+   "n": 8,
+   "status": 200,
+   "t": 3.02
+  },
+  {
+   "n": 9,
+   "status": 200,
+   "t": 1.7
+  },
+  {
+   "n": 10,
+   "status": 200,
+   "t": 3.02
+  },
+  {
+   "n": 11,
+   "status": 200,
+   "t": 3.01
+  },
+  {
+   "n": 12,
+   "status": 200,
+   "t": 2.21
+  },
+  {
+   "n": 13,
+   "status": 200,
+   "t": 3.03
+  },
+  {
+   "n": 14,
+   "status": 200,
+   "t": 3.01
+  }
+ ]
+}

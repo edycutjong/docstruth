@@ -43,19 +43,22 @@
  ],
  "harness": "scripts/g2_arms.py (arms), scripts/g2_sections.py (sections)",
  "metric": "a section counts when >= 1 guard-accepted claim matches a gold label (same doc, |line delta| <= 2, token Jaccard >= 0.6); bar >= 3 of 4 on one controlled arm",
- "status": "pending: quota day 1 of 2 produced no validated extraction on any free provider",
- "verdict": null,
- "provider_id": null,
- "model_id": null,
- "controlled_model": null,
- "arms_run": [],
- "capped": [],
- "incomplete": [
+ "status": "done: day 2 controlled arms on one free OpenRouter model",
+ "verdict": "FAIL",
+ "provider_id": "openrouter",
+ "model_id": "particle-ai/particle-1:free",
+ "controlled_model": "particle-ai/particle-1:free",
+ "arms_run": [
   "baseline",
   "typed",
   "fanout",
   "fanout_forced"
  ],
+ "capped": [
+  "fanout",
+  "fanout_forced"
+ ],
+ "incomplete": [],
  "day1": {
   "date": "2026-11-27",
   "summary": "gemini-4-hydrogen and gemini-3-flash: 429 GenerateRequestsPerDayPerProjectPerModel-FreeTier (limit 20/day) on the first request; gemini-3.6-flash: one request completed in 47.0 s, the other 7 of 8 did not complete within the 90 s turn budget (every section timed out); a 300 s rerun timed out on section 1 after 6 requests (evidence/g2/day1/36flash-k4-baseline-partial.log); OpenRouter google/gemma-4-31b-it:free and inclusionai/ling-3.2-flash:free: 429 'temporarily rate-limited upstream'; Groq qwen/qwen3.8-27b: 429 on the 3rd request of one section (input tokens per minute limit 7,000)",
@@ -214,5 +217,321 @@
    }
   ]
  },
- "gemini_key_projects": "not identifiable from the first 1,500 characters of each 429 body kept in http_log (quota id, model, limit; no project); key slots are recorded, projects are not"
+ "gemini_key_projects": "not identifiable from the first 1,500 characters of each 429 body kept in http_log (quota id, model, limit; no project); key slots are recorded, projects are not",
+ "day2": {
+  "date": "2026-11-27",
+  "controlled_model": "openrouter particle-ai/particle-1:free",
+  "why_this_model": "Gemini free quota exhausted until 12:30 WIB; OpenRouter free-model quota 973 of 1000 left; pilot (baseline arm, section 1, cap 8) on 3 free models that answered a 1-token probe: only particle-1 returned JSON (ernie-5.5-flash-preview: numbered markdown; nemotron-3.5-super-vl: truncated prose). Pilot files predate the metric amendment.",
+  "metric_amendment": "before any controlled arm ran, the gold match also accepts a labelled quote that is verbatim inside the proposed quote (a whole table row quoted); the pre-registered Jaccard-only count is reported beside it (gold_matched_jaccard_only). It changes typed section 1 only (5 vs 0); the verdict is FAIL under both rules.",
+  "harness_defect": "run 1 of fanout/fanout_forced declared the read-only list_checkers @tool without min_scope='READ_ONLY'; the action policy classed it as a write and every section returned 'Policy confirmation required' or 'I could not safely update the task conditions' as raw text (files run1-tools-not-read-only-*). Fixed and re-run; the re-runs are the controlled fanout arms.",
+  "pilots": [
+   {
+    "file": "evidence/g2/day2/pilot-ernie-baseline.json",
+    "arm": "baseline",
+    "provider_id": "openrouter",
+    "model_id": "baidu/ernie-5.5-flash-preview:free",
+    "requests": 3,
+    "cap": 8,
+    "capped": false,
+    "sections_counted": [],
+    "native": 0,
+    "salvaged": 0,
+    "not_reached": [],
+    "section_errors": [
+     "AgentOutputValidationError"
+    ],
+    "guard_accepted": [
+     0
+    ],
+    "gold_matched": [
+     0
+    ],
+    "gold_matched_jaccard_only": [
+     null
+    ]
+   },
+   {
+    "file": "evidence/g2/day2/pilot-nemotron-baseline.json",
+    "arm": "baseline",
+    "provider_id": "openrouter",
+    "model_id": "nvidia/nemotron-3.5-super-vl:free",
+    "requests": 3,
+    "cap": 8,
+    "capped": false,
+    "sections_counted": [],
+    "native": 0,
+    "salvaged": 0,
+    "not_reached": [],
+    "section_errors": [
+     "AgentOutputValidationError"
+    ],
+    "guard_accepted": [
+     0
+    ],
+    "gold_matched": [
+     0
+    ],
+    "gold_matched_jaccard_only": [
+     null
+    ]
+   },
+   {
+    "file": "evidence/g2/day2/pilot-particle-baseline.json",
+    "arm": "baseline",
+    "provider_id": "openrouter",
+    "model_id": "particle-ai/particle-1:free",
+    "requests": 3,
+    "cap": 8,
+    "capped": false,
+    "sections_counted": [],
+    "native": 0,
+    "salvaged": 0,
+    "not_reached": [],
+    "section_errors": [
+     "AgentOutputValidationError"
+    ],
+    "guard_accepted": [
+     5
+    ],
+    "gold_matched": [
+     0
+    ],
+    "gold_matched_jaccard_only": [
+     null
+    ]
+   }
+  ],
+  "runs": [
+   {
+    "file": "evidence/g2/day2/baseline.json",
+    "arm": "baseline",
+    "provider_id": "openrouter",
+    "model_id": "particle-ai/particle-1:free",
+    "requests": 14,
+    "cap": 20,
+    "capped": false,
+    "sections_counted": [
+     1
+    ],
+    "native": 1,
+    "salvaged": 0,
+    "not_reached": [],
+    "section_errors": [
+     null,
+     null,
+     "AgentOutputValidationError",
+     "AgentOutputValidationError"
+    ],
+    "guard_accepted": [
+     4,
+     0,
+     0,
+     0
+    ],
+    "gold_matched": [
+     4,
+     0,
+     0,
+     0
+    ],
+    "gold_matched_jaccard_only": [
+     4,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "file": "evidence/g2/day2/typed.json",
+    "arm": "typed",
+    "provider_id": "openrouter",
+    "model_id": "particle-ai/particle-1:free",
+    "requests": 16,
+    "cap": 20,
+    "capped": false,
+    "sections_counted": [
+     1
+    ],
+    "native": 0,
+    "salvaged": 1,
+    "not_reached": [],
+    "section_errors": [
+     "AgentOutputValidationError",
+     "AgentOutputValidationError",
+     "AgentOutputValidationError",
+     "AgentOutputValidationError"
+    ],
+    "guard_accepted": [
+     5,
+     0,
+     0,
+     0
+    ],
+    "gold_matched": [
+     5,
+     0,
+     0,
+     0
+    ],
+    "gold_matched_jaccard_only": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "file": "evidence/g2/day2/fanout.json",
+    "arm": "fanout",
+    "provider_id": "openrouter",
+    "model_id": "particle-ai/particle-1:free",
+    "requests": 20,
+    "cap": 20,
+    "capped": true,
+    "sections_counted": [],
+    "native": 0,
+    "salvaged": 0,
+    "not_reached": [
+     4
+    ],
+    "section_errors": [
+     "AgentOutputValidationError",
+     "AgentOutputValidationError",
+     "AgentOutputValidationError"
+    ],
+    "guard_accepted": [
+     0,
+     0,
+     0
+    ],
+    "gold_matched": [
+     0,
+     0,
+     0
+    ],
+    "gold_matched_jaccard_only": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "file": "evidence/g2/day2/fanout_forced.json",
+    "arm": "fanout_forced",
+    "provider_id": "openrouter",
+    "model_id": "particle-ai/particle-1:free",
+    "requests": 20,
+    "cap": 20,
+    "capped": true,
+    "sections_counted": [],
+    "native": 0,
+    "salvaged": 0,
+    "not_reached": [
+     4
+    ],
+    "section_errors": [
+     "AgentOutputValidationError",
+     "AgentOutputValidationError",
+     "AgentOutputValidationError",
+     "ProviderError"
+    ],
+    "guard_accepted": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "gold_matched": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "gold_matched_jaccard_only": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "file": "evidence/g2/day2/run1-tools-not-read-only-fanout.json",
+    "arm": "fanout",
+    "provider_id": "openrouter",
+    "model_id": "particle-ai/particle-1:free",
+    "requests": 19,
+    "cap": 20,
+    "capped": false,
+    "sections_counted": [],
+    "native": 0,
+    "salvaged": 0,
+    "not_reached": [],
+    "section_errors": [
+     "AgentOutputValidationError",
+     "AgentOutputValidationError",
+     "AgentOutputValidationError",
+     "AgentOutputValidationError"
+    ],
+    "guard_accepted": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "gold_matched": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "gold_matched_jaccard_only": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "note": "harness defect, superseded"
+   },
+   {
+    "file": "evidence/g2/day2/run1-tools-not-read-only-fanout_forced.json",
+    "arm": "fanout_forced",
+    "provider_id": "openrouter",
+    "model_id": "particle-ai/particle-1:free",
+    "requests": 18,
+    "cap": 20,
+    "capped": false,
+    "sections_counted": [],
+    "native": 0,
+    "salvaged": 0,
+    "not_reached": [],
+    "section_errors": [
+     "AgentOutputValidationError",
+     "AgentOutputValidationError",
+     "AgentOutputValidationError",
+     "AgentOutputValidationError"
+    ],
+    "guard_accepted": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "gold_matched": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "gold_matched_jaccard_only": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "note": "harness defect, superseded"
+   }
+  ]
+ },
+ "verdict_line": "G2 verdict: FAIL \u00b7 baseline \u00b7 1 of 4 (native 1 / salvaged 0) \u00b7 path baseline \u00b7 capped: arms fanout, fanout_forced (section 4 not reached)",
+ "ranking": "counted -> native -> fewer LLM calls: baseline (1 counted, 1 native, 14 calls) > typed (1 counted, 0 native, 16 calls) > fanout_forced = fanout (0)"
 }

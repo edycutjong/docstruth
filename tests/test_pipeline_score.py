@@ -125,3 +125,13 @@ def test_write_keeps_score_fields_for_the_same_verdicts(tmp_path):
     sj["harness_regression_k_of_n"] = "1 of 1"
     (tmp_path / "summary.json").write_text(json.dumps(sj))
     assert pipeline.write(rep, tmp_path)["harness_regression_k_of_n"] == "1 of 1"
+
+
+def test_match_accepts_a_labelled_quote_inside_a_whole_row():
+    gold = load_gold(GOLD, RELOC)
+    g01 = next(g for g in gold if g["id"] == "g01")
+    row = "| `runtime.tool_selection.max_tools_per_turn` | `6` | Maximum entries in the selection service's shortlist |"
+    from docstruth.score import match
+
+    assert match(Claim(doc=g01["doc"], line=g01["line_at_tag"], quote=row), gold)["id"] == "g01"
+    assert match(Claim(doc=g01["doc"], line=g01["line_at_tag"] + 5, quote=row), gold) is None

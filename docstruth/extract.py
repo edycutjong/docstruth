@@ -137,21 +137,23 @@ def make_tools(checkout: Path, tag: str):
 
     cache: dict[str, list[str]] = {}
 
-    @tool(name="read_lines", description="Read doc lines (1-based, inclusive) at the pinned tag, prefixed NNN|.")
+    @tool(min_scope="READ_ONLY", idempotent=True, name="read_lines", description="Read doc lines (1-based, inclusive) at the pinned tag, prefixed NNN|.")
     def read_lines(doc: str, start: int, end: int) -> str:
         d = doc_path(doc)
         lines = cache.setdefault(d, read_doc(checkout, tag, d))
         start, end = max(1, int(start)), min(len(lines), int(end))
         return numbered(lines, start, end)
 
-    @tool(name="list_checkers", description="List the deterministic checker families docstruth implements.")
+    @tool(min_scope="READ_ONLY", idempotent=True, name="list_checkers", description="List the deterministic checker families docstruth implements.")
     def list_checkers() -> str:
         return json.dumps(sorted(REGISTRY))
 
-    @tool(name="checker_signature", description="Arguments of one checker, each tagged grounded or derived.")
+    @tool(min_scope="READ_ONLY", idempotent=True, name="checker_signature", description="Arguments of one checker, each tagged grounded or derived.")
     def checker_signature(name: str) -> str:
         return json.dumps(signature(name)) if name in REGISTRY else json.dumps({"error": f"unknown checker {name}"})
 
+    # min_scope="READ_ONLY": without it the action policy classes a @tool as a local write with unknown reversibility
+    # and asks for confirmation, which a headless subagent can only return as text (G2 run 1, 2026-11-27)
     return [read_lines, list_checkers, checker_signature]
 
 

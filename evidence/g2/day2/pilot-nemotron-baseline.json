@@ -1,0 +1,51 @@
+{
+ "arm": "baseline",
+ "provider_id": "openrouter",
+ "model_id": "nvidia/nemotron-3.5-super-vl:free",
+ "key_slots": [
+  0
+ ],
+ "tag": "v0.1.24",
+ "openminion": "0.1.24",
+ "requests_total": 3,
+ "cap": 8,
+ "capped": false,
+ "counted": 0,
+ "native": 0,
+ "salvaged": 0,
+ "not_reached": [],
+ "sections": [
+  {
+   "section": 1,
+   "doc": "turn-budgets.md",
+   "start": 8,
+   "end": 30,
+   "error": "AgentOutputValidationError",
+   "raw_text": "openminion: Based on the provided section of turn-budgets.md (lines 8",
+   "ok_parse": false,
+   "claims": [],
+   "requests": 3,
+   "seconds": 50.6,
+   "guard_accepted": 0,
+   "gold_matched": 0,
+   "counted": false
+  }
+ ],
+ "http_log": [
+  {
+   "n": 1,
+   "status": 200,
+   "t": 3.07
+  },
+  {
+   "n": 2,
+   "status": 200,
+   "t": 3.02
+  },
+  {
+   "n": 3,
+   "status": 200,
+   "t": 3.03
+  }
+ ]
+}

@@ -254,7 +254,7 @@ PROMPT_FANOUT = PROMPT.replace(
 CHECKERS = ["provider_field", "config_default", "roundtrip", "importable", "entrypoint", "cli_accepts", "json_field"]
 
 
-@tool
+@tool(min_scope="READ_ONLY", idempotent=True)
 def list_checkers() -> str:
     """List the deterministic checker families docstruth can run (read-only)."""
     return json.dumps(CHECKERS)
@@ -320,9 +320,15 @@ def jaccard(a: str, b: str) -> float:
     return len(ta & tb) / len(ta | tb) if ta | tb else 0.0
 
 
-def match_gold(c: dict, gold: list[dict]) -> str | None:
+def match_gold(c: dict, gold: list[dict], contained: bool = True) -> str | None:
+    """|line delta| <= 2 and (token Jaccard >= 0.6, or, amended 2026-11-27 before any controlled arm ran: the labelled
+    quote is verbatim inside the proposed quote, e.g. a whole table row). contained=False = the pre-registered rule."""
     for g in gold:
-        if abs(int(c["line"]) - g["line_at_tag"]) <= 2 and jaccard(c["quote"], g["quote"]) >= 0.6:
+        if abs(int(c["line"]) - g["line_at_tag"]) > 2:
+            continue
+        if jaccard(c["quote"], g["quote"]) >= 0.6 or (
+            contained and norm(g["quote"]).lower() in norm(c["quote"]).lower()
+        ):
             return g["id"]
     return None
 
@@ -402,6 +408,9 @@ def run_section(arm: str, sec: dict, model: str, timeout: int, parent=None) -> d
     res["claims"] = acc
     res["guard_accepted"] = sum(c["guard"] == "accepted" for c in acc)
     res["gold_matched"] = sum(bool(c["gold"]) for c in acc)
+    res["gold_matched_jaccard_only"] = sum(
+        bool(c["guard"] == "accepted" and match_gold(c, gold, contained=False)) for c in acc
+    )
     res["counted"] = res["gold_matched"] > 0
     return res
 
@@ -443,6 +452,7 @@ def main() -> int:
                             "requests",
                             "guard_accepted",
                             "gold_matched",
+                            "gold_matched_jaccard_only",
                             "salvaged",
                             "seconds",
                         )

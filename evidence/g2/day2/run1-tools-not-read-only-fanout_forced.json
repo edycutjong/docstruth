@@ -1,0 +1,211 @@
+{
+ "arm": "fanout_forced",
+ "provider_id": "openrouter",
+ "model_id": "particle-ai/particle-1:free",
+ "key_slots": [
+  0
+ ],
+ "tag": "v0.1.24",
+ "openminion": "0.1.24",
+ "requests_total": 18,
+ "cap": 20,
+ "capped": false,
+ "counted": 0,
+ "native": 0,
+ "salvaged": 0,
+ "not_reached": [],
+ "sections": [
+  {
+   "section": 1,
+   "doc": "turn-budgets.md",
+   "start": 8,
+   "end": 30,
+   "payload_forced_tools": [
+    "list_checkers"
+   ],
+   "error": "AgentOutputValidationError",
+   "raw_text": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+   "ok_parse": false,
+   "claims": [],
+   "requests": 4,
+   "seconds": 22.4,
+   "guard_accepted": 0,
+   "gold_matched": 0,
+   "gold_matched_jaccard_only": 0,
+   "counted": false
+  },
+  {
+   "section": 2,
+   "doc": "getting-started.md",
+   "start": 301,
+   "end": 324,
+   "payload_forced_tools": [
+    "list_checkers"
+   ],
+   "error": "AgentOutputValidationError",
+   "raw_text": "openminion: Policy confirmation required.\nlist_checkers\nRisk: write\nSide effects: local\nReversibility: unknown\nReason: UNKNOWN_REVERSIBILITY\nChoices: allow_once, allow_session, deny\nReply exactly yes or allow_once to allow once, session or allow_session to allow this tool for the session, or no or deny to cancel.",
+   "ok_parse": false,
+   "claims": [],
+   "requests": 7,
+   "seconds": 25.1,
+   "guard_accepted": 0,
+   "gold_matched": 0,
+   "gold_matched_jaccard_only": 0,
+   "counted": false
+  },
+  {
+   "section": 3,
+   "doc": "runtime-surfaces.md",
+   "start": 139,
+   "end": 169,
+   "payload_forced_tools": [
+    "list_checkers"
+   ],
+   "error": "AgentOutputValidationError",
+   "raw_text": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+   "ok_parse": false,
+   "claims": [],
+   "requests": 4,
+   "seconds": 8.9,
+   "guard_accepted": 0,
+   "gold_matched": 0,
+   "gold_matched_jaccard_only": 0,
+   "counted": false
+  },
+  {
+   "section": 4,
+   "doc": "turn-budgets.md",
+   "start": 51,
+   "end": 112,
+   "payload_forced_tools": [
+    "list_checkers"
+   ],
+   "error": "AgentOutputValidationError",
+   "raw_text": "openminion: Policy confirmation required.\nlist_checkers\nRisk: write\nSide effects: local\nReversibility: unknown\nReason: UNKNOWN_REVERSIBILITY\nChoices: allow_once, allow_session, deny\nReply exactly yes or allow_once to allow once, session or allow_session to allow this tool for the session, or no or deny to cancel.",
+   "ok_parse": false,
+   "claims": [],
+   "requests": 3,
+   "seconds": 15.2,
+   "guard_accepted": 0,
+   "gold_matched": 0,
+   "gold_matched_jaccard_only": 0,
+   "counted": false
+  }
+ ],
+ "http_log": [
+  {
+   "n": 1,
+   "status": 200,
+   "t": 3.04
+  },
+  {
+   "n": 2,
+   "status": 429,
+   "t": 0.55,
+   "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"particle-ai/particle-1:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Particle AI\",\"is_byok\":false,\"provider_error_code\":\"fleet_capacity_exhausted\",\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":1,\"retry_after_seconds_raw\":1,\"headers\":{\"Retry-After\":\"1\"}}},\"user_id\":\"user_3GAl7UqIXe1jxmvzYsVraIzt0CM\"}",
+   "headers": {
+    "retry-after": "1"
+   }
+  },
+  {
+   "n": 3,
+   "status": 200,
+   "t": 3.02
+  },
+  {
+   "n": 4,
+   "status": 200,
+   "t": 2.47
+  },
+  {
+   "n": 5,
+   "status": 200,
+   "t": 3.02
+  },
+  {
+   "n": 6,
+   "status": 429,
+   "t": 0.69,
+   "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"particle-ai/particle-1:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Particle AI\",\"is_byok\":false,\"provider_error_code\":\"fleet_capacity_exhausted\",\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":1,\"retry_after_seconds_raw\":1,\"headers\":{\"Retry-After\":\"1\"}}},\"user_id\":\"user_3GAl7UqIXe1jxmvzYsVraIzt0CM\"}",
+   "headers": {
+    "retry-after": "1"
+   }
+  },
+  {
+   "n": 7,
+   "status": 429,
+   "t": 0.59,
+   "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"particle-ai/particle-1:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Particle AI\",\"is_byok\":false,\"provider_error_code\":\"fleet_capacity_exhausted\",\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":1,\"retry_after_seconds_raw\":1,\"headers\":{\"Retry-After\":\"1\"}}},\"user_id\":\"user_3GAl7UqIXe1jxmvzYsVraIzt0CM\"}",
+   "headers": {
+    "retry-after": "1"
+   }
+  },
+  {
+   "n": 8,
+   "status": 429,
+   "t": 0.59,
+   "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"particle-ai/particle-1:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Particle AI\",\"is_byok\":false,\"provider_error_code\":\"fleet_capacity_exhausted\",\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":1,\"retry_after_seconds_raw\":1,\"headers\":{\"Retry-After\":\"1\"}}},\"user_id\":\"user_3GAl7UqIXe1jxmvzYsVraIzt0CM\"}",
+   "headers": {
+    "retry-after": "1"
+   }
+  },
+  {
+   "n": 9,
+   "status": 200,
+   "t": 2.3
+  },
+  {
+   "n": 10,
+   "status": 429,
+   "t": 0.59,
+   "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"particle-ai/particle-1:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Particle AI\",\"is_byok\":false,\"provider_error_code\":\"fleet_capacity_exhausted\",\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":1,\"retry_after_seconds_raw\":1,\"headers\":{\"Retry-After\":\"1\"}}},\"user_id\":\"user_3GAl7UqIXe1jxmvzYsVraIzt0CM\"}",
+   "headers": {
+    "retry-after": "1"
+   }
+  },
+  {
+   "n": 11,
+   "status": 200,
+   "t": 2.19
+  },
+  {
+   "n": 12,
+   "status": 200,
+   "t": 1.84
+  },
+  {
+   "n": 13,
+   "status": 200,
+   "t": 3.01
+  },
+  {
+   "n": 14,
+   "status": 429,
+   "t": 0.73,
+   "body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"particle-ai/particle-1:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits: https://openrouter.ai/workspaces/default/byok\",\"provider_name\":\"Particle AI\",\"is_byok\":false,\"provider_error_code\":\"fleet_capacity_exhausted\",\"limit_source\":\"upstream_provider_shared_pool\",\"remedy_hint\":\"Retry shortly, add your own provider key to use your own limits (https://openrouter.ai/workspaces/default/byok), or route to another provider with provider routing: https://openrouter.ai/docs/features/provider-routing.\",\"retry_after_seconds\":1,\"retry_after_seconds_raw\":1,\"headers\":{\"Retry-After\":\"1\"}}},\"user_id\":\"user_3GAl7UqIXe1jxmvzYsVraIzt0CM\"}",
+   "headers": {
+    "retry-after": "1"
+   }
+  },
+  {
+   "n": 15,
+   "status": 200,
+   "t": 1.55
+  },
+  {
+   "n": 16,
+   "status": 200,
+   "t": 3.02
+  },
+  {
+   "n": 17,
+   "status": 200,
+   "t": 3.03
+  },
+  {
+   "n": 18,
+   "status": 200,
+   "t": 2.41
+  }
+ ]
+}

@@ -1,0 +1,104 @@
+{
+ "arm": "baseline",
+ "provider_id": "openrouter",
+ "model_id": "particle-ai/particle-1:free",
+ "key_slots": [
+  0
+ ],
+ "tag": "v0.1.24",
+ "openminion": "0.1.24",
+ "requests_total": 3,
+ "cap": 8,
+ "capped": false,
+ "counted": 0,
+ "native": 0,
+ "salvaged": 0,
+ "not_reached": [],
+ "sections": [
+  {
+   "section": 1,
+   "doc": "turn-budgets.md",
+   "start": 8,
+   "end": 30,
+   "error": "AgentOutputValidationError",
+   "raw_text": "openminion: [\n{\n\"checker\": \"config_default\",\n\"subject\": \"runtime.tool_selection.max_tools_per_turn\",\n\"field\": \"default\",\n\"expected\": \"6\",\n\"line\": 12,\n\"quote\": \"| `runtime.tool_selection.max_tools_per_turn` | `6` | Maximum entries in the selection service's shortlist, not executed calls per turn. |\"\n},\n{\n\"checker\": \"config_default\",\n\"subject\": \"runtime.tool_selection.tool_prompt_token_budget\",\n\"field\": \"default\",\n\"expected\": \"600\",\n\"line\": 13,\n\"quote\": \"| `runtime.tool_selection.tool_prompt_token_budget` | `600` | Estimated prompt budget for that shortlist, not a complete model-request limit. |\"\n},\n{\n\"checker\": \"config_default\",\n\"subject\": \"security.tool_policy.max_calls_per_run\",\n\"field\": \"default\",\n\"expected\": \"160\",\n\"line\": 15,\n\"quote\": \"| `security.tool_policy.max_calls_per_run` | `160` | Runtime tool-call bound, separate from the adaptive loop's bound. |\"\n},\n{\n\"checker\": \"config_default\",\n\"subject\": \"runtime.session_context_token_budget\",\n\"field\": \"default\",\n\"expected\": \"0\",\n\"line\": 16,\n\"quote\": \"| `runtime.session_context_token_budget` | `0` | Disable this optional additional session-context cap; purpose-specific pack and bucket budgets still apply. |\"\n},\n{\n\"checker\": \"config_default\",\n\"subject\": \"runtime.tool_schema_shortlisting_enabled\",\n\"field\": \"default\",\n\"expected\": \"false\",\n\"line\": 17,\n\"quote\": \"| `runtime.tool_schema_shortlisting_enabled` | Unset; brain default `false` | Controls the optional preliminary schema-selection call in eligible adaptive paths. It does not disable exact-name tool discovery. |\"\n}\n]",
+   "ok_parse": true,
+   "native": false,
+   "salvaged": true,
+   "claims": [
+    {
+     "quote": "| `runtime.tool_selection.max_tools_per_turn` | `6` | Maximum entries in the selection service's shortlist, not executed calls per turn. |",
+     "line": 12,
+     "checker": "config_default",
+     "subject": "runtime.tool_selection.max_tools_per_turn",
+     "field": "default",
+     "expected": "6",
+     "guard": "accepted",
+     "gold": null
+    },
+    {
+     "quote": "| `runtime.tool_selection.tool_prompt_token_budget` | `600` | Estimated prompt budget for that shortlist, not a complete model-request limit. |",
+     "line": 13,
+     "checker": "config_default",
+     "subject": "runtime.tool_selection.tool_prompt_token_budget",
+     "field": "default",
+     "expected": "600",
+     "guard": "accepted",
+     "gold": null
+    },
+    {
+     "quote": "| `security.tool_policy.max_calls_per_run` | `160` | Runtime tool-call bound, separate from the adaptive loop's bound. |",
+     "line": 15,
+     "checker": "config_default",
+     "subject": "security.tool_policy.max_calls_per_run",
+     "field": "default",
+     "expected": "160",
+     "guard": "accepted",
+     "gold": null
+    },
+    {
+     "quote": "| `runtime.session_context_token_budget` | `0` | Disable this optional additional session-context cap; purpose-specific pack and bucket budgets still apply. |",
+     "line": 16,
+     "checker": "config_default",
+     "subject": "runtime.session_context_token_budget",
+     "field": "default",
+     "expected": "0",
+     "guard": "accepted",
+     "gold": null
+    },
+    {
+     "quote": "| `runtime.tool_schema_shortlisting_enabled` | Unset; brain default `false` | Controls the optional preliminary schema-selection call in eligible adaptive paths. It does not disable exact-name tool discovery. |",
+     "line": 17,
+     "checker": "config_default",
+     "subject": "runtime.tool_schema_shortlisting_enabled",
+     "field": "default",
+     "expected": "false",
+     "guard": "accepted",
+     "gold": null
+    }
+   ],
+   "requests": 3,
+   "seconds": 18.1,
+   "guard_accepted": 5,
+   "gold_matched": 0,
+   "counted": false
+  }
+ ],
+ "http_log": [
+  {
+   "n": 1,
+   "status": 200,
+   "t": 3.03
+  },
+  {
+   "n": 2,
+   "status": 200,
+   "t": 3.02
+  },
+  {
+   "n": 3,
+   "status": 200,
+   "t": 2.81
+  }
+ ]
+}
