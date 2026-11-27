@@ -1,0 +1,89 @@
+"""End to end through the model-free path on real gold claims, and the scoring rules."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from docstruth import pipeline
+from docstruth.schema import Claim, Report, SandboxInfo, Verdict
+from docstruth.score import harness_regression, load_gold, score
+
+ROOT = Path(__file__).resolve().parent.parent
+CLAIMS = ROOT / "evidence/gold/claims-file-v0.1.24.jsonl"
+GOLD = [ROOT / "evidence/gold/labels.jsonl", ROOT / "evidence/gold/labels-v0.1.24.jsonl"]
+RELOC = ROOT / "evidence/gold/claims-v0.1.24.json"
+
+
+def _subset(tmp_path, ids):
+    rows = [json.loads(x) for x in CLAIMS.read_text().splitlines() if x.strip()]
+    f = tmp_path / "claims.jsonl"
+    f.write_text("".join(json.dumps(r) + "\n" for r in rows if r["claim_id"] in ids))
+    return f
+
+
+@pytest.fixture(scope="module")
+def checkout():
+    from docstruth.sandbox import CACHE
+
+    try:
+        return pipeline.ensure_checkout(CACHE / "openminion", "v0.1.24")
+    except Exception as e:  # pragma: no cover - offline
+        pytest.skip(f"no OpenMinion checkout: {e}")
+
+
+def test_run_claims_g01_g36_g37_g44(tmp_path, checkout, sb):
+    rep, s = pipeline.run_claims(
+        _subset(tmp_path, {"g01", "g36", "g37", "g44"}), checkout, out=tmp_path, with_census=False
+    )
+    by = {v.claim_id: v for v in rep.verdicts}
+    assert by["g01"].verdict == "VALID"
+    assert by["g44"].verdict == "INVALID" and by["g44"].proposer == "file"
+    # g36 and g37 are gold INVALID but must not come out INVALID from the MVP checkers
+    assert by["g36"].verdict != "INVALID" and by["g37"].verdict != "INVALID"
+    e = by["g44"].errata
+    assert e.kind == "surface" and e.stamp == "proposer=file · hand-found" and e.patch_check == "n/a"
+    assert (tmp_path / e.issue_md_path).exists() and (tmp_path / e.code_fix_path).exists()
+    assert s["mode"] == "proposer=file" and s["invalid_reported_model"] == 0 and s["invalid_reported_file"] == 1
+    assert json.loads((tmp_path / "summary.json").read_text())["claims"] == 4
+    Report.model_validate_json((tmp_path / "report.json").read_text())
+
+
+def _fake_report(verdicts):
+    return Report(
+        docstruth_version="t",
+        openminion_version="0.1.24",
+        docs_repo="r",
+        docs_ref="v0.1.24",
+        docs_commit="c",
+        mode="mixed",
+        started_at="2026-11-27T00:00:00Z",
+        sandbox=SandboxInfo(openminion_version="0.1.24", python="3.12", venv_path_hash="x"),
+        verdicts=verdicts,
+    )
+
+
+def test_score_excludes_proposer_file():
+    gold = load_gold(GOLD, RELOC)
+    g44 = next(g for g in gold if g["id"] == "g44")
+    c = Claim(
+        doc=g44["doc"], line=g44["line_at_tag"], quote=g44["quote"], checker="cli_accepts", args={"command": "sessctl"}
+    )
+    file_v = Verdict(claim=c, proposer="file", claim_id="g44", verdict="INVALID", reason="mismatch_reproduced")
+    res = score(_fake_report([file_v]), gold)
+    assert res["proposer_model"]["verdicts"] == 0
+    assert res["proposer_model"]["precision_gold"] == "n/a (0 reported)"
+    model_v = file_v.model_copy(update={"proposer": "model", "claim_id": None})
+    res = score(_fake_report([model_v]), gold)
+    assert res["proposer_model"]["precision_gold"] == 1.0
+    assert res["proposer_model"]["recall_gold_n_of_m"] == "1 of 3"
+
+
+def test_harness_regression_lists_g36_g37_and_source_constants_outside():
+    gold = load_gold(GOLD, RELOC)
+    c = Claim(doc="docs/x.md", line=1, quote="q")
+    hr = harness_regression(
+        _fake_report([Verdict(claim=c, proposer="file", claim_id="g01", verdict="VALID", reason="match")]), gold
+    )
+    assert {"g36", "g37", "g05"} <= set(hr["outside"])
+    assert all(r["id"] not in hr["outside"] for r in hr["rows"])

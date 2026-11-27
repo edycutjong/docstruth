@@ -1,11 +1,20 @@
-"""Command line entry point. Subcommands are added as each part of the pipeline lands."""
+"""docstruth — the model proposes which sentences are claims and which checker applies; deterministic checkers decide.
+
+docstruth run --claims FILE            model-free: committed claims through guard -> checker -> verdict (proposer=file)
+docstruth run --model M [--sections …] live: an OpenMinion Agent extracts claims per heading section (proposer=model)
+docstruth score REPORT --gold FILE …   precision/recall over proposer=model verdicts; harness regression for proposer=file
+"""
 
 from __future__ import annotations
 
 import argparse
 import importlib.metadata
+import json
+import sys
+from pathlib import Path
 
 from . import OPENMINION_PIN, __version__
+from .sandbox import CACHE
 
 
 def _installed_openminion() -> str:
@@ -15,16 +24,94 @@ def _installed_openminion() -> str:
         return "not installed"
 
 
+def _cmd_run(a: argparse.Namespace) -> int:
+    from . import pipeline
+
+    out = Path(a.out)
+    if a.claims:
+        _, s = pipeline.run_claims(
+            Path(a.claims), Path(a.docs), version=a.openminion, tag=a.docs_ref, out=out, with_census=not a.no_census
+        )
+    else:
+        if not a.model:
+            print("run: give --claims FILE (model-free) or --model PROVIDER/MODEL (live)", file=sys.stderr)
+            return 2
+        from . import extract
+
+        _, s = extract.run_live(
+            model=a.model,
+            checkout=Path(a.docs),
+            version=a.openminion,
+            tag=a.docs_ref,
+            out=out,
+            pages=a.pages,
+            sections=a.sections,
+            max_calls=a.max_calls,
+            with_census=not a.no_census,
+        )
+    if a.fail_on_invalid and (s["invalid_reported_model"] + s["invalid_reported_file"]) > 0:
+        return 1
+    return 0
+
+
+def _cmd_score(a: argparse.Namespace) -> int:
+    from .schema import Report
+    from .score import load_gold, score
+
+    rep = Report.model_validate_json(Path(a.report).read_text())
+    gold = load_gold([Path(g) for g in a.gold], Path(a.relocation) if a.relocation else None)
+    audit = None
+    if a.audit and Path(a.audit).exists():
+        audit = [json.loads(x) for x in Path(a.audit).read_text().splitlines() if x.strip()]
+    res = score(rep, gold, audit)
+    out = Path(a.out) if a.out else Path(a.report).with_name("score.json")
+    out.write_text(json.dumps(res, indent=1, sort_keys=True) + "\n")
+    pm, hr = res["proposer_model"], res["harness_regression"]
+    print(
+        f"proposer=model: {pm['verdicts']} verdicts · precision_gold {pm['precision_gold']} · recall_gold "
+        f"{pm['recall_gold_n_of_m']} · matched {pm['matched']} / missed {pm['missed']} / extra {pm['extra']}"
+    )
+    print(f"harness regression (proposer=file): {hr['k_of_n']} verdicts reproduce the labels")
+    print(f"wrote {out}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="docstruth", description=__doc__)
-    parser.add_argument(
+    p = argparse.ArgumentParser(prog="docstruth", description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    p.add_argument(
         "--version",
         action="version",
         version=f"docstruth {__version__} (openminion pin {OPENMINION_PIN}, installed {_installed_openminion()})",
     )
-    parser.parse_args(argv)
-    parser.print_help()
-    return 0
+    sub = p.add_subparsers(dest="cmd")
+
+    r = sub.add_parser("run", help="extract (or load) claims and check them against the release")
+    r.add_argument("--claims", help="JSONL of {claim_id, claim}: model-free path, proposer=file")
+    r.add_argument("--model", help="live path: OpenMinion model id, e.g. gemini/gemini-4-hydrogen")
+    r.add_argument("--docs", default=str(CACHE / "openminion"), help="local OpenMinion git checkout (cloned if absent)")
+    r.add_argument("--docs-ref", default=None, help="docs tag (default v<openminion version>)")
+    r.add_argument("--openminion", default=OPENMINION_PIN, help="version under test, installed in the sandbox venv")
+    r.add_argument("--pages", nargs="*", default=None, help="docs to read (default: the 3 MVP docs)")
+    r.add_argument("--sections", default=None, help="evidence/g2.json-style JSON file of {doc,start,end} sections")
+    r.add_argument("--max-calls", type=int, default=None, help="stop starting new sections after N LLM calls")
+    r.add_argument("--out", default="out", help="output directory")
+    r.add_argument("--no-census", action="store_true", help="skip the companion-CLI census")
+    r.add_argument("--fail-on-invalid", action="store_true", help="exit 1 if any INVALID")
+    r.set_defaults(func=_cmd_run)
+
+    s = sub.add_parser("score", help="score a report against gold labels")
+    s.add_argument("report")
+    s.add_argument("--gold", nargs="+", required=True)
+    s.add_argument("--relocation", default=None, help="claims-v<pin>.json (relocated lines)")
+    s.add_argument("--audit", default=None, help="audit.jsonl")
+    s.add_argument("--out", default=None)
+    s.set_defaults(func=_cmd_score)
+
+    a = p.parse_args(argv)
+    if not getattr(a, "func", None):
+        p.print_help()
+        return 0
+    return a.func(a)
 
 
 if __name__ == "__main__":
