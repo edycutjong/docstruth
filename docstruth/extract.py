@@ -353,6 +353,37 @@ def load_sections(path: Path | None, pages: list[str] | None, checkout: Path, ta
     return out
 
 
+def since_sections(secs: list[Section], checkout: Path, since: str, tag: str) -> list[Section]:
+    """Only the sections holding a line added or changed between `since` and `tag` (git diff -U0)."""
+    from .docs import changed_hunks
+
+    hunks: dict[str, list[tuple[int, int]]] = {}
+    keep = []
+    for s in secs:
+        hs = hunks.setdefault(s.doc, changed_hunks(checkout, since, tag, s.doc))
+        if any(start <= s.end and start + max(count, 1) - 1 >= s.start for start, count in hs):
+            keep.append(s)
+    return keep
+
+
+def merge_into(saved_path: Path, rep, secs: list[Section], checkout: Path, version: str, out: Path):
+    """Fold a --since run into a saved report: saved claims are re-checked at this version (no model; changed sentences
+    -> release_delta), except those inside a section the new run read successfully, which its verdicts replace."""
+    from .recheck import recheck
+    from .schema import Report
+
+    saved = Report.model_validate_json(Path(saved_path).read_text())
+    rc, _ = recheck(saved, checkout, version, out / "merge-recheck")
+    inside = {(s.doc, n) for s in secs for n in range(s.start, s.end + 1)}
+    kept = [v for v in rc.verdicts if (v.claim.doc, v.claim.line) not in inside]
+    rep.verdicts = kept + rep.verdicts
+    rep.release_delta = rc.release_delta
+    rep.guard_rejections = rc.guard_rejections + rep.guard_rejections
+    if any(v.proposer == "file" for v in rep.verdicts):
+        rep.mode = "mixed"  # a live run folded into saved file-proposed verdicts
+    return rep
+
+
 def run_live(
     model: str,
     checkout: Path,
@@ -365,12 +396,18 @@ def run_live(
     with_census: bool = True,
     path: str = "baseline",
     home: Path | None = None,
+    since: str | None = None,
+    merge: str | None = None,
 ):
     tag = tag or f"v{version}"
     pipeline.ensure_checkout(checkout, tag)
     provider, model_id = parse_model(model)
     live = prepare_home(provider, model_id, home or out / ".home")
     secs = load_sections(Path(sections) if sections else None, pages, checkout, tag)
+    if since:
+        pipeline.ensure_checkout(checkout, since)
+        secs = since_sections(secs, checkout, since, tag)
+        print(f"--since {since}: {len(secs)} sections hold lines changed up to {tag}")
     t0 = time.monotonic()
     print(
         f"live run · {provider}:{model_id} · path {path} · {len(secs)} sections"
@@ -405,6 +442,9 @@ def run_live(
         from . import census
 
         rep.census = census.run(sb, {d: read_doc(checkout, tag, d) for d in pipeline.DOCS})
+    if merge:
+        read_ok = [sec for sec, r in zip(secs, results, strict=True) if r.ok]  # failed sections keep saved claims
+        rep = merge_into(Path(merge), rep, read_ok, checkout, version, out)
     rep.wall_clock_s = round(time.monotonic() - t0, 1)
     s = pipeline.write(rep, out)
     print(pipeline.totals_line(s))

@@ -50,6 +50,8 @@ def _cmd_run(a: argparse.Namespace) -> int:
             with_census=not a.no_census,
             path=a.path,
             home=Path(a.home) if a.home else None,
+            since=a.since,
+            merge=a.merge,
         )
     if a.fail_on_invalid and (s["invalid_reported_model"] + s["invalid_reported_file"]) > 0:
         return 1
@@ -78,6 +80,19 @@ def _cmd_score(a: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_recheck(a: argparse.Namespace) -> int:
+    from . import recheck
+
+    return recheck.run(
+        Path(a.report) if a.report else None,
+        Path(a.docs),
+        a.openminion,
+        Path(a.out),
+        Path(a.allow_known) if a.allow_known else None,
+        a.fail_on_invalid,
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="docstruth", description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     p.add_argument(
@@ -96,14 +111,23 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--pages", nargs="*", default=None, help="docs to read (default: the 3 MVP docs)")
     r.add_argument("--sections", default=None, help="evidence/g2.json-style JSON file of {doc,start,end} sections")
     r.add_argument("--max-calls", type=int, default=None, help="stop starting new sections after N LLM calls")
-    r.add_argument("--path", choices=["baseline", "fanout"], default="baseline", help="extraction path (live only)")
-    r.add_argument("--home", default=None, help="OpenMinion home root for the live agent (default <out>/.home)")
+    r.add_argument("--since", default=None, help="live only: extract just the sections changed since this git ref")
+    r.add_argument("--merge", default=None, help="with --since: fold the run into this saved report.json")
     r.add_argument("--path", choices=["baseline", "fanout"], default="baseline", help="extraction path (live only)")
     r.add_argument("--home", default=None, help="OpenMinion home root for the live agent (default <out>/.home)")
     r.add_argument("--out", default="out", help="output directory")
     r.add_argument("--no-census", action="store_true", help="skip the companion-CLI census")
     r.add_argument("--fail-on-invalid", action="store_true", help="exit 1 if any INVALID")
     r.set_defaults(func=_cmd_run)
+
+    rc = sub.add_parser("recheck", help="re-check a saved report with no model (optionally on another release)")
+    rc.add_argument("report", nargs="?", default=None, help="report.json (default: the packaged baseline)")
+    rc.add_argument("--openminion", default=None, help="version to check against (default: the report's)")
+    rc.add_argument("--docs", default=str(CACHE / "openminion"), help="local OpenMinion git checkout")
+    rc.add_argument("--allow-known", default=None, help="file of INVALIDs already filed upstream")
+    rc.add_argument("--fail-on-invalid", action="store_true")
+    rc.add_argument("--out", default="out-recheck")
+    rc.set_defaults(func=_cmd_recheck)
 
     s = sub.add_parser("score", help="score a report against gold labels")
     s.add_argument("report")

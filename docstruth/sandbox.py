@@ -107,6 +107,13 @@ class HomeRoot:
     def __exit__(self, *exc) -> None:
         shutil.rmtree(self.dir, ignore_errors=True)
 
+    def scrub(self, text: str) -> str:
+        """Local paths out of anything that may reach a report: the venv, this temp dir, the user's home."""
+        for real, label in ((self.sb.venv, "$VENV"), (self.dir, "$TMP"), (Path.home(), "~")):
+            for form in {str(real), str(Path(real).resolve())}:
+                text = text.replace(form, label)
+        return text
+
     def env(self) -> dict[str, str]:
         env = {k: v for k, v in os.environ.items() if not k.endswith(SCRUB_SUFFIXES) and not k.startswith("OPENMINION")}
         env.update(HOME=str(self.home), NO_COLOR="1", PYTHONDONTWRITEBYTECODE="1")
@@ -144,8 +151,8 @@ class HomeRoot:
         except FileNotFoundError as e:
             code, out, err, to = 127, "", str(e), False
         ms = int((time.monotonic() - t0) * 1000)
+        out, err = self.scrub(out), self.scrub(err)
         text = out if out.strip() else err
-        text = text.replace(str(self.dir), "$TMP")
         step = Step(command=shown or argv, exit_code=code, stdout_excerpt=excerpt(text))
         return Run(step=step, stdout=out, stderr=err, timed_out=to, duration_ms=ms)
 

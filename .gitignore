@@ -14,3 +14,8 @@ coverage/
 build/
 *.pyc
 .docstruth-work/
+
+# docstruth run outputs (evidence runs are written to evidence/ on purpose)
+out/
+out-*/
+.docstruth/
