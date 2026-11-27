@@ -130,13 +130,13 @@ RECHECK_S=$(( $(date +%s) - K0 ))
 # PLANTED check (key-free, no model): value errors are planted in a throwaway copy of two docs (scripts/make_tripwire.py);
 # the checkers must flag every planted one and none of the untouched controls. These are NOT findings and never join
 # the totals above; they show what the checkers can see.
-T0=$(date +%s)
+PLANT0=$(date +%s)
 rm -rf "$OUT/planted"
 python3 -I scripts/make_tripwire.py "$OUT/planted" --tag "v$OM_VERSION" > "$OUT/planted.log" 2>&1 \
   && $DS run --claims "$OUT/planted/claims.jsonl" --docs "$OUT/planted/repo" --docs-ref "v$OM_VERSION" --no-census \
        --out "$OUT/planted/out" >> "$OUT/planted.log" 2>&1
 PLANTED_RC=$?
-PLANTED_S=$(( $(date +%s) - T0 ))
+PLANTED_S=$(( $(date +%s) - PLANT0 ))
 
 TOTAL_S=$(( $(date +%s) - T0 ))
 python3 -I - "$OUT" "$LIVE" "${LIVE_S:-0}" "$REPLAY_S" "$RECHECK_S" "$TOTAL_S" "$REPLAY_RC" "$RECHECK_RC" "$OM_VERSION" "$PROVIDER" "$MODEL" "$MODE" "$LIVE_NOTE" "$PLANTED_RC" "$PLANTED_S" <<'PY'

@@ -77,7 +77,7 @@ Not built: `doctor_field`, `importable`, `snippet_runs`, `graph status`, `agent 
 
 ## 🧪 Tests
 
-`uv run pytest -q` runs 128 tests (checkers against the real CLI, guard, verdict engine, report honesty). `uv run python scripts/sdk_probe.py` exercises every SDK call on OpenMinion's built-in echo provider and needs no key. GitHub Actions has never run on this repo (account billing), so no CI claim is made.
+`uv run pytest -q` runs 130 tests (checkers against the real CLI, guard, verdict engine, report honesty). `uv run python scripts/sdk_probe.py` exercises every SDK call on OpenMinion's built-in echo provider and needs no key. GitHub Actions has never run on this repo (account billing), so no CI claim is made.
 
 ## 📁 Layout
 
