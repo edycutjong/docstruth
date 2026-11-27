@@ -8,6 +8,8 @@ Every checkable sentence gets one of four verdicts: `VALID`, `INVALID`, `NOT_RUN
 
 Pinned to `openminion==0.1.24` · Python (see pyproject.toml) · MIT
 
+Built for Cortensor Hackathon #5 (DoraHacks) on the OpenMinion Python SDK. Cortensor Portal was not tested (no access).
+
 </div>
 
 ## 🚀 Run it
