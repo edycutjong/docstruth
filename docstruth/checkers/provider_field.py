@@ -19,6 +19,12 @@ NO_CRED = re.compile(
 )
 CRED = re.compile(r"\b(needs?|requires?) (a |an )?(credential|api key|key)\b", re.I)
 NEGATION = re.compile(r"\b(not|no|never|without|doesn't|don't|does not|do not)\b(\W+\w+){0,3}\W*$", re.I)
+# `field` is derived (the sentence never names it), so the model picks it. A value whose shape cannot belong to the picked
+# field is a mis-paired proposal, not a doc error.
+SHAPES = {
+    "base_url": re.compile(r"://|^(localhost|\d{1,3}(\.\d{1,3}){3})(:\d+)?(/|$)", re.I),
+    "credential_env": re.compile(r"^[A-Z][A-Z0-9_]*$"),
+}
 
 
 def _positive_cred(quote: str) -> bool:
@@ -103,6 +109,27 @@ class ProviderField(Checker):
                     decline="no_checker",
                     decline_text=f"the catalog entry has no field '{args.field}'",
                 )
-            v = p.get(args.field)
-            observed = "list:" + ",".join(map(str, v)) if isinstance(v, list) else norm_scalar(v)
+            observed = _as_observed(p.get(args.field))
+            if not self.matches(observed, args.expected):
+                why = self.mispaired(p, args)
+                if why:
+                    return self._obs([r], None, args.expected, h, t0, decline="no_checker", decline_text=why)
             return self._obs([r], observed, args.expected, h, t0)
+
+    def mispaired(self, entry: dict, args: Args) -> str | None:
+        """A mismatch the proposal caused: the documented value is another field's value, or cannot be this field's.
+        Such a claim declines (UNCHECKABLE · no_checker); it never becomes INVALID."""
+        for f in FIELDS:
+            if f != args.field and f in entry and self.matches(_as_observed(entry[f]), args.expected):
+                return (
+                    f"the documented value is this provider's '{f}', not its '{args.field}': "
+                    "the proposal paired it with the wrong field"
+                )
+        shape = SHAPES.get(args.field)
+        if shape and not shape.search(norm_scalar(args.expected)):
+            return f"'{args.expected}' does not have the shape of a {args.field} value: the proposal picked the wrong field"
+        return None
+
+
+def _as_observed(v: object) -> str:
+    return "list:" + ",".join(map(str, v)) if isinstance(v, list) else norm_scalar(v)

@@ -49,6 +49,22 @@ def test_provider_field_bool_and_list(sb):
     assert o.observed.startswith("list:") and c.matches(o.observed, "llama3.1")
 
 
+
+def test_provider_field_mispaired_field_declines_never_invalid(sb):
+    """`field` is derived (the model picks it): a true sentence whose value was paired with the wrong field must not
+    become INVALID."""
+    from docstruth import verdict
+    from docstruth.schema import Claim
+
+    lines = ["The `openai` provider reads `OPENAI_API_KEY`; its label is OpenAI."]
+    for field, exp in [("label", "OPENAI_API_KEY"), ("credential_env", "OpenAI"), ("base_url", "OPENAI_API_KEY")]:
+        args = {"provider_id": "openai", "field": field, "expected": exp}
+        v, _ = verdict.judge(Claim(line=1, quote=lines[0], checker="provider_field", args=args), "model", lines, sb)
+        assert v.verdict == "UNCHECKABLE" and "wrong field" in v.reason_text, (field, v.verdict, v.reason_text)
+    # a value of the right shape that matches no field still reaches the two-observation rule
+    c, a, o = observe(sb, "provider_field", provider_id="openai", field="credential_env", expected="OPENAI_KEY")
+    assert o.status == "ran" and not o.decline and not c.matches(o.observed, "OPENAI_KEY")
+
 # ---- config_default ----------------------------------------------------------------------------------------------------
 def test_config_default_value(sb):
     c, a, o = observe(sb, "config_default", key="runtime.tool_selection.max_tools_per_turn", expected="6")
