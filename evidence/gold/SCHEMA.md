@@ -13,8 +13,9 @@ Keys per label: `id, doc, line, quote, checker, expected, reason, evidence, note
 
 - `expected`: `VALID` · `INVALID` · `UNCHECKABLE`. No gold label is `NOT_RUN`: that verdict belongs to a run, not to a sentence.
 - `reason` (UNCHECKABLE only): `no_checker` · `guidance_or_opinion` · `interactive` · `roadmap`.
-- `checker`: the checker family that would decide the claim. `turn_calls` counts LLM calls per turn on the built-in echo provider (`scripts/sdk_probe.py`). `source_constant` and `none` mean no shipped CLI or import
-  surface exposes the value; such labels are UNCHECKABLE, except g14 (VALID) and g37 (INVALID), decided by reading source. The loader maps vocabulary names only and never changes a verdict.
+- `checker`: the checker family that would decide the claim. `turn_calls` counts LLM calls per turn on the built-in echo provider (`scripts/sdk_probe.py`). `source_constant`: the value is only visible in source;
+  `none`: no checker applies (interactive, roadmap, opinion, or needs a model run). Such labels are UNCHECKABLE, except
+  g14 (VALID) and g37 (INVALID), decided by reading source. The loader maps vocabulary names only and never changes a verdict.
 
 Matching rule for scoring: same doc, |line Δ| ≤ 2 against the relocated line, token-Jaccard of the quotes ≥ 0.6.
 

@@ -58,7 +58,7 @@
  ],
  "day1": {
   "date": "2026-11-27",
-  "summary": "gemini-4-hydrogen and gemini-3-flash: 429 GenerateRequestsPerDayPerProjectPerModel-FreeTier (limit 20/day) on the first request; gemini-3.6-flash: one request completed in 47.0 s, the other 13 did not complete within the 90 s / 300 s turn budget (every section timed out); OpenRouter google/gemma-4-31b-it:free and inclusionai/ling-3.2-flash:free: 429 'temporarily rate-limited upstream'; Groq qwen/qwen3.8-27b: 429 on the 3rd request of one section (input tokens per minute limit 7,000)",
+  "summary": "gemini-4-hydrogen and gemini-3-flash: 429 GenerateRequestsPerDayPerProjectPerModel-FreeTier (limit 20/day) on the first request; gemini-3.6-flash: one request completed in 47.0 s, the other 7 of 8 did not complete within the 90 s turn budget (every section timed out); a 300 s rerun timed out on section 1 after 6 requests (evidence/g2/day1/36flash-k4-baseline-partial.log); OpenRouter google/gemma-4-31b-it:free and inclusionai/ling-3.2-flash:free: 429 'temporarily rate-limited upstream'; Groq qwen/qwen3.8-27b: 429 on the 3rd request of one section (input tokens per minute limit 7,000)",
   "runs": [
    {
     "file": "evidence/g2/day1/36flash-k3-baseline.json",
@@ -191,8 +191,28 @@
      "ProviderError"
     ],
     "counted": 0
+   },
+   {
+    "file": "evidence/g2/day1/36flash-k4-baseline-partial.log",
+    "arm": "baseline",
+    "provider_id": "gemini",
+    "model_id": "gemini-3.6-flash",
+    "key_slot": [
+     "slot4"
+    ],
+    "requests": 6,
+    "cap": 20,
+    "http_statuses": "not kept (stopped by hand after section 1)",
+    "sections_reached": [
+     1
+    ],
+    "section_errors": [
+     "TurnTimeoutError"
+    ],
+    "counted": 0,
+    "timeout_s": 300
    }
   ]
  },
- "gemini_key_projects": "not identifiable: the 429 body names quota id, model and limit but no project; key slots are recorded, projects are not"
+ "gemini_key_projects": "not identifiable from the first 1,500 characters of each 429 body kept in http_log (quota id, model, limit; no project); key slots are recorded, projects are not"
 }

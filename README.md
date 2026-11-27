@@ -14,7 +14,7 @@ uv run python scripts/sdk_probe.py   # every SDK call on OpenMinion's built-in e
 ```
 
 - `evidence/gold/`: AI-assisted labels (not maintainer-labelled, see `evidence/gold/SCHEMA.md`) and their relocation to v0.1.24.
-- `evidence/sdk-calls.md`: each OpenMinion SDK call the project uses, run on the echo provider, with its output.
+- `evidence/sdk-calls.md`: each SDK call the extraction harness and the probe use, run on the echo provider, with its output.
 - `evidence/g2.json`: the extraction experiment over four doc sections (day 1: no free provider produced a validated extraction).
 - `findings/building-blocks.jsonl`: OpenMinion behaviours measured on 0.1.24.
 - `upstream/issues/`: bug report drafts for OpenMinion (not filed yet).

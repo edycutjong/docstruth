@@ -6,7 +6,7 @@ These are the SDK calls the extraction experiment (`scripts/g2_arms.py`) and the
 package does not call the SDK yet. Two sources:
 
 1. **No key needed:** `uv run python scripts/sdk_probe.py` runs every call against OpenMinion's built-in `echo` provider in
-   a throwaway home. Output committed as `evidence/sdk-probe-0.1.24.json`; CI re-runs the probe on every push and
+   a throwaway home. Output committed as `evidence/sdk-probe-0.1.24.json`; CI is configured to re-run the probe on every push and
    `tests/test_sdk_probe.py` asserts the same properties. `echo` replies with the message it was sent, so these runs prove the SDK plumbing, not model quality.
 2. **Real providers:** the day-1 extraction runs in `evidence/g2.json` (free tiers) produced no validated output;
    they exercised the error paths only (`ProviderError`, `TurnTimeoutError`, `AgentOutputValidationError`).
@@ -19,7 +19,7 @@ package does not call the SDK yet. Two sources:
 | `Agent(output_type=Answer)` | message is the JSON `{"ok": true, "value": 42}` | `output == Answer(ok=True, value=42)`; `text` is `openminion: {"ok": true, "value": 42}` |
 | `AgentOutputValidationError` | `output_type=Answer`, reply `this reply is not json` | raised; `raw_text == "openminion: this reply is not json"`, `validation_error` set |
 | `TurnTimeoutError` | `run(..., timeout_seconds=0.001)` | raised: `Turn execution timed out after 0.00 seconds.` |
-| `ProviderError` | `custom-openai-compatible` provider pointed at `http://127.0.0.1:9/v1` | raised, `code == "PROVIDER_ERROR"`, message names `[Errno 61] Connection refused` (macOS; Linux reports errno 111) |
+| `ProviderError` | `custom-openai-compatible` provider pointed at `http://127.0.0.1:9/v1` | raised, `code == "PROVIDER_ERROR"`, message names `[Errno 61] Connection refused` (errno is OS-specific; only macOS measured) |
 | `subagent(parent, tools=[@tool], output_type=..., timeout_seconds=30)` | child of a parent `Agent`, one read-only `@tool` (`list_checkers`) | child returns `Answer(ok=True, value=7)`; request payload carries `allowed_tools: ["list_checkers"]` and `timeout_seconds: 30` |
 | `forced_tools` on the child | `subagent()` has no `forced_tools` parameter, so it is set as an attribute on the returned `Agent` | payload carries `forced_tools: ["list_checkers"]`; on `echo` the tool ran 0 times with or without it (echo never calls tools), so this run says nothing about whether a real model is forced to call the tool |
 | `brain.auto_fact_extraction` | `llm_calls` per message length, default config vs `enabled: false` imported with `openminion config import` | default: 7 chars → 3 calls, 8 chars → 4, `"   abcdefg   "` → 3; with `enabled: false`: 3 calls for every message |
