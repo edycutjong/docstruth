@@ -42,3 +42,9 @@ addopts = "-m 'not live'"
 [tool.ruff.lint.per-file-ignores]
 # prompt strings are kept verbatim so arms stay comparable with the measured baseline
 "scripts/g2_arms.py" = ["E501"]
+# the docstrings of these tool scripts are usage text; wrapping them would hide the example commands
+"scripts/bench.py" = ["E501"]
+"scripts/check_submission_readiness.py" = ["E501"]
+"scripts/make_tripwire.py" = ["E501"]
+"scripts/tracker_lookup.py" = ["E501"]
+"tests/test_readiness_script.py" = ["E501"]
