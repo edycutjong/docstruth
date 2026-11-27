@@ -47,6 +47,7 @@ def _cmd_run(a: argparse.Namespace) -> int:
             pages=a.pages,
             sections=a.sections,
             max_calls=a.max_calls,
+            rate_wait=a.rate_limit_wait,
             with_census=not a.no_census,
             path=a.path,
             home=Path(a.home) if a.home else None,
@@ -121,6 +122,12 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--pages", nargs="*", default=None, help="docs to read (default: the 3 MVP docs)")
     r.add_argument("--sections", default=None, help="evidence/g2.json-style JSON file of {doc,start,end} sections")
     r.add_argument("--max-calls", type=int, default=None, help="stop starting new sections after N LLM calls")
+    r.add_argument(
+        "--rate-limit-wait",
+        type=int,
+        default=0,
+        help="on a 429, wait N seconds and retry the section (at most 6 times per run); 0 = stop at the first 429",
+    )
     r.add_argument("--since", default=None, help="live only: extract just the sections changed since this git ref")
     r.add_argument("--merge", default=None, help="with --since: fold the run into this saved report.json")
     r.add_argument("--path", choices=["baseline", "fanout"], default="baseline", help="extraction path (live only)")

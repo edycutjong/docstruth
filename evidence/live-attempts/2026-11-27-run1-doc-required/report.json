@@ -1,0 +1,1243 @@
+{
+ "schema_version": "1",
+ "docstruth_version": "0.1.0",
+ "openminion_version": "0.1.24",
+ "docs_repo": "https://github.com/OpenMinion/openminion.git",
+ "docs_ref": "v0.1.24",
+ "docs_commit": "a52088443c67a47c8fbf660f47ec6f748b3247f3",
+ "mode": "live",
+ "provider_id": "openrouter",
+ "model_id": "particle-ai/particle-1:free",
+ "model_calls": 74,
+ "wall_clock_s": 1094.2,
+ "cost_usd": 0.0,
+ "started_at": "2026-11-27T02:26:47.358064Z",
+ "verdicts": [],
+ "release_delta": [],
+ "census": [
+  {
+   "script": "a2actl",
+   "named_at": "docs/runtime-surfaces.md:159",
+   "command": [
+    "a2actl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "agentregctl",
+   "named_at": "docs/runtime-surfaces.md:154",
+   "command": [
+    "agentregctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "artifactctl",
+   "named_at": "docs/runtime-surfaces.md:155",
+   "command": [
+    "artifactctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "brainctl",
+   "named_at": "docs/runtime-surfaces.md:150",
+   "command": [
+    "brainctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "contextctl",
+   "named_at": "docs/runtime-surfaces.md:153",
+   "command": [
+    "contextctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "ctxctl",
+   "named_at": "docs/runtime-surfaces.md:153",
+   "command": [
+    "ctxctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "identityctl",
+   "named_at": "docs/runtime-surfaces.md:147",
+   "command": [
+    "identityctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "memctl",
+   "named_at": "docs/runtime-surfaces.md:151",
+   "command": [
+    "memctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "openminion-controlplane",
+   "named_at": "docs/runtime-surfaces.md:148",
+   "command": [
+    "openminion-controlplane",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "openminion-controlplane-slack",
+   "named_at": "docs/runtime-surfaces.md:157",
+   "command": [
+    "openminion-controlplane-slack",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "openminion-controlplane-telegram",
+   "named_at": "docs/runtime-surfaces.md:156",
+   "command": [
+    "openminion-controlplane-telegram",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "openminion-tool",
+   "named_at": "docs/runtime-surfaces.md:146",
+   "command": [
+    "openminion-tool",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "openminiond",
+   "named_at": "docs/runtime-surfaces.md:145",
+   "command": [
+    "openminiond",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "opsctl",
+   "named_at": "docs/runtime-surfaces.md:144",
+   "command": [
+    "opsctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "policyctl",
+   "named_at": "docs/runtime-surfaces.md:162",
+   "command": [
+    "policyctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "retrievectl",
+   "named_at": "docs/runtime-surfaces.md:161",
+   "command": [
+    "retrievectl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "rlmctl",
+   "named_at": "docs/runtime-surfaces.md:160",
+   "command": [
+    "rlmctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "runtimectl",
+   "named_at": "docs/runtime-surfaces.md:149",
+   "command": [
+    "runtimectl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "sessctl",
+   "named_at": "docs/runtime-surfaces.md:152",
+   "command": [
+    "sessctl",
+    "--help"
+   ],
+   "exit_code": 1,
+   "stderr_excerpt": "ModuleNotFoundError: No module named 'web3'",
+   "verdict": "fails"
+  },
+  {
+   "script": "skill",
+   "named_at": "docs/runtime-surfaces.md:158",
+   "command": [
+    "skill",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "skillctl",
+   "named_at": "docs/runtime-surfaces.md:158",
+   "command": [
+    "skillctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "telemetryctl",
+   "named_at": "docs/runtime-surfaces.md:143",
+   "command": [
+    "telemetryctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  }
+ ],
+ "sandbox": {
+  "openminion_version": "0.1.24",
+  "python": "3.12.13",
+  "extras_installed": [],
+  "venv_path_hash": "3267e1a7e61f"
+ },
+ "guard_rejections": [],
+ "sdk_calls": [
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 18317,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": "91b0e8e3aee04e81b17c589d1c71fb25",
+   "llm_calls": 3,
+   "input_tokens": 6839,
+   "output_tokens": 1281,
+   "duration_ms": 15100,
+   "error_type": null
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 83873,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 40906,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 48590,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": "4939bbfee8d446eaaccb14a602cff453",
+   "llm_calls": 5,
+   "input_tokens": 14730,
+   "output_tokens": 5046,
+   "duration_ms": 33346,
+   "error_type": null
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 22528,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 17206,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 30792,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 11115,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 20904,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 10934,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 13043,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 16884,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 51452,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 17629,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 49248,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 38587,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 45342,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 14968,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 27528,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 11178,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 16497,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 7385,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 18300,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 12789,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 9951,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": "57fba9030d2444feae4587dabd44c075",
+   "llm_calls": 3,
+   "input_tokens": 5664,
+   "output_tokens": 660,
+   "duration_ms": 7328,
+   "error_type": null
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 6013,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": "119c16ad59084eff8f5ba59f3dc64920",
+   "llm_calls": 3,
+   "input_tokens": 5618,
+   "output_tokens": 714,
+   "duration_ms": 11601,
+   "error_type": null
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 10442,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": "f57799c36122464ba8a6c3a68d9337c7",
+   "llm_calls": 3,
+   "input_tokens": 5825,
+   "output_tokens": 656,
+   "duration_ms": 6835,
+   "error_type": null
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 8662,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": "de045ea845ab46989953f050a4d520e7",
+   "llm_calls": 3,
+   "input_tokens": 6480,
+   "output_tokens": 1201,
+   "duration_ms": 9279,
+   "error_type": null
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 8086,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": "bfaaa363995247fc9be03ddc3f51c422",
+   "llm_calls": 3,
+   "input_tokens": 5608,
+   "output_tokens": 610,
+   "duration_ms": 6210,
+   "error_type": null
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 17645,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 12281,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 13209,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 9945,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 10771,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 10428,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 28186,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": "8ce88587cde545b0b7987464e23de093",
+   "llm_calls": 5,
+   "input_tokens": 13976,
+   "output_tokens": 2061,
+   "duration_ms": 20005,
+   "error_type": null
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 27025,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 15838,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 29903,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 18584,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 29392,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": "1988f882aac5479b81a5f82219b0258d",
+   "llm_calls": 3,
+   "input_tokens": 7421,
+   "output_tokens": 1355,
+   "duration_ms": 13898,
+   "error_type": null
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 31503,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 11366,
+   "error_type": "ProviderError"
+  }
+ ],
+ "section_failures": [
+  {
+   "doc": "docs/getting-started.md",
+   "section": "docs/getting-started.md:43-108",
+   "error_type": "AgentOutputValidationError",
+   "attempts": 6,
+   "repro": "docstruth run --model openrouter:particle-ai/particle-1:free --pages docs/getting-started.md",
+   "detail": "Reply did not validate against ClaimList: 8 validation errors for ClaimList\nclaims.0.doc\n  Field required [type=missing, input_value={'line': 63, 'claim': 'Th...penminion/agents.json'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nclaims.0.quote\n  Fi"
+  },
+  {
+   "doc": "docs/getting-started.md",
+   "section": "docs/getting-started.md:109-161",
+   "error_type": "AgentOutputValidationError",
+   "attempts": 6,
+   "repro": "docstruth run --model openrouter:particle-ai/particle-1:free --pages docs/getting-started.md",
+   "detail": "Reply did not validate against ClaimList: 6 validation errors for ClaimList\nclaims.0.doc\n  Field required [type=missing, input_value={'line': 116, 'claim': 'T...e', 'expected': 'auto'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nclaims.0.quote\n  Fi"
+  },
+  {
+   "doc": "docs/getting-started.md",
+   "section": "docs/getting-started.md:162-423",
+   "error_type": "AgentOutputValidationError",
+   "attempts": 6,
+   "repro": "docstruth run --model openrouter:particle-ai/particle-1:free --pages docs/getting-started.md",
+   "detail": "Reply did not validate against ClaimList: 1 validation error for ClaimList\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value='openminion: I could not ...ts required conditions.', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json"
+  },
+  {
+   "doc": "docs/getting-started.md",
+   "section": "docs/getting-started.md:424-453",
+   "error_type": "AgentOutputValidationError",
+   "attempts": 6,
+   "repro": "docstruth run --model openrouter:particle-ai/particle-1:free --pages docs/getting-started.md",
+   "detail": "Reply did not validate against ClaimList: 6 validation errors for ClaimList\nclaims.0.doc\n  Field required [type=missing, input_value={'line': 446, 'text': 'Ex...ldcard_entry_rejected'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nclaims.0.quote\n  Fi"
+  },
+  {
+   "doc": "docs/turn-budgets.md",
+   "section": "docs/turn-budgets.md:8-30",
+   "error_type": "AgentOutputValidationError",
+   "attempts": 6,
+   "repro": "docstruth run --model openrouter:particle-ai/particle-1:free --pages docs/turn-budgets.md",
+   "detail": "Reply did not validate against ClaimList: 4 validation errors for ClaimList\nclaims.0.doc\n  Field required [type=missing, input_value={'line': 12, 'quote': '`r...turn', 'expected': '6'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nclaims.1.doc\n  Fiel"
+  },
+  {
+   "doc": "docs/turn-budgets.md",
+   "section": "docs/turn-budgets.md:51-112",
+   "error_type": "AgentOutputValidationError",
+   "attempts": 6,
+   "repro": "docstruth run --model openrouter:particle-ai/particle-1:free --pages docs/turn-budgets.md",
+   "detail": "Reply did not validate against ClaimList: 14 validation errors for ClaimList\nclaims.0.doc\n  Field required [type=missing, input_value={'line': 53, 'claim': 'Au...d', 'expected': 'true'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nclaims.0.quote\n  F"
+  },
+  {
+   "doc": "docs/turn-budgets.md",
+   "section": "docs/turn-budgets.md:113-135",
+   "error_type": "ProviderError",
+   "attempts": 2,
+   "repro": "docstruth run --model openrouter:particle-ai/particle-1:free --pages docs/turn-budgets.md",
+   "detail": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (openrouter rate limited: Provider returned error). Please retry shortly or check the provider quota/billing state and try again."
+  }
+ ],
+ "sections": [
+  {
+   "doc": "docs/getting-started.md",
+   "section": "docs/getting-started.md:9-42",
+   "start": 9,
+   "end": 42,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": null,
+   "not_reached": false
+  },
+  {
+   "doc": "docs/getting-started.md",
+   "section": "docs/getting-started.md:43-108",
+   "start": 43,
+   "end": 108,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": "AgentOutputValidationError",
+   "not_reached": false
+  },
+  {
+   "doc": "docs/getting-started.md",
+   "section": "docs/getting-started.md:109-161",
+   "start": 109,
+   "end": 161,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": "AgentOutputValidationError",
+   "not_reached": false
+  },
+  {
+   "doc": "docs/getting-started.md",
+   "section": "docs/getting-started.md:162-423",
+   "start": 162,
+   "end": 423,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": "AgentOutputValidationError",
+   "not_reached": false
+  },
+  {
+   "doc": "docs/getting-started.md",
+   "section": "docs/getting-started.md:424-453",
+   "start": 424,
+   "end": 453,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": "AgentOutputValidationError",
+   "not_reached": false
+  },
+  {
+   "doc": "docs/getting-started.md",
+   "section": "docs/getting-started.md:454-462",
+   "start": 454,
+   "end": 462,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": null,
+   "not_reached": false
+  },
+  {
+   "doc": "docs/getting-started.md",
+   "section": "docs/getting-started.md:463-471",
+   "start": 463,
+   "end": 471,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": null,
+   "not_reached": false
+  },
+  {
+   "doc": "docs/getting-started.md",
+   "section": "docs/getting-started.md:472-491",
+   "start": 472,
+   "end": 491,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": null,
+   "not_reached": false
+  },
+  {
+   "doc": "docs/getting-started.md",
+   "section": "docs/getting-started.md:492-519",
+   "start": 492,
+   "end": 519,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": null,
+   "not_reached": false
+  },
+  {
+   "doc": "docs/getting-started.md",
+   "section": "docs/getting-started.md:520-525",
+   "start": 520,
+   "end": 525,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": null,
+   "not_reached": false
+  },
+  {
+   "doc": "docs/turn-budgets.md",
+   "section": "docs/turn-budgets.md:8-30",
+   "start": 8,
+   "end": 30,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": "AgentOutputValidationError",
+   "not_reached": false
+  },
+  {
+   "doc": "docs/turn-budgets.md",
+   "section": "docs/turn-budgets.md:31-50",
+   "start": 31,
+   "end": 50,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": null,
+   "not_reached": false
+  },
+  {
+   "doc": "docs/turn-budgets.md",
+   "section": "docs/turn-budgets.md:51-112",
+   "start": 51,
+   "end": 112,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": "AgentOutputValidationError",
+   "not_reached": false
+  },
+  {
+   "doc": "docs/turn-budgets.md",
+   "section": "docs/turn-budgets.md:113-135",
+   "start": 113,
+   "end": 135,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": "ProviderError",
+   "not_reached": false
+  },
+  {
+   "doc": "docs/turn-budgets.md",
+   "section": "docs/turn-budgets.md:136-167",
+   "start": 136,
+   "end": 167,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": "quota (429)",
+   "not_reached": true
+  },
+  {
+   "doc": "docs/runtime-surfaces.md",
+   "section": "docs/runtime-surfaces.md:9-10",
+   "start": 9,
+   "end": 10,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": "quota (429)",
+   "not_reached": true
+  },
+  {
+   "doc": "docs/runtime-surfaces.md",
+   "section": "docs/runtime-surfaces.md:11-33",
+   "start": 11,
+   "end": 33,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": "quota (429)",
+   "not_reached": true
+  },
+  {
+   "doc": "docs/runtime-surfaces.md",
+   "section": "docs/runtime-surfaces.md:34-125",
+   "start": 34,
+   "end": 125,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": "quota (429)",
+   "not_reached": true
+  },
+  {
+   "doc": "docs/runtime-surfaces.md",
+   "section": "docs/runtime-surfaces.md:126-138",
+   "start": 126,
+   "end": 138,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": "quota (429)",
+   "not_reached": true
+  },
+  {
+   "doc": "docs/runtime-surfaces.md",
+   "section": "docs/runtime-surfaces.md:139-169",
+   "start": 139,
+   "end": 169,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": "quota (429)",
+   "not_reached": true
+  },
+  {
+   "doc": "docs/runtime-surfaces.md",
+   "section": "docs/runtime-surfaces.md:170-219",
+   "start": 170,
+   "end": 219,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": "quota (429)",
+   "not_reached": true
+  },
+  {
+   "doc": "docs/runtime-surfaces.md",
+   "section": "docs/runtime-surfaces.md:220-232",
+   "start": 220,
+   "end": 232,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": "quota (429)",
+   "not_reached": true
+  },
+  {
+   "doc": "docs/runtime-surfaces.md",
+   "section": "docs/runtime-surfaces.md:233-251",
+   "start": 233,
+   "end": 251,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": "quota (429)",
+   "not_reached": true
+  },
+  {
+   "doc": "docs/runtime-surfaces.md",
+   "section": "docs/runtime-surfaces.md:252-272",
+   "start": 252,
+   "end": 272,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": "quota (429)",
+   "not_reached": true
+  }
+ ],
+ "tracker_checked": false
+}

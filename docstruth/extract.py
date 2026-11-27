@@ -173,8 +173,18 @@ def make_tools(checkout: Path, tag: str):
 
 
 class Extractor:
-    def __init__(self, live: Live, checkout: Path, tag: str, path: str = "baseline", max_calls: int | None = None):
+    def __init__(
+        self,
+        live: Live,
+        checkout: Path,
+        tag: str,
+        path: str = "baseline",
+        max_calls: int | None = None,
+        rate_wait: int = 0,
+        rate_retries: int = 6,
+    ):
         self.live, self.checkout, self.tag, self.path, self.max_calls = live, checkout, tag, path, max_calls
+        self.rate_wait, self.rate_retries = rate_wait, rate_retries  # 0 = stop at the first 429 (default)
         self.calls = 0
         self.sdk_calls: list[SdkCall] = []
         self.failures: list[SectionFailure] = []
@@ -340,6 +350,15 @@ class Extractor:
             if self.path == "fanout":
                 child = self._child(sec.doc, sections, parents)
             got, info = self.section(sec, lines, child)
+            while self.stop_reason == "quota (429)" and self.rate_wait and self.rate_retries > 0 and not got:
+                # --rate-limit-wait: a per-minute limit, not a daily one; wait, drop this section's failure row, retry
+                self.rate_retries -= 1
+                print(f"  {label:<34} 429: waiting {self.rate_wait}s, then retrying ({self.rate_retries} retries left)")
+                time.sleep(self.rate_wait)
+                self.stop_reason = None
+                if self.failures and self.failures[-1].section == label:
+                    self.failures.pop()
+                got, info = self.section(sec, lines, child)
             per[k] = got
             claims += got
             results.append(
@@ -439,6 +458,7 @@ def run_live(
     pages=None,
     sections=None,
     max_calls: int | None = None,
+    rate_wait: int = 0,
     with_census: bool = True,
     path: str = "baseline",
     home: Path | None = None,
@@ -459,7 +479,7 @@ def run_live(
         f"live run · {provider}:{model_id} · path {path} · {len(secs)} sections"
         + (f" · --max-calls {max_calls} (checked between sections; a started turn finishes)" if max_calls else "")
     )
-    ex = Extractor(live, checkout, tag, path=path, max_calls=max_calls)
+    ex = Extractor(live, checkout, tag, path=path, max_calls=max_calls, rate_wait=rate_wait)
     claims, results, per = ex.run(secs)
     items = [pipeline.Item(c, "model", model_claim_id(c)) for c in claims]
     verdicts, rejections, info, sb = pipeline.judge_all(items, checkout, tag, version, out)

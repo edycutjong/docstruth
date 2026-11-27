@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 SCHEMA_VERSION = "1"
 
@@ -22,7 +22,9 @@ ClaimKind = Literal[
 class Claim(BaseModel):
     """One checkable sentence, as proposed. Carries no verdict and no proposer field."""
 
-    doc: str = Field(description="doc path, e.g. docs/turn-budgets.md")
+    # optional for the model: the extractor sets it from the section it asked about (a required field the model must
+    # echo failed 5 of 7 live sections at 0.1.24); claims files always carry it
+    doc: str = Field(default="", description="doc path; docstruth fills it in, you may omit it")
     line: int = Field(description="1-based line where the quote starts")
     quote: str = Field(description="verbatim text from the doc, at most 300 characters")
     kind: ClaimKind = "other"
@@ -31,6 +33,17 @@ class Claim(BaseModel):
     unmappable_reason: str | None = Field(
         default=None, description="when checker is null: guidance_or_opinion | roadmap | no_checker"
     )
+
+    @field_validator("args", mode="before")
+    @classmethod
+    def _scalars_as_strings(cls, v):
+        """Models write 6 or true for '6' / 'true'; checkers compare normalized strings, so coerce scalars only."""
+        if isinstance(v, dict):
+            return {
+                k: ("true" if x else "false") if isinstance(x, bool) else str(x) if isinstance(x, (int, float)) else x
+                for k, x in v.items()
+            }
+        return v
 
 
 class ClaimList(BaseModel):
