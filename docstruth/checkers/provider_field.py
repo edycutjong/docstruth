@@ -20,7 +20,9 @@ NO_CRED = re.compile(
 CRED = re.compile(r"\b(needs?|requires?) (a |an )?(credential|api key|key)\b", re.I)
 NEGATION = re.compile(r"\b(not|no|never|without|doesn't|don't|does not|do not)\b(\W+\w+){0,3}\W*$", re.I)
 # "gpt-4o, gpt-4o-mini, or o1" names three models; '/' only when spaced (OpenRouter ids contain it)
-_CLAUSE = re.compile(r"[;.]\s|,\s*(?:but|while|whereas)\b|\b(?:but|while|whereas)\b", re.I)
+# clauses split on , ; ( ) and a sentence end, and before but/while/whereas/unlike: two providers joined in one sentence
+# ("OpenAI requires a key, Ollama needs no credential") never share a clause
+_CLAUSE = re.compile(r"[;,()]|\.\s|\b(?:but|while|whereas|unlike)\b", re.I)
 _LIST_SEP = re.compile(r",|;|\||\s+(?:and|or)\s+|\s*&\s*|\s+/\s+")
 # `field` is derived (the sentence never names it), so the model picks it. A value whose shape cannot belong to the picked
 # field is a mis-paired proposal, not a doc error.

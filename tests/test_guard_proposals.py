@@ -123,3 +123,17 @@ def test_requires_credential_phrase_must_be_in_the_providers_own_clause():
     assert guard.check(Claim(line=1, quote=q, checker="provider_field", args=a), [q]).status == "ungrounded_proposal"
     a = {"provider_id": "ollama", "field": "requires_credential", "expected": "false"}
     assert guard.check(Claim(line=1, quote=q, checker="provider_field", args=a), [q]).status == "accepted"
+
+
+def test_requires_credential_two_providers_in_one_sentence_never_cross():
+    def st(q, pid, exp):
+        a = {"provider_id": pid, "field": "requires_credential", "expected": exp}
+        return guard.check(Claim(line=1, quote=q, checker="provider_field", args=a), [q]).status
+
+    for q in ("OpenAI requires a key, Ollama needs no credential.",
+              "Ollama needs no credential, unlike OpenAI which requires a key",
+              "Unlike OpenAI, Ollama needs no credential.",
+              "Ollama needs no credential (OpenAI requires a key)."):  # fmt: skip
+        assert st(q, "openai", "false") == "ungrounded_proposal", q
+    assert st("OpenAI requires a key, Ollama needs no credential.", "ollama", "false") == "accepted"
+    assert st("OpenAI requires a key, Ollama needs no credential.", "openai", "true") == "accepted"
