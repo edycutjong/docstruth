@@ -94,7 +94,12 @@ class Sandbox:
             " if e.group == 'console_scripts')))"
         )
         out = subprocess.run(
-            [str(self.bin / "python"), "-c", code], capture_output=True, text=True, timeout=60, env=clean_env()
+            [str(self.bin / "python"), "-I", "-c", code],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            env=clean_env(),
+            cwd=self.venv,
         )
         return json.loads(out.stdout or "[]")
 
@@ -200,7 +205,12 @@ def build(version: str, python: str = "3.12", refresh: bool = False) -> Sandbox:
         marker.write_text(version + "\n")
     probe = "import importlib.metadata as m, platform;print(platform.python_version(), m.version('openminion'))"
     out = subprocess.run(
-        [str(venv / "bin" / "python"), "-c", probe], capture_output=True, text=True, timeout=60, env=clean_env()
+        [str(venv / "bin" / "python"), "-I", "-c", probe],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        env=clean_env(),
+        cwd=venv,
     ).stdout.split()
     py, installed = (out + ["", ""])[:2]
     if installed != version:  # the version in every report is the INSTALLED one, never just the requested one
@@ -214,6 +224,11 @@ def _extras(venv: Path) -> list[str]:
     found = []
     for extra, mod in probes.items():
         code = f"import importlib.util,sys;sys.exit(0 if importlib.util.find_spec('{mod}') else 1)"
-        if subprocess.run([str(venv / "bin" / "python"), "-c", code], env=clean_env(), timeout=60).returncode == 0:
+        if (
+            subprocess.run(
+                [str(venv / "bin" / "python"), "-I", "-c", code], env=clean_env(), timeout=60, cwd=venv
+            ).returncode
+            == 0
+        ):
             found.append(extra)
     return found
