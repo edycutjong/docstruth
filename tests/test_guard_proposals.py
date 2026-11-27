@@ -1,4 +1,4 @@
-"""cli_accepts proposals: the model assembles `command` from words of the sentence. A command the doc never WROTE, or a
+"""Proposal paths that let a model pick what a checker tests. cli_accepts: a command the doc never WROTE, or a
 shorter prefix of the written command, must be refused before it can become a false INVALID."""
 
 from docstruth import guard
@@ -69,3 +69,12 @@ def test_proposer_free_text_never_reaches_the_report():
     )
     v, _ = verdict.judge(c, "model", DOC, None)
     assert v.verdict == "UNCHECKABLE" and v.reason == "no_checker" and "FALSE" not in v.reason_text
+
+
+def test_an_empty_expected_value_is_never_grounded():
+    row = ["| `runtime.tool_selection.max_tools_per_turn` | `6` |"]
+    key = "runtime.tool_selection.max_tools_per_turn"
+    c = Claim(line=1, quote=row[0], checker="config_default", args={"key": key, "expected": ""})
+    assert guard.check(c, row).status == "ungrounded_proposal"
+    c = Claim(line=1, quote=row[0], checker="config_default", args={"key": key, "expected": "6"})
+    assert guard.check(c, row).status == "accepted"

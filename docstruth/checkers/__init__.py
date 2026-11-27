@@ -14,8 +14,9 @@ REGISTRY: dict[str, Checker] = {c.name: c for c in (ProviderField(), ConfigDefau
 
 
 def grounded_values(checker: Checker, args: BaseModel, quote: str) -> list[tuple[str, str]]:
-    """(arg name, value) pairs that must be substrings of the normalized quote."""
-    return [(n, v) for n, v in checker.ground(args, quote) if v]  # type: ignore[attr-defined]
+    """(arg name, value) pairs that must be substrings of the normalized quote. An omitted optional arg (None) is skipped;
+    an EMPTY value is kept, so it fails grounding: '' would otherwise compare as 'unset' with nothing in the doc behind it."""
+    return [(n, v) for n, v in checker.ground(args, quote) if v is not None]  # type: ignore[attr-defined]
 
 
 def signature(name: str) -> dict:
