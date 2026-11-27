@@ -1,0 +1,22 @@
+# What We Learned
+
+Feedback from building docstruth on OpenMinion `0.1.24`, in priority order. Each item names its evidence in `findings/building-blocks.jsonl`; items already on OpenMinion's tracker (searched 2026-11-27) say so and are not claimed as new.
+
+## What we learned about the idea
+
+1. **Deterministic checking is the reliable half; free-model extraction is the weak half.** On frozen labels (53 claims, 3 INVALID), free-tier extractor runs found 0 INVALID that survived re-check, and the controlled experiment read 1 of 4 sections. The checkers, run on labelled claims, are exact and repeatable (replay 69 claims, 0 verdict changes on re-check). We report the 1 INVALID as a labelled-claim finding, not a model discovery.
+2. **Refusing is a feature.** 45 of 69 claims were refused for cause (`no_checker`) rather than guessed, and a planted-error control flagged 3 of 3 planted errors with 0 false INVALID.
+
+## Actionable feedback for OpenMinion
+
+1. **`sessctl` does not start on a base install** (bb-01, medium, draft not filed). `modules/session/cli.py:32` imports the blockchain package at module level; the docs list it as a companion CLI. Lazy-import it, or mark it in `runtime-surfaces.md` as needing an extra.
+2. **A tool that needs confirmation should fail with a typed error in headless runs** (bb-11, medium). A bare `@tool` is `WRITE_SAFE`; in a subagent with no interactive channel the turn ends as `AgentOutputValidationError` with `raw_text` "Policy confirmation required". A `PolicyConfirmationRequired` error, or a warning when attaching such a tool to a non-interactive agent, would surface it at once. Related open issues: #464, #745, #883.
+3. **The `openminion: ` persona prefix breaks typed output on small models** (bb-02, bb-12). 11 of 15 reached sections failed validation with that prefix. A salvage that scans `raw_text` for a fenced JSON list recovered one case docstruth's own salvage handled. Related: open #567.
+4. **`agent list` exits 1 on a fresh config** (bb-10, low, draft not filed): `no such table: daemon_registry`.
+5. **429 handling** (bb-05, low): 12 requests within 7-9 s before `RATE_LIMITED`. Honour `Retry-After` and back off. Known upstream (#717, #759).
+6. **`subagent()` has no `forced_tools` parameter** (bb-04): `forced_tools` only reaches the payload when set as an attribute, and there is no way to see whether it was enforced.
+7. **Docs gaps worth one line each**: `Agent(model=...)` raises `ConfigError` on echo (bb-08); `config export` is YAML-only while `config show` is JSON.
+
+## What we would do next
+
+Run the extractor on a model with a real quota (the free tiers allowed 20 requests per day on Gemini), widen from three docs only after precision is measured, and build the `graph status` and `agent inspect` checkers that were cut. The historical corpus (value changes mined from the docs' git history) was not run.

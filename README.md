@@ -1,42 +1,90 @@
+<div align="center">
+
 # docstruth
 
-Goal: an OpenMinion agent that reads OpenMinion's own docs and marks each checkable sentence VALID, INVALID, NOT_RUN or
-UNCHECKABLE against the installed release. The model proposes which sentences are claims and which checker applies;
-deterministic checkers decide the verdict.
+**An OpenMinion agent that reads OpenMinion's own docs and checks them against the installed release.**
 
-Work in progress, pinned to `openminion==0.1.24`. Built: the guard, four checkers (`provider_field`, `config_default`,
-`roundtrip`, `cli_accepts`) run in a no-extras sandbox venv, the two-observation verdict engine, `report.json` /
-`summary.json` / `report.html`, `recheck` and `score`. Not built yet: the `doctor_field`, `importable`, `snippet_runs`,
-`graph status` and `agent inspect` checkers, and the doc-patch generator (issue drafts are written; patches wait for a
-value INVALID). Three live runs on one free model are kept: the first read 0 of 24 sections in 74 calls (`evidence/live-attempts/`); all three docs read
-3 of 24 sections (`evidence/run-0.1.24-live.json`); the two-section run in `reproduce.sh` read 1 of 2 (`evidence/reproduce-0.1.24/`). The full README comes later.
+Every checkable sentence gets one of four verdicts: `VALID`, `INVALID`, `NOT_RUN` or `UNCHECKABLE`. The model proposes which sentences are claims. Deterministic checkers decide the verdict. A model never sets one.
+
+Pinned to `openminion==0.1.24` · Python 3.11+ · MIT
+
+</div>
+
+## 🚀 Run it
 
 ```bash
-uv sync
-uv run pytest -q                     # 104 tests
-uv run python scripts/sdk_probe.py   # every SDK call on OpenMinion's built-in echo provider, no key needed
-uv run docstruth recheck             # re-check the packaged baseline: no model, no key (clones OpenMinion's docs into ~/.cache/docstruth)
-./reproduce.sh                       # live run on 2 canonical sections if OPENROUTER_API_KEY is set, then the model-free replay + recheck
-./reproduce.sh --replay              # replay + recheck only (no key; labelled proposer=file, exit 0)
+git clone https://github.com/edycutjong/docstruth && cd docstruth
+./reproduce.sh --replay     # no key, no model: replay + re-check on openminion 0.1.24
 ```
 
-`reproduce.sh` run on 2026-11-27 (openminion 0.1.24, `particle-ai/particle-1:free` on OpenRouter, 12 LLM calls): 1 of 2 sections read,
-5 model-proposed claims, 4 VALID, 0 INVALID; replay of the 69 AI-assisted-labelled claims: 16 VALID, 1 INVALID from the claims file (`sessctl`), 45 refused
-(`no_checker`). Wall clock 247 s for the whole script: live run 163 s, replay 44 s, recheck 40 s (`evidence/reproduce-0.1.24/`). A live free model is not bit-for-bit reproducible, so the live counts move
-between runs; the replay and `recheck` are exact.
+Needs `uv` and `git`. The first run clones OpenMinion's docs into `~/.cache/docstruth/` and builds a no-extras sandbox venv of the pinned release.
+With `OPENROUTER_API_KEY` set, `./reproduce.sh` first runs the agent live on two doc sections, then does the same replay and re-check.
+Step-by-step output to expect: [DEMO.md](DEMO.md).
 
-- `evidence/gold/`: AI-assisted labels (not maintainer-labelled, see `evidence/gold/SCHEMA.md`) and their relocation to v0.1.24.
-- `evidence/sdk-calls.md`: each SDK call the extraction harness and the probe use, run on the echo provider, with its output.
-- `evidence/g2.json`: the extraction experiment over four doc sections (day 2, one free OpenRouter model: best arm 1 of 4, bar 3 of 4 not met).
-- `evidence/v0.1.24/` (AI-assisted-labelled claims, `proposer=file`) and `evidence/v0.1.24-live/` (model-proposed claims): reports, scores, `report.html`;
-  headline numbers in `evidence/run-0.1.24.json` and `evidence/run-0.1.24-live.json`.
-- Companion CLIs: the docs name 22; 21 start on a base install, `sessctl` does not (`ModuleNotFoundError: web3`, openminion 0.1.24; `evidence/v0.1.24/report.json`).
-- `docstruth recheck --openminion VERSION` re-checks the saved claims against another release with no model; a sentence that changed or vanished at
-  that tag goes to `release_delta` (never INVALID; 0 at 0.1.24, `evidence/recheck-baseline-0.1.24.txt`). `--allow-known FILE` lets a run pass on
-  INVALIDs already filed upstream. `docstruth run --since REF [--merge REPORT]` reads only the sections changed since REF (`since_sections` and `merge_into` have unit tests; `run --since` and `--merge` have not been run end to end against a live model).
-- Not run: the historical corpus (value changes mined from the docs' git history), for lack of time.
-- `findings/building-blocks.jsonl`: OpenMinion behaviours measured on 0.1.24.
-- `upstream/issues/`: bug report drafts for OpenMinion (not filed yet).
-- `scripts/`: `summarize.py` (headline numbers of a run into `evidence/run-0.1.24.json`), `bench.py` (latency, calls, claims/min of a saved run), `tracker_lookup.py` (OpenMinion issue search for each INVALID, query and date
-  recorded: `evidence/v0.1.24/tracker.json`), `make_tripwire.py` (planted value errors in a throwaway doc copy, used by the tests and by the PLANTED step of `reproduce.sh`; never counted as findings),
-  `check_submission_readiness.py`.
+## 📋 What it found (openminion 0.1.24, measured 2026-11-27)
+
+| Headline | Number | Evidence |
+|---|---|---|
+| INVALID after two fresh observations | **1**: `sessctl --help` exits 1 (`ModuleNotFoundError: web3`) on a base install, while `docs/runtime-surfaces.md:152` lists it as a companion CLI | `evidence/v0.1.24/report.json` |
+| Companion CLIs the docs name / start on a base install | 22 / 21 | `evidence/run-0.1.24.json` |
+| Claims replayed through the guard and checkers | 69: 16 VALID, 1 INVALID, 45 refused for cause (`no_checker`), 5 not claims, 2 guard-rejected | `evidence/v0.1.24/summary.json` |
+| Verdicts that changed on a re-check of the same release | 0 | `evidence/recheck-baseline-0.1.24.txt` |
+| Planted-error control (3 planted value errors, 3 controls) | 3 flagged INVALID, 0 false INVALID on the controls | `evidence/reproduce-0.1.24/replay-planted-summary.json` |
+| Live model run, 2 sections (`particle-ai/particle-1:free`, 12 calls, 247 s for the whole script) | 1 of 2 sections read, 5 model-proposed claims, 4 VALID, 0 INVALID | `evidence/reproduce-0.1.24/` |
+
+Read these honestly. The 69 claims come from AI-assisted labels kept in `evidence/gold/` (proposer `file`), not from the model: free-tier models read few sections (3 of 24 on the three-doc live run, `evidence/run-0.1.24-live.json`). The one INVALID is therefore a deterministic finding on a labelled claim, not something the live agent discovered. The live agent found 0 INVALID. The original bar for the extractor (at least 5 INVALID surviving re-check at 85% precision) was not met; see [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md).
+
+## 🧱 Building blocks tested
+
+| Building block | Result | Evidence |
+|---|---|---|
+| `Agent(output_type=ClaimList)` | works on echo; on one free model 1 of 4 sections validated natively | `evidence/sdk-probe-0.1.24.json`, `evidence/g2.json` |
+| `subagent(...)` per-page fan-out | runs; with the one free model tried, 0 of 3 sections reached before the request cap | `evidence/g2.json` |
+| `forced_tools` | sent in the request payload (4 of 4 sections); enforcement not measured | `findings/building-blocks.jsonl` bb-04 |
+| `@tool` + action policy | bare `@tool` needs confirmation, which a headless subagent cannot give: `min_scope="READ_ONLY"` fixes it | bb-11 |
+| `ProviderError` / `AgentOutputValidationError` / `TurnTimeoutError` | all three raised and handled | `evidence/sdk-calls.md` |
+| `openminion config` / CLI surfaces | `config export/import` round-trip, `setup --list-providers --json`, `--help` census checked; `agent list` fails on a fresh config (bb-10) | `findings/building-blocks.jsonl` |
+
+Full table with what did not work: [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_TESTED.md). Product feedback: [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md).
+
+## 🔁 How it works
+
+```mermaid
+flowchart LR
+  D[OpenMinion docs at the release tag] --> A[Agent + subagent per section<br/>output_type=ClaimList]
+  A -->|proposed claims| G[Guard<br/>quote must be verbatim in the doc]
+  G --> C[Checkers in a no-extras sandbox venv<br/>provider_field · config_default · roundtrip · cli_accepts]
+  C -->|two fresh observations| V[Verdict engine]
+  V --> R[report.json · summary.json · report.html]
+  G -.refuses.-> U[UNCHECKABLE with reason]
+```
+
+1. The agent reads one doc section per `subagent` call and returns a typed `ClaimList`.
+2. The guard drops any claim whose quote is not in the doc, and refuses negated, contrasted or ungrounded sentences.
+3. A checker runs the real CLI in a sandbox with a fresh home root and a scrubbed environment, twice.
+4. Only a mismatch seen twice becomes `INVALID`. A harness failure is `NOT_RUN`, never a mismatch.
+
+## 🔬 What each checker can and cannot falsify
+
+| Checker | Can falsify | Cannot (declines as UNCHECKABLE) |
+|---|---|---|
+| `provider_field` | a provider's catalog field (for example its credential variable) against `setup --list-providers --json` | an unknown provider id, a field another provider owns, two providers in one clause |
+| `config_default` | a default read back from `config show` | a key whose last component names more than one config key |
+| `roundtrip` | that `config export` then `import` keeps a value | `key_survives` when the value may be validated away; a probe that is not an integer or boolean |
+| `cli_accepts` | that a documented command or flag is accepted | prose-assembled commands, foreign flags, non-usage `--help` exits |
+
+Not built: `doctor_field`, `importable`, `snippet_runs`, `graph status`, `agent inspect`, and the doc-patch generator. Not run: the historical corpus, for lack of time.
+
+## 🧪 Tests
+
+`uv run pytest -q` runs 128 tests (checkers against the real CLI, guard, verdict engine, report honesty). `uv run python scripts/sdk_probe.py` exercises every SDK call on OpenMinion's built-in echo provider and needs no key. GitHub Actions has never run on this repo (account billing), so no CI claim is made.
+
+## 📁 Layout
+
+- `docstruth/`: extractor, guard, checkers, sandbox, verdict engine, renderer. `reproduce.sh`: the one command.
+- `evidence/`: every number above (`gold/` labels, `v0.1.24/` reports, `g2.json` extraction experiment, `reproduce-0.1.24/` measured run).
+- `findings/building-blocks.jsonl`: OpenMinion behaviours measured on 0.1.24, the source of the two notes.
+- `upstream/issues/`: bug report drafts for OpenMinion, not filed yet (`sessctl`; `agent list` on a fresh config).
+- `scripts/`: `sdk_probe.py`, `summarize.py`, `bench.py`, `tracker_lookup.py`, `make_tripwire.py`, `g2_arms.py`.
+
+A live free model is not bit-for-bit reproducible, so live counts move between runs; the replay and `recheck` are exact.
