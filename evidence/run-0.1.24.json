@@ -3,7 +3,7 @@
  "docs_ref": "v0.1.24",
  "docs_commit": "a52088443c67a47c8fbf660f47ec6f748b3247f3",
  "mode": "proposer=file",
- "measured_at": "2026-11-27T01:52:02.563874Z",
+ "measured_at": "2026-11-27T03:19:03.027983Z",
  "run_dir": "evidence/v0.1.24",
  "sections_ok_of_total": "n/a (no model ran)",
  "claims": 69,
@@ -28,5 +28,5 @@
  "harness_regression_file": "17 of 28",
  "sandbox_extras_installed": [],
  "model_calls": 0,
- "wall_clock_s": 37.4
+ "wall_clock_s": 42.5
 }

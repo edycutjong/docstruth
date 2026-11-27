@@ -286,5 +286,6 @@
   "recall_gold_n_of_m": "n/a (no model ran)",
   "verdicts": 0
  },
+ "verdicts_digest": "31fb9a614d4f15a5",
  "version": "0.1.24"
 }

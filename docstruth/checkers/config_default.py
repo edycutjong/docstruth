@@ -50,7 +50,17 @@ class ConfigDefault(Checker):
 
     @staticmethod
     def ground(args: Args, quote: str) -> list[tuple[str, str]]:
-        return [("key", args.key.split(".")[-1]), ("expected", args.expected)]
+        # the full dotted key in the sentence, or a compound leaf (max_tools_per_turn) that observe() checks is unique;
+        # a bare generic leaf (port, host, mode, name) could be any key, so it is refused (QA r2)
+        flat = quote.replace("`", "")
+        leaf = args.key.split(".")[-1]
+        if args.key in flat:
+            key = args.key
+        elif "_" in leaf:
+            key = leaf
+        else:
+            key = f"<the full key {args.key}>"  # never in the quote -> refused
+        return [("key", key), ("expected", args.expected)]
 
     def observe(self, sb: Sandbox, args: Args) -> Observation:
         t0 = time.monotonic()

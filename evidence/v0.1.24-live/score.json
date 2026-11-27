@@ -26,17 +26,18 @@
    "VALID": {
     "INVALID": 0,
     "NOT_RUN": 0,
-    "UNCHECKABLE": 6,
+    "UNCHECKABLE": 1,
     "VALID": 4
    }
   },
-  "extra": 11,
-  "matched": 15,
-  "missed": 64,
+  "extra": 2,
+  "matched": 10,
+  "missed": 69,
   "precision_audit": "n/a (0 reported)",
   "precision_gold": "n/a (0 reported)",
   "recall_gold_n_of_m": "0 of 3",
   "verdicts": 26
  },
+ "verdicts_digest": "4190e7a818d1820c",
  "version": "0.1.24"
 }

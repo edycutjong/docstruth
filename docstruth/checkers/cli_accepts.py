@@ -16,14 +16,14 @@ from pydantic import field_validator
 
 from ..sandbox import Sandbox
 from ..schema import Observation
-from .base import Checker, StrictArgs, derived, grounded
+from .base import Checker, StrictArgs, grounded
 
 _OPT_LINE = re.compile(r"^\s*(usage:|-)", re.I)
 _MODNOTFOUND = re.compile(r"ModuleNotFoundError: No module named '([\w.]+)'")
 
 
 class Args(StrictArgs):
-    command: str = derived("'openminion <sub> ...' or a companion console script; grounded when no flag is given")
+    command: str = grounded("'openminion <sub> ...' or a companion console script; its words must be in the sentence")
     flag: str | None = grounded("the option token, e.g. --html-out", default=None, pattern=r"^--?[\w][\w-]*$")
 
     @field_validator("command")
@@ -35,9 +35,16 @@ class Args(StrictArgs):
         return " ".join(parts)
 
 
+_BOX = " \t│┃║|╭╮╰╯─━"  # Rich/Typer help draws options inside a box: '│ --home-root  PATH ... │'
+
+
+def option_lines(help_text: str) -> list[str]:
+    return [ln.strip(_BOX) for ln in help_text.splitlines() if _OPT_LINE.match(ln.lstrip(_BOX))]
+
+
 def option_present(help_text: str, flag: str) -> bool:
     tok = re.compile(rf"(?<![\w-]){re.escape(flag)}(?![\w-])")
-    return any(_OPT_LINE.match(line) and tok.search(line) for line in help_text.splitlines())
+    return any(tok.search(line) for line in option_lines(help_text))
 
 
 class CliAccepts(Checker):
@@ -52,7 +59,11 @@ class CliAccepts(Checker):
 
     @staticmethod
     def ground(args: Args, quote: str) -> list[tuple[str, str]]:
-        return [("flag", args.flag)] if args.flag else [("command", args.command.split()[-1])]
+        # every command word must be in the sentence ('openminion' may be left out), so a model cannot test a command the
+        # sentence never named (QA r2); the flag too when given
+        words = args.command.split()
+        phrase = " ".join(words[1:] if words[0] == "openminion" and len(words) > 1 else words)
+        return [("command", phrase)] + ([("flag", args.flag)] if args.flag else [])
 
     def matches(self, observed: str | None, expected: str) -> bool:
         return observed == expected
@@ -80,6 +91,16 @@ class CliAccepts(Checker):
                 tail = f": ModuleNotFoundError: No module named '{m.group(1)}'" if m else ""
                 return self._obs([r], f"exit {r.step.exit_code}{tail}", self.expected(args), h, t0)
             if args.flag:
+                if not option_lines(r.stdout):
+                    return self._obs(
+                        [r],
+                        None,
+                        self.expected(args),
+                        h,
+                        t0,
+                        decline="no_checker",
+                        decline_text="the --help output has no usage or option line this checker can read",
+                    )
                 present = option_present(r.stdout, args.flag)
                 return self._obs(
                     [r], "exit 0, flag present" if present else "exit 0, flag absent", self.expected(args), h, t0

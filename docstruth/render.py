@@ -15,6 +15,7 @@ from html import escape
 from pathlib import Path
 
 from .schema import Report, Verdict
+from .score import verdicts_digest
 
 MARK = {
     "VALID": ("✓", "stet"),
@@ -42,7 +43,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--before);outli
 .galley{border-top:2px solid var(--ink)}
 .line{display:grid;grid-template-columns:200px 1fr 110px;gap:16px;padding:10px 0;border-bottom:1px solid var(--rule)}
 .line[hidden]{display:none}.margin{color:var(--muted);padding-top:3px;font-size:13px;overflow-wrap:anywhere}.mark{font-family:var(--font-data);font-size:14px;text-align:right;padding-top:3px}
-.v-VALID .mark{color:var(--stet)}.v-INVALID .mark{color:var(--after)}.v-NOT_RUN .mark,.v-UNCHECKABLE .mark{color:var(--muted)}
+.v-VALID .mark{color:var(--stet)}.v-INVALID.model .mark{color:var(--after)}.v-INVALID.file .mark{color:var(--ink)}
+.v-NOT_RUN .mark,.v-UNCHECKABLE .mark,.v-GUARD .mark{color:var(--muted)}
 .why{display:block;color:var(--muted);font:13px/1.45 var(--font-data);margin-top:4px}
 .struck{text-decoration:line-through;text-decoration-color:var(--after);text-decoration-thickness:2px}
 .v-INVALID.model .margin::before{content:"‸ ";color:var(--after)}
@@ -89,6 +91,14 @@ def headline(s: dict) -> str:
     return " · ".join(parts)
 
 
+def _inside(run_dir: Path, rel: str) -> Path | None:
+    """A draft path from report.json, only if it stays under the run directory (report.json is data, not trusted)."""
+    if not rel:
+        return None
+    p = (run_dir / rel).resolve()
+    return p if p.is_relative_to(run_dir.resolve()) and p.is_file() else None
+
+
 def _slip(v: Verdict, run_dir: Path, n: int) -> str:
     e = v.errata
     out = ['<div class="slip">']
@@ -106,15 +116,15 @@ def _slip(v: Verdict, run_dir: Path, n: int) -> str:
         if e.stamp:
             out.append(f'<div class="stamp">{_e(e.stamp)}</div>')
         out.append(f'<div class="data">alignment: {_e(e.alignment_row)}</div>')
-        issue = run_dir / e.issue_md_path
-        if issue.exists():
+        issue = _inside(run_dir, e.issue_md_path)
+        if issue:
             out.append(
                 f"<details><summary>issue draft ({_e(e.issue_md_path)})</summary>"
                 f'<button class="copy" data-for="issue-{n}">copy</button><pre id="issue-{n}">{_e(issue.read_text())}</pre>'
                 "</details>"
             )
-        fix = run_dir / (e.patch_path or e.code_fix_path or "")
-        if (e.patch_path or e.code_fix_path) and fix.exists():
+        fix = _inside(run_dir, e.patch_path or e.code_fix_path or "")
+        if (e.patch_path or e.code_fix_path) and fix:
             label = "doc patch" if e.patch_path else "code-fix draft"
             out.append(
                 f"<details><summary>{label} · patch-check: {_e(e.patch_check)}</summary><pre>{_e(fix.read_text())}</pre>"
@@ -128,12 +138,15 @@ def _line(v: Verdict, run_dir: Path, n: int) -> str:
     glyph, word = MARK[v.verdict]
     if v.reason == "ungrounded_proposal":  # not in K: the guard overruled the model's proposal
         glyph, word = "⊘", "guard"
+    elif v.verdict == "INVALID" and v.proposer == "file":  # hand-found: same slip, no strike, no red (ui.md S3)
+        word = "INVALID"
     model_inv = v.verdict == "INVALID" and v.proposer == "model"
     quote = f'<span class="{"struck" if model_inv else ""}">{_e(v.claim.quote)}</span>'
     why = v.reason + (f" — {v.reason_text}" if v.reason_text and v.reason_text != v.reason else "")
     checker = f"{v.claim.checker or 'no checker'} · proposer={v.proposer}"
+    cls = "GUARD" if v.reason == "ungrounded_proposal" else v.verdict
     html = (
-        f'<div class="line v-{v.verdict} {v.proposer}"><div class="margin">{_e(Path(v.claim.doc).name)}:{v.claim.line}</div>'
+        f'<div class="line v-{cls} {v.proposer}"><div class="margin">{_e(Path(v.claim.doc).name)}:{v.claim.line}</div>'
         f'<div>{quote}<span class="why">{_e(checker)} · {_e(why)}</span></div>'
         f'<div class="mark">{glyph} {word}</div>'
     )
@@ -153,16 +166,24 @@ def render(r: Report, s: dict, score: dict | None, run_dir: Path) -> str:
         f"<title>Errata · openminion {_e(r.openminion_version)}</title><style>{CSS}</style></head><body><main>",
         "<h1>Errata</h1>",
         f'<p class="headline">{_e(headline(s))}</p>',
+        *(
+            ['<p class="own">The model proposed no sentence found false in the sections read.</p>']
+            if s.get("sections_total") and s["invalid_reported_model"] == 0 and s["sections_ok"] < s["sections_total"]
+            else []
+        ),
         f'<p class="own">hand-found, re-checked twice: {s["invalid_reported_file"]}</p>',
         f'<p class="own">model proposals the guard refused: {s["guard_rejections"]}</p>',
-        f'<p class="prov">mode {_e(r.mode)} · openminion {_e(r.openminion_version)} (no extras) · docs {_e(r.docs_ref)} @ '
-        f"{_e(r.docs_commit[:12])}"
+        f'<p class="prov">mode {_e(r.mode)} · openminion {_e(r.openminion_version)} '
+        f"(extras: {_e(', '.join(r.sandbox.extras_installed) or 'none')}) · cost ${r.cost_usd:.2f} · "
+        f"docs {_e(r.docs_ref)} @ {_e(r.docs_commit[:12])}"
         + (f" · {_e(r.provider_id)}:{_e(r.model_id)} · {r.model_calls} model calls" if r.model_id else "")
         + f" · {_e(r.started_at.strftime('%Y-%m-%d %H:%M UTC'))}</p>",
         '<div class="chips" role="group" aria-label="filter by verdict">',
     ]
-    for v in MARK:
-        h.append(f'<button type="button" data-v="{v}" aria-pressed="false">{MARK[v][0]} {v} · {counts[v]}</button>')
+    counts["UNCHECKABLE"] -= sum(v.reason == "ungrounded_proposal" for v in r.verdicts)
+    counts["GUARD"] = sum(v.reason == "ungrounded_proposal" for v in r.verdicts)
+    for v, (glyph, label) in {**{k: (g, k) for k, (g, _) in MARK.items()}, "GUARD": ("⊘", "guard-refused")}.items():
+        h.append(f'<button type="button" data-v="{v}" aria-pressed="false">{glyph} {label} · {counts[v]}</button>')
     h.append("</div>")
     n = 0
     for doc, vs in by_doc.items():
@@ -176,8 +197,23 @@ def render(r: Report, s: dict, score: dict | None, run_dir: Path) -> str:
     h.append(f"<h2>{s['refused_k']} claims it refused to judge</h2><table><tr><th>reason</th><th>claims</th></tr>")
     h += [f"<tr><td>{_e(reason)}</td><td>{c}</td></tr>" for reason, c in sorted(k.items())]
     h.append("</table>")
+    refused = [v for v in r.verdicts if v.reason in k]
+    if refused:
+        h.append(f"<details><summary>the {len(refused)} sentences and why</summary><table>")
+        h.append("<tr><th>doc:line</th><th>sentence</th><th>reason</th></tr>")
+        h += [
+            f"<tr><td>{_e(Path(v.claim.doc).name)}:{v.claim.line}</td><td>{_e(v.claim.quote[:200])}</td>"
+            f"<td>{_e(v.reason)}{' — ' + _e(v.reason_text) if v.reason_text and v.reason_text != v.reason else ''}</td></tr>"
+            for v in refused
+        ]
+        h.append("</table></details>")
     rej = [g for g in r.guard_rejections if g.kind == "ungrounded_proposal"]
-    h.append(f"<h3>{len(rej)} proposals the guard refused (not counted in the {s['refused_k']})</h3>")
+    n_model = sum(g.proposer == "model" for g in rej)
+    h.append(
+        f"<h3>{n_model} model proposals the guard refused (not counted in the {s['refused_k']})"
+        + (f" · {len(rej) - n_model} from the claims file" if len(rej) > n_model else "")
+        + "</h3>"
+    )
     if rej:
         h.append("<table><tr><th>doc:line</th><th>proposer</th><th>guard rule</th><th>what was proposed</th></tr>")
         h += [
@@ -226,7 +262,8 @@ def render(r: Report, s: dict, score: dict | None, run_dir: Path) -> str:
     if r.census:
         h.append(
             f"<h2>Companion CLIs</h2><p class='own'>the docs name {s['census_named']}; {s['census_start']} start on a "
-            "base install</p><table><tr><th>script</th><th>named at</th><th>exit</th><th>result</th><th>stderr</th></tr>"
+            f"base install{'; ' + str(s.get('census_timeout')) + ' timed out' if s.get('census_timeout') else ''}</p>"
+            "<table><tr><th>script</th><th>named at</th><th>exit</th><th>result</th><th>stderr</th></tr>"
         )
         h += [
             f"<tr><td>{_e(c.script)}</td><td>{_e(c.named_at)}</td><td>{_e(c.exit_code)}</td><td>{_e(c.verdict)}</td>"
@@ -242,6 +279,8 @@ def write_html(run_dir: Path) -> Path:
     r = Report.model_validate_json((run_dir / "report.json").read_text())
     s = json.loads((run_dir / "summary.json").read_text())
     sc = json.loads((run_dir / "score.json").read_text()) if (run_dir / "score.json").exists() else None
+    if sc and sc.get("verdicts_digest") != verdicts_digest(r):
+        sc = None  # a score of other verdicts (same dir re-run) is never shown as current
     out = run_dir / "report.html"
     out.write_text(render(r, s, sc, run_dir))
     return out

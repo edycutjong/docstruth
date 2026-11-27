@@ -1,0 +1,11 @@
+{
+ "source": "GET https://openrouter.ai/api/v1/key (key and account ids removed)",
+ "measured_at": "2026-11-27T03:20Z",
+ "free_model_daily_requests": {
+  "used": 567,
+  "limit": 1000,
+  "remaining": 433
+ },
+ "is_free_tier": false,
+ "note": "measured after the G2 arms and both live runs of 2026-11-27"
+}

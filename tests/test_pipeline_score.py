@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+from conftest import offline_skip
 
 from docstruth import pipeline
 from docstruth.schema import Claim, Report, SandboxInfo, Verdict
@@ -29,7 +30,7 @@ def checkout():
     try:
         return pipeline.ensure_checkout(CACHE / "openminion", "v0.1.24")
     except Exception as e:  # pragma: no cover - offline
-        pytest.skip(f"no OpenMinion checkout: {e}")
+        offline_skip(f"no OpenMinion checkout: {e}")
 
 
 def test_run_claims_g01_g36_g37_g44(tmp_path, checkout, sb):
@@ -124,6 +125,13 @@ def test_write_keeps_score_fields_for_the_same_verdicts(tmp_path):
     sj = json.loads((tmp_path / "summary.json").read_text())
     sj["harness_regression_k_of_n"] = "1 of 1"
     (tmp_path / "summary.json").write_text(json.dumps(sj))
+    from docstruth.score import verdicts_digest
+
+    (tmp_path / "score.json").write_text(json.dumps({"verdicts_digest": "stale"}))
+    assert pipeline.write(rep, tmp_path)["harness_regression_k_of_n"] == "n/a (not scored)"  # other verdicts: dropped
+    sj["harness_regression_k_of_n"] = "1 of 1"
+    (tmp_path / "summary.json").write_text(json.dumps(sj))
+    (tmp_path / "score.json").write_text(json.dumps({"verdicts_digest": verdicts_digest(rep)}))
     assert pipeline.write(rep, tmp_path)["harness_regression_k_of_n"] == "1 of 1"
 
 
@@ -133,5 +141,8 @@ def test_match_accepts_a_labelled_quote_inside_a_whole_row():
     row = "| `runtime.tool_selection.max_tools_per_turn` | `6` | Maximum entries in the selection service's shortlist |"
     from docstruth.score import match
 
-    assert match(Claim(doc=g01["doc"], line=g01["line_at_tag"], quote=row), gold)["id"] == "g01"
-    assert match(Claim(doc=g01["doc"], line=g01["line_at_tag"] + 5, quote=row), gold) is None
+    ck = "config_default"
+    assert match(Claim(doc=g01["doc"], line=g01["line_at_tag"], quote=row, checker=ck), gold)["id"] == "g01"
+    assert match(Claim(doc=g01["doc"], line=g01["line_at_tag"] + 5, quote=row, checker=ck), gold) is None
+    # containment needs the same checker: a cli_accepts claim around the row does not match the config_default label
+    assert match(Claim(doc=g01["doc"], line=g01["line_at_tag"], quote=row, checker="cli_accepts"), gold) is None

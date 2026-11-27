@@ -1,3 +1,5 @@
+import os
+
 import pytest
 
 from docstruth import OPENMINION_PIN, sandbox
@@ -9,4 +11,12 @@ def sb():
     try:
         return sandbox.build(OPENMINION_PIN)
     except sandbox.SandboxUnavailable as e:  # pragma: no cover - offline machine
-        pytest.skip(f"OFFLINE SKIP (real-CLI tests not run): sandbox venv unavailable: {e}")
+        offline_skip(f"sandbox venv unavailable: {e}")
+
+
+def offline_skip(why: str) -> None:
+    """Skip a real-CLI test on an offline machine; in CI (DS_REQUIRE_SANDBOX=1) fail instead, so a PyPI or GitHub outage
+    can never turn the checker tests into a green run that tested nothing."""
+    if os.environ.get("DS_REQUIRE_SANDBOX") == "1":
+        pytest.fail(f"real-CLI test could not run in CI: {why}")
+    pytest.skip(f"OFFLINE SKIP (real-CLI tests not run): {why}")

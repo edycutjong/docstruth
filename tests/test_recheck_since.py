@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+from conftest import offline_skip
 
 from docstruth import extract, pipeline, recheck
 from docstruth.docs import read_doc
@@ -21,7 +22,7 @@ def checkout():
         pipeline.ensure_checkout(co, "v0.1.21")
         return co
     except Exception as e:  # pragma: no cover - offline
-        pytest.skip(f"no OpenMinion checkout: {e}")
+        offline_skip(f"no OpenMinion checkout: {e}")
 
 
 @pytest.fixture(scope="module")

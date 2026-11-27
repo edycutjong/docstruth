@@ -10,6 +10,7 @@ as they are and never remapped.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from collections import Counter
@@ -56,16 +57,25 @@ def load_gold(files: list[Path], relocation: Path | None) -> list[dict]:
 
 
 def match(claim, gold: list[dict]) -> dict | None:
-    best, best_j = None, 0.0
+    """Same doc, |line delta| <= 2, and token Jaccard >= 0.6, or (QA r2) the labelled quote verbatim inside the proposed
+    one when both name the same checker. Ties go to the smaller line distance."""
+    best, best_key = None, None
     for g in gold:
-        if g["doc"] != claim.doc or abs(g["line_at_tag"] - claim.line) > 2:
+        d = abs(g["line_at_tag"] - claim.line)
+        if g["doc"] != claim.doc or d > 2:
             continue
         j = jaccard(claim.quote, g["quote"])
-        if j < 0.6 and contains(claim.quote, g["quote"]):
-            j = 0.6  # the labelled quote is verbatim inside the proposed one (e.g. a whole table row quoted)
-        if j >= 0.6 and j > best_j:
-            best, best_j = g, j
+        if j < 0.6 and claim.checker and claim.checker == g.get("checker") and contains(claim.quote, g["quote"]):
+            j = 0.6  # e.g. a whole table row quoted around the labelled cell pair
+        if j >= 0.6 and (best_key is None or (j, -d) > best_key):
+            best, best_key = g, (j, -d)
     return best
+
+
+def verdicts_digest(report: Report) -> str:
+    """Identity of the judged verdicts, stored in score.json so a stale score is never attached to a re-run."""
+    rows = [(v.claim.doc, v.claim.line, v.claim.quote, v.proposer, v.verdict, v.reason) for v in report.verdicts]
+    return hashlib.sha1(json.dumps(rows).encode()).hexdigest()[:16]
 
 
 def score(report: Report, gold: list[dict], audit: list[dict] | None = None) -> dict:
@@ -76,6 +86,8 @@ def score(report: Report, gold: list[dict], audit: list[dict] | None = None) -> 
     extra = 0
     reported_inv, true_inv = 0, 0
     for v in model:
+        if v.reason == "ungrounded_proposal":
+            continue  # the guard refused it, so it was never judged: no gold match, no matrix cell, not "extra" (QA r2)
         g = match(v.claim, gold)
         if v.verdict == "INVALID":
             reported_inv += 1
@@ -91,6 +103,7 @@ def score(report: Report, gold: list[dict], audit: list[dict] | None = None) -> 
     confirmed = {a["claim_id"] for a in (audit or []) if a.get("audit") == "confirmed"}
     model_inv = [v for v in model if v.verdict == "INVALID"]
     out = {
+        "verdicts_digest": verdicts_digest(report),
         "version": report.openminion_version,
         "mode": report.mode,
         "proposer_model": {

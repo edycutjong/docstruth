@@ -38,10 +38,11 @@ class Claim(BaseModel):
     @classmethod
     def _scalars_as_strings(cls, v):
         """Models write 6 or true for '6' / 'true'; checkers compare normalized strings, so coerce scalars only."""
-        if isinstance(v, dict):
+        if isinstance(v, dict):  # a null optional arg (e.g. "flag": null) is dropped, not a failed section
             return {
                 k: ("true" if x else "false") if isinstance(x, bool) else str(x) if isinstance(x, (int, float)) else x
                 for k, x in v.items()
+                if x is not None
             }
         return v
 

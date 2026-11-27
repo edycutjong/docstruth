@@ -166,7 +166,10 @@ def check(claim: Claim, lines: list[str]) -> GuardResult:
         return GuardResult("ungrounded_proposal", f"quote not found in the sentence or row at line {claim.line} ±2")
     ql = q.lower()
     for name, value in grounded_values(checker, args, claim.quote):
-        if not _grounded_in(value, ql):
+        where = ql
+        if name == "command":  # a shell command continued with '\' names its program on an earlier line
+            where = normalize(_shell_command(lines, claim.line)).lower() + " " + ql
+        if not _grounded_in(value, where):
             return GuardResult("ungrounded_proposal", f"{name} '{value}' is not in the quoted sentence")
     sent = sentence_of(span, q)
     for qual, rx in QUALIFIERS.items():
@@ -176,4 +179,48 @@ def check(claim: Claim, lines: list[str]) -> GuardResult:
             return GuardResult(
                 "qualified", f"sentence carries the qualifier '{qual}', which {checker.name} does not model", args, sent
             )
+    why = _pairing(checker.name, args, sent)
+    if not why and checker.name in ("config_default", "provider_field"):  # values only; a command in a block is real
+        why = _in_example(lines, claim.line)
+    if why:
+        return GuardResult("qualified", why, args, sent)
     return GuardResult("accepted", "", args, sent)
+
+
+_NUM = re.compile(r"(?<![\w.,])\d[\d,]*(?:\.\d+)?(?![\w])")
+
+
+def _pairing(name: str, args, sent: str) -> str | None:
+    """The model picks which grounded value to test; refuse when the sentence lets it pick a value of another subject."""
+    exp = normalize(str(getattr(args, "expected", "") or "")).lower()
+    sl = normalize(sent).lower()
+    if _NUMERIC.match(exp):
+        nums = {n.replace(",", "") for n in _NUM.findall(sl)}
+        if len(nums) > 1:
+            return f"the sentence states {len(nums)} numbers; which one is the subject's value is not decidable"
+    if name == "provider_field" and exp and exp not in ("true", "false"):
+        pid, i = str(args.provider_id).lower(), sl.find(exp)
+        j = sl.find(pid)
+        if i >= 0 and j >= 0 and abs(i - j) > 80:
+            return "the provider id and the value are more than 80 characters apart in the sentence"
+    return None
+
+
+def _shell_command(lines: list[str], line_no: int) -> str:
+    """The whole shell command a line belongs to when the lines above end with a backslash continuation."""
+    start = line_no
+    while start > 1 and lines[start - 2].rstrip().endswith("\\"):
+        start -= 1
+    return " ".join(ln.rstrip().rstrip("\\") for ln in lines[start - 1 : line_no])
+
+
+def _in_example(lines: list[str], line_no: int) -> str | None:
+    """A value inside a fenced code block is an example unless the lines just above the fence call it a default."""
+    inside, opened = False, 0
+    for n, ln in enumerate(lines[: line_no - 1], 1):
+        if _FENCE.match(ln):
+            inside, opened = not inside, n
+    if not inside:
+        return None
+    intro = " ".join(lines[max(0, opened - 4) : opened - 1]).lower()
+    return None if "default" in intro else "the sentence is inside a code example, not a statement of a default"

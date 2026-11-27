@@ -350,7 +350,13 @@ class Extractor:
             if self.path == "fanout":
                 child = self._child(sec.doc, sections, parents)
             got, info = self.section(sec, lines, child)
-            while self.stop_reason == "quota (429)" and self.rate_wait and self.rate_retries > 0 and not got:
+            while (
+                self.stop_reason == "quota (429)"
+                and self.rate_wait
+                and self.rate_retries > 0
+                and not got
+                and not self._over()
+            ):
                 # --rate-limit-wait: a per-minute limit, not a daily one; wait, drop this section's failure row, retry
                 self.rate_retries -= 1
                 print(f"  {label:<34} 429: waiting {self.rate_wait}s, then retrying ({self.rate_retries} retries left)")

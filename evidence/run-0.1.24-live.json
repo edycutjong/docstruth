@@ -5,19 +5,20 @@
  "mode": "live",
  "measured_at": "2026-11-27T02:51:03.209316Z",
  "run_dir": "evidence/v0.1.24-live",
- "sections_ok_of_total": "4/24",
+ "sections_ok_of_total": "3/24",
  "claims": 26,
  "claims_proposer_model": 26,
  "claims_proposer_file": 0,
- "valid": 6,
+ "valid": 5,
  "invalid_reported_model": 0,
  "invalid_reported_file": 0,
- "refused_k": 8,
+ "refused_k": 7,
  "refused_k_by_reason": {
-  "no_checker": 8
+  "no_checker": 5,
+  "qualified": 2
  },
  "not_claims": 0,
- "guard_rejections_model": 12,
+ "guard_rejections_model": 14,
  "guard_rejections_file": 0,
  "census": "docs name 22 companion CLIs; 21 start on a base install",
  "census_fails": [
@@ -34,9 +35,9 @@
  "section_errors_by_type": {
   "AgentOutputValidationError": 4
  },
- "gold_matched": 15,
+ "gold_matched": 10,
  "gold_total": 79,
- "extra_not_in_gold": 11,
+ "extra_not_in_gold": 2,
  "confusion_gold_x_verdict": {
   "INVALID": {
    "INVALID": 0,
@@ -59,7 +60,7 @@
   "VALID": {
    "INVALID": 0,
    "NOT_RUN": 0,
-   "UNCHECKABLE": 6,
+   "UNCHECKABLE": 1,
    "VALID": 4
   }
  },

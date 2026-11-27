@@ -9,9 +9,9 @@
  "provider_id": "",
  "model_id": "",
  "model_calls": 0,
- "wall_clock_s": 37.4,
+ "wall_clock_s": 42.5,
  "cost_usd": 0.0,
- "started_at": "2026-11-27T01:52:02.563874Z",
+ "started_at": "2026-11-27T03:19:03.027983Z",
  "verdicts": [
   {
    "claim": {
@@ -71,8 +71,8 @@
      ],
      "observed": "6",
      "expected": "6",
-     "duration_ms": 1324,
-     "sandbox_id": "dcb2873097",
+     "duration_ms": 1713,
+     "sandbox_id": "4d2ade22d5",
      "decline": null,
      "decline_text": ""
     }
@@ -139,8 +139,8 @@
      ],
      "observed": "600",
      "expected": "600",
-     "duration_ms": 1337,
-     "sandbox_id": "e8727c0475",
+     "duration_ms": 1572,
+     "sandbox_id": "c4c4e4f8bc",
      "decline": null,
      "decline_text": ""
     }
@@ -227,8 +227,8 @@
      ],
      "observed": "160",
      "expected": "160",
-     "duration_ms": 1336,
-     "sandbox_id": "e6ad6667d1",
+     "duration_ms": 1548,
+     "sandbox_id": "580bb28434",
      "decline": null,
      "decline_text": ""
     }
@@ -275,7 +275,7 @@
         "echo"
        ],
        "exit_code": 0,
-       "stdout_excerpt": "Initialized config at /private$TMP/omhome/.openminion/agents.json (storage: /private$TMP/omdata/state/openminion.db)\n"
+       "stdout_excerpt": "Initialized config at $TMP/omhome/.openminion/agents.json (storage: $TMP/omdata/state/openminion.db)\n"
       },
       {
        "command": [
@@ -295,8 +295,8 @@
      ],
      "observed": "0",
      "expected": "0",
-     "duration_ms": 1335,
-     "sandbox_id": "f8a7ec30ad",
+     "duration_ms": 1580,
+     "sandbox_id": "a111a993d6",
      "decline": null,
      "decline_text": ""
     }
@@ -484,8 +484,8 @@
      ],
      "observed": "survives",
      "expected": "survives",
-     "duration_ms": 3780,
-     "sandbox_id": "40653f0d58",
+     "duration_ms": 4302,
+     "sandbox_id": "53968ee8a7",
      "decline": null,
      "decline_text": ""
     }
@@ -832,7 +832,7 @@
         "echo"
        ],
        "exit_code": 0,
-       "stdout_excerpt": "Initialized config at /private$TMP/omhome/.openminion/agents.json (storage: /private$TMP/omdata/state/openminion.db)\n"
+       "stdout_excerpt": "Initialized config at $TMP/omhome/.openminion/agents.json (storage: $TMP/omdata/state/openminion.db)\n"
       },
       {
        "command": [
@@ -852,8 +852,8 @@
      ],
      "observed": "require_confirm",
      "expected": "require_confirm",
-     "duration_ms": 1344,
-     "sandbox_id": "c134cfd870",
+     "duration_ms": 1553,
+     "sandbox_id": "ec40c535d9",
      "decline": null,
      "decline_text": ""
     }
@@ -924,8 +924,8 @@
      ],
      "observed": "exit 0, flag present",
      "expected": "exit 0, flag present",
-     "duration_ms": 131,
-     "sandbox_id": "af64e9ff83",
+     "duration_ms": 147,
+     "sandbox_id": "49c6fb5231",
      "decline": null,
      "decline_text": ""
     }
@@ -977,8 +977,8 @@
      ],
      "observed": "OPENAI_API_KEY",
      "expected": "OPENAI_API_KEY",
-     "duration_ms": 207,
-     "sandbox_id": "1c98f0a50e",
+     "duration_ms": 220,
+     "sandbox_id": "0d4e483a83",
      "decline": null,
      "decline_text": ""
     }
@@ -1030,8 +1030,8 @@
      ],
      "observed": "MINIMAX_API_KEY",
      "expected": "MINIMAX_API_KEY",
-     "duration_ms": 196,
-     "sandbox_id": "09195db7da",
+     "duration_ms": 219,
+     "sandbox_id": "38dd9aadca",
      "decline": null,
      "decline_text": ""
     }
@@ -1103,8 +1103,8 @@
      ],
      "observed": "false",
      "expected": "false",
-     "duration_ms": 198,
-     "sandbox_id": "e70d0fde67",
+     "duration_ms": 222,
+     "sandbox_id": "b4920f4802",
      "decline": null,
      "decline_text": ""
     }
@@ -1149,7 +1149,7 @@
         "canary.yaml"
        ],
        "exit_code": 0,
-       "stdout_excerpt": "Imported config from $TMP/home/canary.yaml to $TMP/omhome/.openminion/agents.json (merged). Provider env vars still override stored values.\n"
+       "stdout_excerpt": "Imported config from /private$TMP/home/canary.yaml to /private$TMP/omhome/.openminion/agents.json (merged). Provider env vars still override stored values.\n"
       },
       {
        "command": [
@@ -1166,7 +1166,7 @@
         "plain.yaml"
        ],
        "exit_code": 0,
-       "stdout_excerpt": "Exported config to $TMP/home/plain.yaml without embedded secrets; env vars remain authoritative.\n"
+       "stdout_excerpt": "Exported config to /private$TMP/home/plain.yaml without embedded secrets; env vars remain authoritative.\n"
       },
       {
        "command": [
@@ -1184,13 +1184,13 @@
         "--include-secrets"
        ],
        "exit_code": 0,
-       "stdout_excerpt": "Exported config to $TMP/home/full.yaml (including secrets).\n"
+       "stdout_excerpt": "Exported config to /private$TMP/home/full.yaml (including secrets).\n"
       }
      ],
      "observed": "excluded",
      "expected": "excluded",
-     "duration_ms": 3776,
-     "sandbox_id": "ab34352042",
+     "duration_ms": 4358,
+     "sandbox_id": "06208a4c14",
      "decline": null,
      "decline_text": ""
     }
@@ -1241,8 +1241,8 @@
      ],
      "observed": "exit 0, flag present",
      "expected": "exit 0, flag present",
-     "duration_ms": 129,
-     "sandbox_id": "a915a9b889",
+     "duration_ms": 146,
+     "sandbox_id": "638cb00681",
      "decline": null,
      "decline_text": ""
     }
@@ -1327,8 +1327,8 @@
      ],
      "observed": "replaced",
      "expected": "replaced",
-     "duration_ms": 2711,
-     "sandbox_id": "c5e17deffc",
+     "duration_ms": 3077,
+     "sandbox_id": "b45cfec47b",
      "decline": null,
      "decline_text": ""
     }
@@ -1373,7 +1373,7 @@
         "canary.yaml"
        ],
        "exit_code": 0,
-       "stdout_excerpt": "Imported config from /private$TMP/home/canary.yaml to /private$TMP/omhome/.openminion/agents.json (merged). Provider env vars still override stored values.\n"
+       "stdout_excerpt": "Imported config from $TMP/home/canary.yaml to $TMP/omhome/.openminion/agents.json (merged). Provider env vars still override stored values.\n"
       },
       {
        "command": [
@@ -1390,7 +1390,7 @@
         "plain.yaml"
        ],
        "exit_code": 0,
-       "stdout_excerpt": "Exported config to /private$TMP/home/plain.yaml without embedded secrets; env vars remain authoritative.\n"
+       "stdout_excerpt": "Exported config to $TMP/home/plain.yaml without embedded secrets; env vars remain authoritative.\n"
       },
       {
        "command": [
@@ -1408,13 +1408,13 @@
         "--include-secrets"
        ],
        "exit_code": 0,
-       "stdout_excerpt": "Exported config to /private$TMP/home/full.yaml (including secrets).\n"
+       "stdout_excerpt": "Exported config to $TMP/home/full.yaml (including secrets).\n"
       }
      ],
      "observed": "excluded",
      "expected": "excluded",
-     "duration_ms": 3806,
-     "sandbox_id": "afc5af191e",
+     "duration_ms": 4319,
+     "sandbox_id": "cbfe258563",
      "decline": null,
      "decline_text": ""
     }
@@ -1664,8 +1664,8 @@
      ],
      "observed": "exit 0, flag present",
      "expected": "exit 0, flag present",
-     "duration_ms": 215,
-     "sandbox_id": "e90e6221ed",
+     "duration_ms": 220,
+     "sandbox_id": "433d5e1dbd",
      "decline": null,
      "decline_text": ""
     }
@@ -1987,8 +1987,8 @@
      ],
      "observed": "exit 0",
      "expected": "exit 0",
-     "duration_ms": 243,
-     "sandbox_id": "e913b2976e",
+     "duration_ms": 267,
+     "sandbox_id": "7182470139",
      "decline": null,
      "decline_text": ""
     }
@@ -2030,8 +2030,8 @@
      ],
      "observed": "exit 1: ModuleNotFoundError: No module named 'web3'",
      "expected": "exit 0",
-     "duration_ms": 526,
-     "sandbox_id": "17ad69963a",
+     "duration_ms": 588,
+     "sandbox_id": "c7269e928e",
      "decline": null,
      "decline_text": ""
     },
@@ -2050,8 +2050,8 @@
      ],
      "observed": "exit 1: ModuleNotFoundError: No module named 'web3'",
      "expected": "exit 0",
-     "duration_ms": 521,
-     "sandbox_id": "884edb70f8",
+     "duration_ms": 586,
+     "sandbox_id": "8ccf255d0b",
      "decline": null,
      "decline_text": ""
     }
@@ -2151,8 +2151,8 @@
      ],
      "observed": "exit 0, flag present",
      "expected": "exit 0, flag present",
-     "duration_ms": 596,
-     "sandbox_id": "0e07deb824",
+     "duration_ms": 675,
+     "sandbox_id": "9673336051",
      "decline": null,
      "decline_text": ""
     }

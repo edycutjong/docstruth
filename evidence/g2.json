@@ -42,7 +42,7 @@
   }
  ],
  "harness": "scripts/g2_arms.py (arms), scripts/g2_sections.py (sections)",
- "metric": "a section counts when >= 1 guard-accepted claim matches a gold label (same doc, |line delta| <= 2, token Jaccard >= 0.6); bar >= 3 of 4 on one controlled arm",
+ "metric": "a section counts when >= 1 guard-accepted claim matches a gold label (same doc, |line delta| <= 2, token Jaccard >= 0.6); bar >= 3 of 4 on one controlled arm; amended 2026-11-27 after the pilot and before any controlled arm: also match when the labelled quote is verbatim inside the proposed quote (see day2.metric_amendment)",
  "status": "done: day 2 controlled arms on one free OpenRouter model",
  "verdict": "FAIL",
  "provider_id": "openrouter",
@@ -221,9 +221,9 @@
  "day2": {
   "date": "2026-11-27",
   "controlled_model": "openrouter particle-ai/particle-1:free",
-  "why_this_model": "Gemini free quota exhausted until 12:30 WIB; OpenRouter free-model quota 973 of 1000 left; pilot (baseline arm, section 1, cap 8) on 3 free models that answered a 1-token probe: only particle-1 returned JSON (ernie-5.5-flash-preview: numbered markdown; nemotron-3.5-super-vl: truncated prose). Pilot files predate the metric amendment.",
+  "why_this_model": "Gemini free tier unusable on day 1 (gemini-4-hydrogen and gemini-3-flash-preview hit the daily per-project 429; gemini-3.6-flash timed out at 90 s and 300 s); OpenRouter :free models were reachable (key limits in evidence/g2/day2/openrouter-key-limits.json). Pilot (baseline arm, section 1, cap 8) on 3 free models: only particle-1 returned JSON (ernie-5.5-flash-preview: numbered markdown; nemotron-3.5-super-vl: truncated prose). Pilot files predate the metric amendment.",
   "metric_amendment": "before any controlled arm ran, the gold match also accepts a labelled quote that is verbatim inside the proposed quote (a whole table row quoted); the pre-registered Jaccard-only count is reported beside it (gold_matched_jaccard_only). It changes typed section 1 only (5 vs 0); the verdict is FAIL under both rules.",
-  "harness_defect": "run 1 of fanout/fanout_forced declared the read-only list_checkers @tool without min_scope='READ_ONLY'; the action policy classed it as a write and every section returned 'Policy confirmation required' or 'I could not safely update the task conditions' as raw text (files run1-tools-not-read-only-*). Fixed and re-run; the re-runs are the controlled fanout arms.",
+  "harness_defect": "run 1 of fanout/fanout_forced declared the read-only list_checkers @tool without min_scope='READ_ONLY': 3 of 8 sections returned 'Policy confirmation required' (tool classed as a write); 5 of 8 returned 'I could not safely update the task conditions', an SDK task-context rejection not shown to depend on min_scope (files run1-tools-not-read-only-*). Fixed and re-run; the re-runs are the controlled fanout arms.",
   "pilots": [
    {
     "file": "evidence/g2/day2/pilot-ernie-baseline.json",
@@ -532,6 +532,6 @@
    }
   ]
  },
- "verdict_line": "G2 verdict: FAIL \u00b7 baseline \u00b7 1 of 4 (native 1 / salvaged 0) \u00b7 path baseline \u00b7 capped: arms fanout, fanout_forced (section 4 not reached)",
- "ranking": "counted -> native -> fewer LLM calls: baseline (1 counted, 1 native, 14 calls) > typed (1 counted, 0 native, 16 calls) > fanout_forced = fanout (0)"
+ "verdict_line": "G2 verdict: FAIL \u00b7 baseline \u00b7 1 of 4 (native 1 / salvaged 0) \u00b7 path baseline \u00b7 capped: fanout (section 4 not reached), fanout_forced (cap hit during section 4)",
+ "ranking": "counted -> native -> fewer provider requests: baseline (1 counted, 1 native, 14 requests) > typed (1 counted, 0 native, 16 requests) > fanout_forced = fanout (0)"
 }

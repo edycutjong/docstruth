@@ -1,0 +1,10 @@
+# docstruth recheck (packaged baseline, no model, no key) — 2026-11-27T03:20Z, docstruth 32bc569+
+$ docstruth recheck --docs <openminion checkout>
+recheck baseline-v0.1.24.json: saved at openminion 0.1.24 (mixed); checking at 0.1.24, no model
+docs/turn-budgets.md          31 claims · VALID  5 · INVALID 0 · NOT_RUN 0 · UNCHECKABLE 26   (18s)
+docs/getting-started.md       39 claims · VALID 15 · INVALID 0 · NOT_RUN 0 · UNCHECKABLE 24   (20s)
+docs/runtime-surfaces.md      25 claims · VALID  2 · INVALID 1 · NOT_RUN 0 · UNCHECKABLE 22   (2s)
+[mixed · openminion 0.1.24] sections 3/24 · 95 claims · VALID 22 · INVALID (model-proposed) 0 · hand-found, re-checked twice: 1 · 52 claims it refused to judge · 14 model proposals the guard refused · file claims the guard refused 1 · not claims 5 · sections the extractor could not read 4
+release_delta: 0 saved claims whose sentence changed or vanished (doc_changed)
+  no verdict changed
+exit 0

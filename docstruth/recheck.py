@@ -106,6 +106,18 @@ def recheck(report: Report, checkout: Path, version: str | None, out: Path) -> t
         census=report.census if version == report.openminion_version else [],
     )
     rep.wall_clock_s = round(time.monotonic() - t0, 1)
+    if version == report.openminion_version and report.sections:
+        # same release: keep the extraction record (it is what produced the claims) and recount per-section acceptance
+        # with the current guard; recheck itself makes no model call
+        acc = [v for v in verdicts if v.proposer == "model" and v.reason not in ("ungrounded_proposal", "qualified")]
+        acc = [v for v in acc if v.claim.checker]
+        sections = []
+        for sr in report.sections:
+            n = sum(v.claim.doc == sr.doc and sr.start - 2 <= v.claim.line <= sr.end + 2 for v in acc)
+            sections.append(sr.model_copy(update={"guard_accepted": n, "ok": n > 0 and sr.claims > 0}))
+        rep.sections, rep.section_failures, rep.sdk_calls = sections, report.section_failures, report.sdk_calls
+        rep.model_calls, rep.started_at = report.model_calls, report.started_at
+        rep.wall_clock_s = report.wall_clock_s  # the extraction run's wall clock, not the seconds-long re-check
     return rep, changes
 
 

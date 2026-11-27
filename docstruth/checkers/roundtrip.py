@@ -83,6 +83,15 @@ KEYWORDS = {
     "force_replaces": re.compile(r"--force|\bforce\b|replac|overwrit", re.I),
     "credentials_excluded": re.compile(r"credential|secret|api[_ ]?key|token", re.I),
 }
+# polarity (QA r2): the sentence must also say the direction the checker tests, and must not narrow it with "only"
+POLARITY = {
+    "merge_preserves_unrelated": re.compile(r"merge|preserv|keeps?\b|untouched|unchanged", re.I),
+    "force_replaces": re.compile(r"replac|overwrit", re.I),
+    "credentials_excluded": re.compile(
+        r"omit|exclud|strip|leaves? out|without|not (?:include|export|contain|write)|never", re.I
+    ),
+}
+_ONLY = re.compile(r"\bonly\b(?! when)", re.I)
 
 
 class Roundtrip(Checker):
@@ -101,6 +110,8 @@ class Roundtrip(Checker):
             return [("key", args.behaviour.split(":", 1)[1].split(".")[-1])]
         if not KEYWORDS[args.behaviour].search(quote):
             return [("behaviour keyword", f"<a word about {args.behaviour}>")]  # never in the quote -> refused
+        if not POLARITY[args.behaviour].search(quote) or _ONLY.search(quote):
+            return [("behaviour direction", f"<the direction {args.behaviour} tests, without 'only'>")]
         return []
 
     def _export(self, h: HomeRoot, name: str, *extra: str) -> tuple[Run, dict]:

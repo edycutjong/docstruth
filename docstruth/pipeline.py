@@ -26,6 +26,7 @@ from .schema import (
     SectionResult,
     Verdict,
 )
+from .score import verdicts_digest
 
 UPSTREAM = "https://github.com/OpenMinion/openminion.git"
 DOCS = ("docs/getting-started.md", "docs/turn-budgets.md", "docs/runtime-surfaces.md")
@@ -137,7 +138,8 @@ def summarize(r: Report) -> dict:
         "valid": sum(v.verdict == "VALID" for v in vs),
         "invalid_reported_model": sum(v.proposer == "model" for v in inv),
         "invalid_reported_file": sum(v.proposer == "file" for v in inv),
-        "invalid_confirmed": sum(v.audit == "confirmed" for v in inv),
+        # null until an audit pass sets Verdict.audit (never a silent 0)
+        "invalid_confirmed": sum(v.audit == "confirmed" for v in inv) if any(v.audit for v in vs) else None,
         "invalid_new": sum(v.known_issue is None for v in inv) if r.tracker_checked else None,
         "invalid_known": sum(v.known_issue is not None for v in inv) if r.tracker_checked else None,
         "refused_k": sum(reasons[k] for k in K_REASONS),
@@ -186,7 +188,9 @@ def write(r: Report, out: Path) -> dict:
     old = out / "summary.json"
     if old.exists():  # keep the score fields of an earlier `docstruth score` on the same verdicts
         prev = json.loads(old.read_text())
-        if prev.get("claims") == s["claims"]:
+        sc = out / "score.json"
+        digest = json.loads(sc.read_text()).get("verdicts_digest") if sc.exists() else None
+        if digest is not None and digest == verdicts_digest(r):
             for k in SCORE_FIELDS:
                 if k in prev:
                     s[k] = prev[k]

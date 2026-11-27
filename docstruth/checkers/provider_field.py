@@ -83,6 +83,16 @@ class ProviderField(Checker):
                     decline="no_checker",
                     decline_text=f"no provider id '{args.provider_id}' in the catalog (not observable here)",
                 )
+            if args.field == "id":
+                return self._obs(
+                    [r],
+                    None,
+                    args.expected,
+                    h,
+                    t0,
+                    decline="no_checker",
+                    decline_text="'id' is the key the provider was looked up by; comparing it is a tautology",
+                )
             if args.field not in p:
                 return self._obs(
                     [r],
