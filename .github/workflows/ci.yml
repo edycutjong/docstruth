@@ -20,3 +20,20 @@ jobs:
           DS_REQUIRE_SANDBOX: "1"
       - name: reproduce.sh replay (no key, labelled proposer=file, exit 0)
         run: ./reproduce.sh --replay
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks detect --source . --no-banner
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: pip-audit (pillow excluded, see SECURITY.md)
+        run: |
+          uv export --locked --no-hashes --no-emit-project | grep -vi '^pillow==' > /tmp/req.txt
+          uvx pip-audit --strict --disable-pip --no-deps -r /tmp/req.txt
