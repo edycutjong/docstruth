@@ -1,0 +1,8 @@
+{"version":2,"width":110,"height":30,"timestamp":1795776581,"command":"bash capB.sh","env":{"SHELL":"/bin/zsh"}}
+[0.276542, "o", "$ uv run docstruth run --model openrouter:particle-ai/particle-1:free --sections out/demo/sections.json --max-calls 12 --out out/demo/live\r\n"]
+[3.133375, "o", "live run · openrouter:particle-ai/particle-1:free · path baseline · 2 sections · --max-calls 12 (checked between sections; a started turn finishes)\r\n"]
+[25.986507, "o", "  docs/turn-budgets.md:8-30          claims  4   calls so far 4\r\n"]
+[114.464324, "o", "  docs/getting-started.md:301-324    claims  0  AgentOutputValidationError   calls so far 12\r\n"]
+[120.875109, "o", "docs/turn-budgets.md           4 claims · VALID  4 · INVALID 0 · NOT_RUN 0 · UNCHECKABLE  0   (6s)\r\n"]
+[134.492972, "o", "[live · openminion 0.1.24] sections 1/2 · 4 claims · VALID 4 · INVALID (model-proposed) 0 · from the claims file, re-checked twice: 0 · 0 claims it refused to judge · 0 model proposals the guard refused · file claims the guard refused 0 · not claims 0 · sections the extractor could not read 1\r\n"]
+[136.081074, "x", "0"]

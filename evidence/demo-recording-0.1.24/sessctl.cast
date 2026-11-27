@@ -1,0 +1,11 @@
+{"version":2,"width":110,"height":30,"timestamp":1795776348,"command":"bash capC.sh","env":{"SHELL":"/bin/zsh"}}
+[0.011872, "o", "$ git -C ~/.cache/docstruth/openminion show v0.1.24:docs/runtime-surfaces.md | awk 'NR==139||NR==152 {print NR\": \"$0}'\r\n"]
+[0.456705, "o", "139: ### 4. Companion operator CLIs\r\n152: 10. `sessctl`\r\n"]
+[1.670755, "o", "$ VENV=~/.cache/docstruth/sandbox/openminion-0.1.24-py3.12   # no-extras install of openminion 0.1.24\r\n"]
+[3.30418, "o", "$ HOME=$(mktemp -d) $VENV/bin/sessctl --help 2>&1 | tail -4 | sed \"s:$HOME:~:\"; echo \"exit ${PIPESTATUS[0]}\"\r\n"]
+[4.214162, "o", "    from .resolution import resolve_contract\r\n  File \"~/.cache/docstruth/sandbox/openminion-0.1.24-py3.12/lib/python3.12/site-packages/openminion/tools/blockchain/resolution.py\", line 10, in <module>\r\n    from web3 import Web3\r\nModuleNotFoundError: No module named 'web3'\r\n"]
+[4.214581, "o", "exit 1\r\n"]
+[5.422389, "o", "$ HOME=$(mktemp -d) $VENV/bin/sessctl --help 2>&1 | tail -1; echo \"exit ${PIPESTATUS[0]}   (second fresh home)\"\r\n"]
+[6.312239, "o", "ModuleNotFoundError: No module named 'web3'\r\n"]
+[6.312511, "o", "exit 1   (second fresh home)\r\n"]
+[7.525074, "x", "0"]
