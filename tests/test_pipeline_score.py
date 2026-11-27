@@ -98,3 +98,30 @@ def test_recall_needs_the_matched_verdict_to_be_invalid():
     v = Verdict(claim=c, proposer="model", verdict="VALID", reason="match")
     assert score(_fake_report([v]), gold)["proposer_model"]["recall_gold_n_of_m"] == "0 of 3"
     assert score(_fake_report([]), gold)["proposer_model"]["recall_gold_n_of_m"] == "n/a (no model ran)"
+
+
+def test_summary_invalid_new_is_null_until_a_tracker_lookup_and_score_fields_default():
+    c = Claim(doc="docs/x.md", line=1, quote="q")
+    v = Verdict(claim=c, proposer="file", claim_id="g44", verdict="INVALID", reason="mismatch_reproduced")
+    s = pipeline.summarize(_fake_report([v]))
+    assert s["invalid_new"] is None and s["invalid_known"] is None
+    assert all(s[k] == "n/a (not scored)" for k in pipeline.SCORE_FIELDS)
+    rep = _fake_report([v.model_copy(update={"known_issue": "#1"})])
+    rep.tracker_checked = True
+    s = pipeline.summarize(rep)
+    assert (s["invalid_new"], s["invalid_known"]) == (0, 1)
+
+
+def test_confusion_matrix_is_4x4():
+    conf = score(_fake_report([]), load_gold(GOLD, RELOC))["proposer_model"]["confusion_gold_x_verdict"]
+    assert len(conf) == 4 and all(len(row) == 4 for row in conf.values())
+
+
+def test_write_keeps_score_fields_for_the_same_verdicts(tmp_path):
+    c = Claim(doc="docs/x.md", line=1, quote="q")
+    rep = _fake_report([Verdict(claim=c, proposer="file", claim_id="g01", verdict="VALID", reason="match")])
+    pipeline.write(rep, tmp_path)
+    sj = json.loads((tmp_path / "summary.json").read_text())
+    sj["harness_regression_k_of_n"] = "1 of 1"
+    (tmp_path / "summary.json").write_text(json.dumps(sj))
+    assert pipeline.write(rep, tmp_path)["harness_regression_k_of_n"] == "1 of 1"

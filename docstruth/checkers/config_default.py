@@ -20,6 +20,16 @@ class Args(StrictArgs):
     expected: str = grounded("the documented default, or 'unset'")
 
 
+def leaf_paths(cfg: object, prefix: str = "") -> list[str]:
+    """Every dotted path to a scalar or list in the config, e.g. runtime.tool_selection.max_tools_per_turn."""
+    if not isinstance(cfg, dict):
+        return [prefix] if prefix else []
+    out: list[str] = []
+    for k, v in cfg.items():
+        out += leaf_paths(v, f"{prefix}.{k}" if prefix else str(k))
+    return out
+
+
 def lookup(cfg: object, dotted: str) -> object:
     cur = cfg
     for part in dotted.split("."):
@@ -86,5 +96,19 @@ class ConfigDefault(Checker):
                     t0,
                     decline="no_checker",
                     decline_text=f"'{args.key}' is a section, not a value",
+                )
+            leaf = args.key.split(".")[-1]
+            same_leaf = [p for p in leaf_paths(cfg) if p.split(".")[-1] == leaf]
+            if len(same_leaf) > 1:
+                # the guard grounds only the last key component in the sentence; with several keys sharing it, the
+                # parent path is the model's guess, and a wrong guess must never become INVALID
+                return self._obs(
+                    runs,
+                    None,
+                    args.expected,
+                    h,
+                    t0,
+                    decline="no_checker",
+                    decline_text=f"'{leaf}' names {len(same_leaf)} config keys; the sentence cannot pick one",
                 )
             return self._obs(runs, norm_scalar(v), args.expected, h, t0)

@@ -35,7 +35,7 @@ def run(sb: Sandbox, docs: dict[str, list[str]]) -> list[CensusRow]:
                 command=[script, "--help"],
                 exit_code=r.step.exit_code,
                 stderr_excerpt=(err.strip().splitlines() or [""])[-1][:2048],
-                verdict="starts" if r.step.exit_code == 0 else "fails",
+                verdict="timeout" if r.timed_out else ("starts" if r.step.exit_code == 0 else "fails"),
             )
         )
     return rows

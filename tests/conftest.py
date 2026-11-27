@@ -9,4 +9,4 @@ def sb():
     try:
         return sandbox.build(OPENMINION_PIN)
     except sandbox.SandboxUnavailable as e:  # pragma: no cover - offline machine
-        pytest.skip(f"sandbox venv unavailable: {e}")
+        pytest.skip(f"OFFLINE SKIP (real-CLI tests not run): sandbox venv unavailable: {e}")

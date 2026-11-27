@@ -61,7 +61,7 @@ def score(report: Report, gold: list[dict], audit: list[dict] | None = None) -> 
     model = [v for v in report.verdicts if v.proposer == "model"]
     matched_ids: set[str] = set()
     recalled: set[str] = set()  # gold INVALIDs matched by a model verdict that is itself INVALID
-    confusion = {g: dict.fromkeys(VERDICTS, 0) for g in ("VALID", "INVALID", "UNCHECKABLE")}
+    confusion = {g: dict.fromkeys(VERDICTS, 0) for g in VERDICTS}
     extra = 0
     reported_inv, true_inv = 0, 0
     for v in model:
@@ -97,7 +97,7 @@ def score(report: Report, gold: list[dict], audit: list[dict] | None = None) -> 
             "precision_audit": (
                 round(sum((v.claim_id or "") in confirmed for v in model_inv) / len(model_inv), 3)
                 if model_inv
-                else "n/a (0 reported)"
+                else ("n/a (0 reported)" if model else "n/a (no model ran)")
             ),
         },
     }

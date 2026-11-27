@@ -149,7 +149,7 @@ class CensusRow(BaseModel):
     command: list[str]
     exit_code: int | None
     stderr_excerpt: str = ""
-    verdict: Literal["starts", "fails"]
+    verdict: Literal["starts", "fails", "timeout"]
 
 
 class SandboxInfo(BaseModel):
@@ -196,3 +196,5 @@ class Report(BaseModel):
     sdk_calls: list[SdkCall] = Field(default_factory=list)
     section_failures: list[SectionFailure] = Field(default_factory=list)
     sections: list[SectionResult] = Field(default_factory=list)
+    # set only by a tracker lookup; until then invalid_new / invalid_known are null (never "all new")
+    tracker_checked: bool = False

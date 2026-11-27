@@ -71,6 +71,16 @@ def _cmd_score(a: argparse.Namespace) -> int:
     out = Path(a.out) if a.out else Path(a.report).with_name("score.json")
     out.write_text(json.dumps(res, indent=1, sort_keys=True) + "\n")
     pm, hr = res["proposer_model"], res["harness_regression"]
+    summ = Path(a.report).with_name("summary.json")
+    if summ.exists():  # architecture: summary.json carries the scored headline fields too
+        sj = json.loads(summ.read_text())
+        sj.update(
+            precision_audit=pm["precision_audit"],
+            precision_gold=pm["precision_gold"],
+            recall_gold_n_of_m=pm["recall_gold_n_of_m"],
+            harness_regression_k_of_n=hr["k_of_n"],
+        )
+        summ.write_text(json.dumps(sj, indent=1, sort_keys=True) + "\n")
     print(
         f"proposer=model: {pm['verdicts']} verdicts · precision_gold {pm['precision_gold']} · recall_gold "
         f"{pm['recall_gold_n_of_m']} · matched {pm['matched']} / missed {pm['missed']} / extra {pm['extra']}"

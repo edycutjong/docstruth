@@ -116,6 +116,9 @@ def judge_all(
     return verdicts, rejections, info, sb
 
 
+SCORE_FIELDS = ("precision_audit", "precision_gold", "recall_gold_n_of_m", "harness_regression_k_of_n")
+
+
 def summarize(r: Report) -> dict:
     vs = r.verdicts
     reasons = Counter(v.reason for v in vs)
@@ -135,8 +138,8 @@ def summarize(r: Report) -> dict:
         "invalid_reported_model": sum(v.proposer == "model" for v in inv),
         "invalid_reported_file": sum(v.proposer == "file" for v in inv),
         "invalid_confirmed": sum(v.audit == "confirmed" for v in inv),
-        "invalid_new": sum(v.known_issue is None for v in inv),
-        "invalid_known": sum(v.known_issue is not None for v in inv),
+        "invalid_new": sum(v.known_issue is None for v in inv) if r.tracker_checked else None,
+        "invalid_known": sum(v.known_issue is not None for v in inv) if r.tracker_checked else None,
         "refused_k": sum(reasons[k] for k in K_REASONS),
         "refused_k_by_reason": {k: reasons[k] for k in K_REASONS if reasons[k]},
         "not_claims": sum(reasons[k] for k in NOT_CLAIM_REASONS),
@@ -148,6 +151,12 @@ def summarize(r: Report) -> dict:
         ),
         "census_named": len(r.census),
         "census_start": sum(c.verdict == "starts" for c in r.census),
+        "census_timeout": sum(c.verdict == "timeout" for c in r.census),
+        # filled by `docstruth score` (needs the gold labels); "n/a (not scored)" until then
+        "precision_audit": "n/a (not scored)",
+        "precision_gold": "n/a (not scored)",
+        "recall_gold_n_of_m": "n/a (not scored)",
+        "harness_regression_k_of_n": "n/a (not scored)",
         "sandbox": r.sandbox.model_dump(),
         "model_calls": r.model_calls,
     }
@@ -174,6 +183,13 @@ def write(r: Report, out: Path) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     (out / "report.json").write_text(r.model_dump_json(indent=1) + "\n")
     s = summarize(r)
+    old = out / "summary.json"
+    if old.exists():  # keep the score fields of an earlier `docstruth score` on the same verdicts
+        prev = json.loads(old.read_text())
+        if prev.get("claims") == s["claims"]:
+            for k in SCORE_FIELDS:
+                if k in prev:
+                    s[k] = prev[k]
     (out / "summary.json").write_text(json.dumps(s, indent=1, sort_keys=True) + "\n")
     return s
 

@@ -259,6 +259,12 @@
     "UNCHECKABLE": 0,
     "VALID": 0
    },
+   "NOT_RUN": {
+    "INVALID": 0,
+    "NOT_RUN": 0,
+    "UNCHECKABLE": 0,
+    "VALID": 0
+   },
    "UNCHECKABLE": {
     "INVALID": 0,
     "NOT_RUN": 0,
@@ -275,7 +281,7 @@
   "extra": 0,
   "matched": 0,
   "missed": 79,
-  "precision_audit": "n/a (0 reported)",
+  "precision_audit": "n/a (no model ran)",
   "precision_gold": "n/a (no model ran)",
   "recall_gold_n_of_m": "n/a (no model ran)",
   "verdicts": 0
