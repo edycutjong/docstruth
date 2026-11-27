@@ -146,3 +146,10 @@ def test_match_accepts_a_labelled_quote_inside_a_whole_row():
     assert match(Claim(doc=g01["doc"], line=g01["line_at_tag"] + 5, quote=row, checker=ck), gold) is None
     # containment needs the same checker: a cli_accepts claim around the row does not match the config_default label
     assert match(Claim(doc=g01["doc"], line=g01["line_at_tag"], quote=row, checker="cli_accepts"), gold) is None
+
+
+def test_claims_file_row_without_doc_is_an_error(tmp_path):
+    f = tmp_path / "c.jsonl"
+    f.write_text(json.dumps({"claim_id": "x", "claim": {"line": 1, "quote": "q"}}) + "\n")
+    with pytest.raises(ValueError, match="no doc path"):
+        pipeline.load_claims_file(f)

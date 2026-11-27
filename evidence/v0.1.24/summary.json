@@ -8,8 +8,8 @@
  "doc_changed": 0,
  "docs_ref": "v0.1.24",
  "guard_rejections": 0,
- "guard_rejections_file": 1,
- "harness_regression_k_of_n": "17 of 28",
+ "guard_rejections_file": 2,
+ "harness_regression_k_of_n": "16 of 28",
  "invalid_confirmed": 0,
  "invalid_known": null,
  "invalid_new": null,
@@ -35,6 +35,6 @@
  "section_failures": 0,
  "sections_ok": null,
  "sections_total": null,
- "valid": 17,
+ "valid": 16,
  "version": "0.1.24"
 }

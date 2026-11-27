@@ -35,11 +35,15 @@ _NUMERIC = re.compile(r"^-?[\d,]+(\.\d+)?$")
 
 
 def _grounded_in(value: str, quote_lower: str) -> bool:
-    """Substring rule; a numeric value must not touch other digits ('6' is not grounded by '60')."""
+    """Token rule: a numeric value must not touch other digits ('6' is not grounded by '60'); any other value must not
+    touch a word character or hyphen on either side, nor continue as a dotted key, so a truncated value is not grounded
+    by a longer one ('--home' by '--home-root', 'warn' by 'warning', 'gpt-4o' by 'gpt-4o-mini') (QA r3)."""
     v = normalize(value).lower()
+    if not v:
+        return False
     if _NUMERIC.match(v):
         return re.search(rf"(?<![\d.,]){re.escape(v)}(?![\d]|[.,]\d)", quote_lower) is not None
-    return v in quote_lower
+    return re.search(rf"(?<![\w-]){re.escape(v)}(?![\w-]|\.\w)", quote_lower) is not None
 
 
 # qualifiers a checker may not model -> UNCHECKABLE · qualified
@@ -56,6 +60,13 @@ QUALIFIERS: dict[str, re.Pattern[str]] = {
     "was": re.compile(r"\bwas\b", re.I),
     "no longer": re.compile(r"\bno longer\b", re.I),
     "changed from": re.compile(r"\bchanged from\b", re.I),
+    # QA r3: hedges and scope limits a checker observing one fresh install cannot represent
+    "hedge": re.compile(
+        r"\b(typically|usually|generally|often|normally|depending|depends on|varies|vary|except|otherwise|"
+        r"at most|at least|up to|approximately|about|around|roughly)\b",
+        re.I,
+    ),
+    "platform": re.compile(r"\bon (windows|macos|mac os|linux|wsl)\b", re.I),
 }
 
 
@@ -179,7 +190,12 @@ def check(claim: Claim, lines: list[str]) -> GuardResult:
             return GuardResult(
                 "qualified", f"sentence carries the qualifier '{qual}', which {checker.name} does not model", args, sent
             )
-    why = _pairing(checker.name, args, sent)
+    why = None
+    if "negation" not in checker.modelled_qualifiers and not (
+        checker.name == "provider_field" and args.field == "requires_credential"  # its phrase rules read negation
+    ):
+        why = _negated([v for _, v in grounded_values(checker, args, claim.quote)], sent)
+    why = why or _pairing(checker.name, args, sent)
     if not why and checker.name in ("config_default", "provider_field"):  # values only; a command in a block is real
         why = _in_example(lines, claim.line)
     if why:
@@ -187,22 +203,90 @@ def check(claim: Claim, lines: list[str]) -> GuardResult:
     return GuardResult("accepted", "", args, sent)
 
 
-_NUM = re.compile(r"(?<![\w.,])\d[\d,]*(?:\.\d+)?(?![\w])")
+_UNIT = r"(?:ms|milliseconds?|s|secs?|seconds?|m|mins?|minutes?|h|hours?|bytes?|kb|mb|gb|k|tokens?|%)"
+# a number, with an optional unit glued or spaced ("30s", "30 s", "8,000 tokens"), counted once per value
+_NUM = re.compile(rf"(?<![\w.,])(\d[\d,]*(?:\.\d+)?)(?:\s?{_UNIT})?(?![\w])", re.I)
+_NUMERIC_UNIT = re.compile(rf"^-?([\d,]+(?:\.\d+)?)\s?{_UNIT}?$", re.I)
+_BOOLISH = re.compile(r"\b(true|false|enabled|disabled|on|off|yes|no|null|none|unset)\b", re.I)
+_KEYLIKE = re.compile(r"(?<![\w./-])[a-z][a-z0-9]*(?:[._][a-z0-9]+)+(?![\w/-])", re.I)
+_UNIT_NAMES = {
+    "ms": "ms", "millisecond": "ms", "milliseconds": "ms",
+    "s": "s", "sec": "s", "secs": "s", "second": "s", "seconds": "s",
+    "m": "min", "min": "min", "mins": "min", "minute": "min", "minutes": "min",
+    "h": "h", "hour": "h", "hours": "h",
+    "byte": "bytes", "bytes": "bytes", "kb": "kb", "mb": "mb", "gb": "gb",
+}  # fmt: skip
+_KEY_UNIT = re.compile(r"_(ms|s|secs?|seconds|minutes|mins?|hours|bytes|kb|mb|gb)$", re.I)
 
 
 def _pairing(name: str, args, sent: str) -> str | None:
     """The model picks which grounded value to test; refuse when the sentence lets it pick a value of another subject."""
     exp = normalize(str(getattr(args, "expected", "") or "")).lower()
     sl = normalize(sent).lower()
-    if _NUMERIC.match(exp):
+    if _NUMERIC_UNIT.match(exp):
         nums = {n.replace(",", "") for n in _NUM.findall(sl)}
         if len(nums) > 1:
             return f"the sentence states {len(nums)} numbers; which one is the subject's value is not decidable"
+        if name == "config_default":
+            why = _unit_mismatch(str(args.key), exp, sl)
+            if why:
+                return why
+    elif name == "config_default" and exp and not _adjacent(str(args.key).lower().split(".")[-1], exp, sl):
+        # non-numeric default not written right after its key: refuse when another subject could own it (QA r3)
+        if _BOOLISH.fullmatch(exp) and len({b.lower() for b in _BOOLISH.findall(sl)}) > 1:
+            return "the sentence states more than one boolean-like value; which one is the key's is not decidable"
+        key, leaf = str(args.key).lower(), str(args.key).lower().split(".")[-1]
+        others = {k.lower() for k in _KEYLIKE.findall(sl)} - {key, leaf, exp}
+        others = {k for k in others if k not in key.split(".") and not key.startswith(k + ".") and k not in exp}
+        if others:
+            return f"the sentence names another config key ({sorted(others)[0]}); the value may belong to it"
     if name == "provider_field" and exp and exp not in ("true", "false"):
         pid, i = str(args.provider_id).lower(), sl.find(exp)
         j = sl.find(pid)
         if i >= 0 and j >= 0 and abs(i - j) > 80:
             return "the provider id and the value are more than 80 characters apart in the sentence"
+    return None
+
+
+_NEG = re.compile(r"\b(not|never|cannot|no longer)\b|n't\b", re.I)
+_CONTRAST = re.compile(r"\b(instead|deprecated|removed|replaced by|rather than|alias(?:es)? (?:of|for))\b", re.I)
+
+
+def _negated(values: list[str], sent: str) -> str | None:
+    """'does not accept --x; use --y instead' or 'does not default to 6': the checker would test the opposite (QA r3).
+    A negation counts within 40 characters before a tested value; a contrast word anywhere in the sentence."""
+    sl = normalize(sent).lower()
+    m = _CONTRAST.search(sl)
+    if m:
+        return f"the sentence contrasts ('{m.group(1)}'); which side the checker tests is not decidable"
+    for v in values:
+        for hit in re.finditer(re.escape(normalize(v).lower()), sl):
+            n = _NEG.search(sl[max(0, hit.start() - 40) : hit.start()])
+            if n:
+                return f"the sentence negates '{v}' ('{n.group(0)}'); the checker tests the positive statement"
+    return None
+
+
+def _adjacent(leaf: str, exp: str, sl: str) -> bool:
+    """The value follows the key within three words ('default_action: require_confirm', 'x defaults to 6')."""
+    rx = rf"(?<![\w-]){re.escape(leaf)}(?![\w-])\W{{0,6}}(?:[\w-]+\W+){{0,3}}?{re.escape(exp)}(?![\w-])"
+    return re.search(rx, sl) is not None
+
+
+def _unit_mismatch(key: str, exp: str, sl: str) -> str | None:
+    """'30 seconds' against a key read in ms (or no unit in the key) cannot be compared by digits alone."""
+    m = _NUMERIC_UNIT.match(exp)
+    digits = m.group(1) if m else exp
+    said = re.search(rf"(?<![\d.,]){re.escape(digits)}\s?({_UNIT})(?![\w])", sl, re.I)
+    if not said:
+        return None
+    unit = _UNIT_NAMES.get(said.group(1).lower())
+    if unit is None:  # tokens, %, k: not a unit a key suffix encodes
+        return None
+    km = _KEY_UNIT.search(key.split(".")[-1])
+    key_unit = _UNIT_NAMES.get(km.group(1).lower()) if km else None
+    if key_unit != unit:
+        return f"the sentence gives the value in {unit}, the key {'is read in ' + key_unit if key_unit else 'names no unit'}"
     return None
 
 

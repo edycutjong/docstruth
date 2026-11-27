@@ -99,7 +99,8 @@ class Roundtrip(Checker):
     kind = "roundtrip_behaviour"
     observes = "`config export` -> `config import [--force]` -> `config export` in a fresh echo-provider home"
     Args = Args
-    modelled_qualifiers = frozenset({"when", "if"})  # e.g. "Add --force only when the file should replace"
+    # e.g. "Add --force only when the file should replace"; negation: POLARITY reads "not included" as the direction
+    modelled_qualifiers = frozenset({"when", "if", "negation"})
 
     def expected(self, args: Args) -> str:
         return "survives" if args.behaviour.startswith("key_survives:") else EXPECTED[args.behaviour]

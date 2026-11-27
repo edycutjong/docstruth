@@ -236,7 +236,7 @@
     "sections_counted": [],
     "native": 0,
     "salvaged": 0,
-    "not_reached": [],
+    "not_reached_or_capped": [],
     "section_errors": [
      "AgentOutputValidationError"
     ],
@@ -261,7 +261,7 @@
     "sections_counted": [],
     "native": 0,
     "salvaged": 0,
-    "not_reached": [],
+    "not_reached_or_capped": [],
     "section_errors": [
      "AgentOutputValidationError"
     ],
@@ -286,7 +286,7 @@
     "sections_counted": [],
     "native": 0,
     "salvaged": 0,
-    "not_reached": [],
+    "not_reached_or_capped": [],
     "section_errors": [
      "AgentOutputValidationError"
     ],
@@ -315,7 +315,7 @@
     ],
     "native": 1,
     "salvaged": 0,
-    "not_reached": [],
+    "not_reached_or_capped": [],
     "section_errors": [
      null,
      null,
@@ -354,7 +354,7 @@
     ],
     "native": 0,
     "salvaged": 1,
-    "not_reached": [],
+    "not_reached_or_capped": [],
     "section_errors": [
      "AgentOutputValidationError",
      "AgentOutputValidationError",
@@ -391,7 +391,7 @@
     "sections_counted": [],
     "native": 0,
     "salvaged": 0,
-    "not_reached": [
+    "not_reached_or_capped": [
      4
     ],
     "section_errors": [
@@ -426,7 +426,7 @@
     "sections_counted": [],
     "native": 0,
     "salvaged": 0,
-    "not_reached": [
+    "not_reached_or_capped": [
      4
     ],
     "section_errors": [
@@ -465,7 +465,7 @@
     "sections_counted": [],
     "native": 0,
     "salvaged": 0,
-    "not_reached": [],
+    "not_reached_or_capped": [],
     "section_errors": [
      "AgentOutputValidationError",
      "AgentOutputValidationError",
@@ -503,7 +503,7 @@
     "sections_counted": [],
     "native": 0,
     "salvaged": 0,
-    "not_reached": [],
+    "not_reached_or_capped": [],
     "section_errors": [
      "AgentOutputValidationError",
      "AgentOutputValidationError",
@@ -532,6 +532,6 @@
    }
   ]
  },
- "verdict_line": "G2 verdict: FAIL \u00b7 baseline \u00b7 1 of 4 (native 1 / salvaged 0) \u00b7 path baseline \u00b7 capped: fanout (section 4 not reached), fanout_forced (cap hit during section 4)",
+ "verdict_line": "G2 verdict: FAIL · baseline · 1 of 4 (native 1 / salvaged 0) · path baseline · capped: fanout (section 4 not reached), fanout_forced (cap hit during section 4)",
  "ranking": "counted -> native -> fewer provider requests: baseline (1 counted, 1 native, 14 requests) > typed (1 counted, 0 native, 16 requests) > fanout_forced = fanout (0)"
 }

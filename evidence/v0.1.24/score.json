@@ -1,7 +1,7 @@
 {
  "harness_regression": {
-  "k": 17,
-  "k_of_n": "17 of 28",
+  "k": 16,
+  "k_of_n": "16 of 28",
   "n": 28,
   "n_definition": "labels whose gold checker is implemented, minus g36/g37 and source_constant labels",
   "outside": {
@@ -111,9 +111,9 @@
     "checker": "provider_field",
     "gold": "VALID",
     "id": "g18",
-    "reason": "match",
-    "reproduces": true,
-    "verdict": "VALID"
+    "reason": "ungrounded_proposal",
+    "reproduces": false,
+    "verdict": "UNCHECKABLE"
    },
    {
     "checker": "provider_field",
@@ -246,8 +246,8 @@
   ],
   "verdict_counts_all_file_claims": {
    "INVALID": 1,
-   "UNCHECKABLE": 51,
-   "VALID": 17
+   "UNCHECKABLE": 52,
+   "VALID": 16
   }
  },
  "mode": "proposer=file",
@@ -286,6 +286,6 @@
   "recall_gold_n_of_m": "n/a (no model ran)",
   "verdicts": 0
  },
- "verdicts_digest": "31fb9a614d4f15a5",
+ "verdicts_digest": "47ef7af89ac230d5",
  "version": "0.1.24"
 }

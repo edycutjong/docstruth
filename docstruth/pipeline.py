@@ -60,10 +60,13 @@ def commit_of(checkout: Path, ref: str) -> str:
 
 def load_claims_file(path: Path) -> list[Item]:
     items = []
-    for line in path.read_text().splitlines():
+    for n, line in enumerate(path.read_text().splitlines(), 1):
         if line.strip():
             d = json.loads(line)
-            items.append(Item(Claim.model_validate(d["claim"]), "file", d.get("claim_id")))
+            c = Claim.model_validate(d["claim"])
+            if not c.doc.strip():  # only the live extractor fills doc in; a claims file must name it
+                raise ValueError(f"{path.name}:{n}: claim has no doc path")
+            items.append(Item(c, "file", d.get("claim_id")))
     return items
 
 
@@ -76,6 +79,7 @@ def judge_all(
     except sandbox.SandboxUnavailable as e:
         sb, info = None, SandboxInfo(openminion_version=version, python="", extras_installed=[], venv_path_hash="")
         print(f"! sandbox venv for openminion {version} could not be built: {e}")
+    mixed = len({i.proposer for i in items}) > 1  # one verdict per proposer: the ticker counts verdicts, not claims
     lines_by_doc: dict[str, list[str]] = {}
     verdicts: list[Verdict] = []
     rejections: list[GuardRejection] = []
@@ -111,7 +115,7 @@ def judge_all(
         if ticker:
             c = Counter(v.verdict for v in verdicts if v.claim.doc == doc)
             print(
-                f"{doc:<28} {len(its):>3} claims · VALID {c['VALID']:>2} · INVALID {c['INVALID']} · "
+                f"{doc:<28} {len(its):>3} {'verdicts' if mixed else 'claims'} · VALID {c['VALID']:>2} · INVALID {c['INVALID']} · "
                 f"NOT_RUN {c['NOT_RUN']} · UNCHECKABLE {c['UNCHECKABLE']:>2}   ({time.monotonic() - t0:.0f}s)"
             )
     return verdicts, rejections, info, sb
@@ -133,6 +137,8 @@ def summarize(r: Report) -> dict:
         "sections_total": len(r.sections) if r.sections else None,
         "section_errors_by_type": dict(Counter(f.error_type for f in r.section_failures)),
         "claims": len(vs),
+        # a mixed report holds one verdict per proposer, so a sentence both read is counted twice in "claims" (QA r3)
+        "distinct_sentences": len({(v.claim.doc, v.claim.line, v.claim.quote) for v in vs}),
         "claims_proposer_model": sum(v.proposer == "model" for v in vs),
         "claims_proposer_file": sum(v.proposer == "file" for v in vs),
         "valid": sum(v.verdict == "VALID" for v in vs),
@@ -165,8 +171,11 @@ def summarize(r: Report) -> dict:
 
 
 def totals_line(s: dict) -> str:
+    claims = f"{s['claims']} claims"
+    if s["mode"] == "mixed":
+        claims = f"{s['claims']} verdicts ({s['distinct_sentences']} distinct sentences; one verdict per proposer)"
     parts = [
-        f"{s['claims']} claims",
+        claims,
         f"VALID {s['valid']}",
         f"INVALID (model-proposed) {s['invalid_reported_model']}",
         f"hand-found, re-checked twice: {s['invalid_reported_file']}",

@@ -483,7 +483,7 @@ def main() -> int:
         "counted": sum(bool(r.get("counted")) for r in results),
         "native": sum(bool(r.get("counted")) and bool(r.get("native")) for r in results),
         "salvaged": sum(bool(r.get("counted")) and bool(r.get("salvaged")) for r in results),
-        "not_reached": [r["section"] for r in results if r.get("not_reached") or r.get("capped")],
+        "not_reached_or_capped": [r["section"] for r in results if r.get("not_reached") or r.get("capped")],
         "sections": results,
         "http_log": COUNTER["log"],
     }
@@ -492,7 +492,16 @@ def main() -> int:
         json.dumps(
             {
                 k: summary[k]
-                for k in ("arm", "model_id", "requests_total", "counted", "native", "salvaged", "not_reached", "capped")
+                for k in (
+                    "arm",
+                    "model_id",
+                    "requests_total",
+                    "counted",
+                    "native",
+                    "salvaged",
+                    "not_reached_or_capped",
+                    "capped",
+                )
             }
         )
     )

@@ -2,14 +2,15 @@
 
 openminion **0.1.24** (PyPI, no extras), Python 3.13 (project env) and 3.12 (scratch env), macOS arm64, 2026-11-27.
 
-These are the SDK calls the extraction experiment (`scripts/g2_arms.py`) and the probe exercise; the `docstruth`
-package does not call the SDK yet. Two sources:
+These are the SDK calls the extraction experiment (`scripts/g2_arms.py`), the live path (`docstruth/extract.py`: 68
+recorded `Agent.run` calls in `evidence/v0.1.24-live/report.json`) and the probe exercise. Two sources:
 
 1. **No key needed:** `uv run python scripts/sdk_probe.py` runs every call against OpenMinion's built-in `echo` provider in
    a throwaway home. Output committed as `evidence/sdk-probe-0.1.24.json`; CI is configured to re-run the probe on every push and
    `tests/test_sdk_probe.py` asserts the same properties. `echo` replies with the message it was sent, so these runs prove the SDK plumbing, not model quality.
-2. **Real providers:** the day-1 extraction runs in `evidence/g2.json` (free tiers) produced no validated output;
-   they exercised the error paths only (`ProviderError`, `TurnTimeoutError`, `AgentOutputValidationError`).
+2. **Real providers:** day 1 in `evidence/g2.json` (free tiers) produced no validated output and exercised the error
+   paths only (`ProviderError`, `TurnTimeoutError`, `AgentOutputValidationError`). Day 2 (`evidence/g2/day2/*.json`) and
+   the live run (`evidence/v0.1.24-live/`) produced validated ClaimLists on OpenRouter `particle-ai/particle-1:free`.
 
 ## Calls and what came back (echo provider, `evidence/sdk-probe-0.1.24.json`)
 
@@ -32,5 +33,7 @@ package does not call the SDK yet. Two sources:
 - **A bare turn on `echo` is 3 LLM calls; automatic fact extraction adds a 4th.** This matches `docs/turn-budgets.md` §"Automatic
   fact extraction" at v0.1.24 (default `enabled: true`, `min_user_message_chars: 8` after trimming), measured with
   `stats.llm_calls`. Setting `brain.auto_fact_extraction.enabled: false` is the documented way to save that call.
-- **`forced_tools` reaches the request payload.** Not yet measured on a real provider: the `fanout_forced` arm in
-  `evidence/g2.json` has not run.
+- **`forced_tools` reaches the request payload**, on echo and on a real provider: the `fanout_forced` arm
+  (`evidence/g2/day2/fanout_forced.json`, OpenRouter `particle-ai/particle-1:free`) carried `forced_tools` in 4 of 4
+  sections. Whether the model is actually forced to call the tool is not measured: no tool-call count was stored, and
+  section 4 hit the request cap.
