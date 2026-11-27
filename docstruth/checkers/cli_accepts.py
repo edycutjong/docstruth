@@ -20,6 +20,11 @@ from .base import Checker, StrictArgs, grounded
 
 _OPT_LINE = re.compile(r"^\s*(usage:|-)", re.I)
 _MODNOTFOUND = re.compile(r"ModuleNotFoundError: No module named '([\w.]+)'")
+# the only non-zero `--help` exits that say something about the documented surface: the CLI rejected the command/option
+# (Click/Typer/argparse usage error) or could not import its own code. Anything else (a credential, a socket, a lock,
+# a permission) is the environment speaking: NOT_RUN, never INVALID.
+_USAGE = re.compile(r"no such (command|option)|unrecognized arguments|invalid choice|^usage:|^error: ", re.I | re.M)
+_IMPORT = re.compile(r"\b(ModuleNotFoundError|ImportError)\b")
 
 
 class Args(StrictArgs):
@@ -87,7 +92,11 @@ class CliAccepts(Checker):
                     decline_text=f"'{prog}' is not a console script of the installed openminion",
                 )
             if r.step.exit_code != 0:
-                m = _MODNOTFOUND.search(r.stderr + r.stdout)
+                text = r.stderr + r.stdout
+                if not (_IMPORT.search(text) or (r.step.exit_code == 2 and _USAGE.search(text))):
+                    why = f"--help exited {r.step.exit_code} with neither a usage error nor an import error"
+                    return self._fail([r], why, self.expected(args), h, t0)
+                m = _MODNOTFOUND.search(text)
                 tail = f": ModuleNotFoundError: No module named '{m.group(1)}'" if m else ""
                 return self._obs([r], f"exit {r.step.exit_code}{tail}", self.expected(args), h, t0)
             if args.flag:
