@@ -1,0 +1,198 @@
+{
+ "experiment": "extraction arms over 4 canonical sections, one quota unit (<= 20 provider requests) per arm",
+ "openminion": "0.1.24",
+ "tag": "v0.1.24",
+ "base_for_section_4": "v0.1.21",
+ "sections": [
+  {
+   "id": 1,
+   "doc": "turn-budgets.md",
+   "start": 8,
+   "end": 30,
+   "heading": "## What the defaults control",
+   "rule": "heading section holding the defaults table"
+  },
+  {
+   "id": 2,
+   "doc": "getting-started.md",
+   "start": 301,
+   "end": 324,
+   "heading": "(config export/import passage)",
+   "rule": "from 'To move an existing setup' to 'address an early stop'"
+  },
+  {
+   "id": 3,
+   "doc": "runtime-surfaces.md",
+   "start": 139,
+   "end": 169,
+   "heading": "### 4. Companion operator CLIs",
+   "rule": "heading section holding the `sessctl` item"
+  },
+  {
+   "id": 4,
+   "doc": "turn-budgets.md",
+   "start": 51,
+   "end": 112,
+   "heading": "## Automatic fact extraction",
+   "rule": "largest added hunk outside section 1 in git diff -U0 v0.1.21 v0.1.24",
+   "hunk": {
+    "start": 51,
+    "added_lines": 62
+   }
+  }
+ ],
+ "harness": "scripts/g2_arms.py (arms), scripts/g2_sections.py (sections)",
+ "metric": "a section counts when >= 1 guard-accepted claim matches a gold label (same doc, |line delta| <= 2, token Jaccard >= 0.6); bar >= 3 of 4 on one controlled arm",
+ "status": "pending: quota day 1 of 2 produced no model reply on any free provider",
+ "verdict": null,
+ "provider_id": null,
+ "model_id": null,
+ "controlled_model": null,
+ "arms_run": [],
+ "capped": [],
+ "incomplete": [
+  "baseline",
+  "typed",
+  "fanout",
+  "fanout_forced"
+ ],
+ "day1": {
+  "date": "2026-11-27",
+  "summary": "gemini-4-hydrogen and gemini-3-flash: 429 GenerateRequestsPerDayPerProjectPerModel-FreeTier (limit 20/day) on the first request; gemini-3.6-flash: replies took ~47 s per request, every section hit the turn timeout (90 s, then 300 s); OpenRouter google/gemma-4-31b-it:free and inclusionai/ling-3.2-flash:free: 429 'temporarily rate-limited upstream'; Groq qwen/qwen3.8-27b: 7,000 input tokens per minute, smaller than one section's turn (429 on the 3rd request)",
+  "runs": [
+   {
+    "file": "evidence/g2/day1/36flash-k3-baseline.json",
+    "arm": "baseline",
+    "provider_id": "gemini",
+    "model_id": "gemini-3.6-flash",
+    "key_slot": [
+     "slot3"
+    ],
+    "requests": 8,
+    "cap": 20,
+    "http_statuses": {
+     "200": 1
+    },
+    "sections_reached": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "section_errors": [
+     "TurnTimeoutError"
+    ],
+    "counted": 0
+   },
+   {
+    "file": "evidence/g2/day1/3flash-k2-baseline.json",
+    "arm": "baseline",
+    "provider_id": "gemini",
+    "model_id": "gemini-3-flash-preview",
+    "key_slot": [
+     "slot2"
+    ],
+    "requests": 12,
+    "cap": 20,
+    "http_statuses": {
+     "429": 12
+    },
+    "sections_reached": [
+     1
+    ],
+    "section_errors": [
+     "ProviderError"
+    ],
+    "counted": 0
+   },
+   {
+    "file": "evidence/g2/day1/ctl-gemma-baseline.json",
+    "arm": "baseline",
+    "provider_id": "openrouter",
+    "model_id": "google/gemma-4-31b-it:free",
+    "key_slot": [
+     "slot0"
+    ],
+    "requests": 20,
+    "cap": 20,
+    "http_statuses": {
+     "429": 20
+    },
+    "sections_reached": [
+     1,
+     2
+    ],
+    "section_errors": [
+     "ProviderError"
+    ],
+    "counted": 0
+   },
+   {
+    "file": "evidence/g2/day1/hydrogen-k1-baseline.json",
+    "arm": "baseline",
+    "provider_id": "gemini",
+    "model_id": "gemini-4-hydrogen",
+    "key_slot": [
+     "slot1"
+    ],
+    "requests": 12,
+    "cap": 20,
+    "http_statuses": {
+     "429": 12
+    },
+    "sections_reached": [
+     1
+    ],
+    "section_errors": [
+     "ProviderError"
+    ],
+    "counted": 0
+   },
+   {
+    "file": "evidence/g2/day1/try-groq-baseline.json",
+    "arm": "baseline",
+    "provider_id": "groq",
+    "model_id": "qwen/qwen3.8-27b",
+    "key_slot": [
+     "slot0"
+    ],
+    "requests": 5,
+    "cap": 8,
+    "http_statuses": {
+     "200": 2,
+     "400": 1,
+     "429": 2
+    },
+    "sections_reached": [
+     1
+    ],
+    "section_errors": [
+     "AgentOutputValidationError"
+    ],
+    "counted": 0
+   },
+   {
+    "file": "evidence/g2/day1/try-ling-baseline.json",
+    "arm": "baseline",
+    "provider_id": "openrouter",
+    "model_id": "inclusionai/ling-3.2-flash:free",
+    "key_slot": [
+     "slot0"
+    ],
+    "requests": 8,
+    "cap": 8,
+    "http_statuses": {
+     "429": 8
+    },
+    "sections_reached": [
+     1
+    ],
+    "section_errors": [
+     "ProviderError"
+    ],
+    "counted": 0
+   }
+  ]
+ },
+ "gemini_key_projects": "not identifiable: the 429 body names quota id, model and limit but no project; key slots are recorded, projects are not"
+}

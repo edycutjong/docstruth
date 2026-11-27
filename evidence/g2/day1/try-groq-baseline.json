@@ -1,0 +1,106 @@
+{
+ "arm": "baseline",
+ "provider_id": "groq",
+ "model_id": "qwen/qwen3.8-27b",
+ "key_slots": [
+  "slot0"
+ ],
+ "tag": "v0.1.24",
+ "openminion": "0.1.24",
+ "requests_total": 5,
+ "cap": 8,
+ "capped": false,
+ "counted": 0,
+ "native": 0,
+ "salvaged": 0,
+ "not_reached": [],
+ "sections": [
+  {
+   "section": 1,
+   "doc": "turn-budgets.md",
+   "start": 8,
+   "end": 30,
+   "error": "AgentOutputValidationError",
+   "raw_text": "openminion: [system: UNEXECUTABLE_TOOL_ENVELOPE]\nThe model generated a tool envelope that could not be executed.\nTarget: unknown\nReason: unknown\nThis response has been blocked to prevent raw markup leak.",
+   "ok_parse": false,
+   "claims": [],
+   "requests": 5,
+   "seconds": 4.6,
+   "guard_accepted": 0,
+   "gold_matched": 0,
+   "counted": false
+  }
+ ],
+ "http_log": [
+  {
+   "n": 1,
+   "status": 200,
+   "t": 0.79,
+   "headers": {
+    "x-ratelimit-limit-requests": "1000",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "999",
+    "x-ratelimit-remaining-tokens": "4686",
+    "x-ratelimit-reset-requests": "1m26.4s",
+    "x-ratelimit-reset-tokens": "24.855s"
+   }
+  },
+  {
+   "n": 2,
+   "status": 200,
+   "t": 0.69,
+   "headers": {
+    "x-ratelimit-limit-requests": "1000",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "998",
+    "x-ratelimit-remaining-tokens": "1731",
+    "x-ratelimit-reset-requests": "2m52.8s",
+    "x-ratelimit-reset-tokens": "49.868s"
+   }
+  },
+  {
+   "n": 3,
+   "status": 429,
+   "t": 0.09,
+   "body": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_REDACTED` service tier `on_demand` on input tokens per minute (ITPM): Limit 7000, Used 5737, Requested 1310. Please try again in 402.857142ms. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n",
+   "headers": {
+    "retry-after": "1",
+    "x-ratelimit-limit-requests": "1000",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "998",
+    "x-ratelimit-remaining-tokens": "2084",
+    "x-ratelimit-reset-requests": "2m52.8s",
+    "x-ratelimit-reset-tokens": "49.174s"
+   }
+  },
+  {
+   "n": 4,
+   "status": 400,
+   "t": 0.58,
+   "body": "{\"error\":{\"message\":\"tool call validation failed: parameters for tool submit_output did not match schema: errors: [`/answer_mode`: expected string, but got number]\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"\\u003ctool_call\\u003e\\n\\u003cfunction=submit_output\\u003e\\n\\u003cparameter=needs_sources\\u003e\\nfalse\\n\\u003c/parameter\\u003e\\n\\u003cparameter=time_sensitive\\u003e\\nfalse\\n\\u003c/parameter\\u003e\\n\\u003cparameter=reason\\u003e\\nThe provided text is a static documentation excerpt describing configuration defaults and token budgets. No fresh, live, or time-dependent facts are needed.\\n\\u003c/parameter\\u003e\\n\\u003cparameter=answer_mode\\u003e\\n17\\n\\u003c/parameter\\u003e\\n\\u003c/function\\u003e\\n\\u003c/tool_call\\u003e\"}}\n",
+   "headers": {
+    "x-ratelimit-limit-requests": "1000",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "997",
+    "x-ratelimit-remaining-tokens": "619",
+    "x-ratelimit-reset-requests": "4m19.2s",
+    "x-ratelimit-reset-tokens": "59.322s"
+   }
+  },
+  {
+   "n": 5,
+   "status": 429,
+   "t": 0.08,
+   "body": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_REDACTED` service tier `on_demand` on input tokens per minute (ITPM): Limit 7000, Used 6782, Requested 1310. Please try again in 9.36s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n",
+   "headers": {
+    "retry-after": "10",
+    "x-ratelimit-limit-requests": "1000",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "997",
+    "x-ratelimit-remaining-tokens": "777",
+    "x-ratelimit-reset-requests": "4m19.2s",
+    "x-ratelimit-reset-tokens": "58.131s"
+   }
+  }
+ ]
+}
