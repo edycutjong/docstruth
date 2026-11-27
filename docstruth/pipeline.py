@@ -191,6 +191,9 @@ def write(r: Report, out: Path) -> dict:
                 if k in prev:
                     s[k] = prev[k]
     (out / "summary.json").write_text(json.dumps(s, indent=1, sort_keys=True) + "\n")
+    from .render import write_html  # report.html beside report.json on every write
+
+    write_html(out)
     return s
 
 

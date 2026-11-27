@@ -88,6 +88,17 @@ def _cmd_score(a: argparse.Namespace) -> int:
     )
     print(f"harness regression (proposer=file): {hr['k_of_n']} verdicts reproduce the labels")
     print(f"wrote {out}")
+    if summ.exists() and out.parent == summ.parent:
+        from .render import write_html
+
+        print(f"wrote {write_html(summ.parent)}")
+    return 0
+
+
+def _cmd_render(a: argparse.Namespace) -> int:
+    from .render import write_html
+
+    print(f"wrote {write_html(Path(a.run_dir))}")
     return 0
 
 
@@ -153,6 +164,10 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--audit", default=None, help="audit.jsonl")
     s.add_argument("--out", default=None)
     s.set_defaults(func=_cmd_score)
+
+    h = sub.add_parser("render", help="write report.html next to a saved report.json (static, works offline)")
+    h.add_argument("run_dir", help="directory holding report.json + summary.json (+ score.json)")
+    h.set_defaults(func=_cmd_render)
 
     a = p.parse_args(argv)
     if not getattr(a, "func", None):
