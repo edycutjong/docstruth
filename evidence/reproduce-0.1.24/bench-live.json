@@ -1,0 +1,33 @@
+{
+ "checker_per_observation": {
+  "config_default": {
+   "n": 4,
+   "percentiles": "not reported: n < 10",
+   "raw_ms": [
+    1497,
+    1499,
+    1508,
+    1848
+   ]
+  }
+ },
+ "claims": 5,
+ "claims_per_min": 1.9,
+ "extraction_per_section_call": {
+  "n": 4,
+  "percentiles": "not reported: n < 10",
+  "raw_ms": [
+   16139,
+   19187,
+   21466,
+   24509
+  ]
+ },
+ "measured_at": "2026-11-27T03:56:01.208143Z",
+ "mode": "live",
+ "model_calls": 12,
+ "model_id": "particle-ai/particle-1:free",
+ "openminion_version": "0.1.24",
+ "provider_id": "openrouter",
+ "wall_clock_s": 160.0
+}

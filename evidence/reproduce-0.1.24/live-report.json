@@ -1,0 +1,711 @@
+{
+ "schema_version": "1",
+ "docstruth_version": "0.1.0",
+ "openminion_version": "0.1.24",
+ "docs_repo": "https://github.com/OpenMinion/openminion.git",
+ "docs_ref": "v0.1.24",
+ "docs_commit": "a52088443c67a47c8fbf660f47ec6f748b3247f3",
+ "mode": "live",
+ "provider_id": "openrouter",
+ "model_id": "particle-ai/particle-1:free",
+ "model_calls": 12,
+ "wall_clock_s": 160.0,
+ "cost_usd": 0.0,
+ "started_at": "2026-11-27T03:56:01.208143Z",
+ "verdicts": [
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 12,
+    "quote": "`runtime.tool_selection.max_tools_per_turn` | `6`",
+    "kind": "other",
+    "checker": "config_default",
+    "args": {
+     "key": "runtime.tool_selection.max_tools_per_turn",
+     "expected": "6"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-a349f6c3ec",
+   "proposer": "model",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed '6'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "init",
+        "--provider",
+        "echo"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Initialized config at /private$TMP/omhome/.openminion/agents.json (storage: /private$TMP/omdata/state/openminion.db)\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "show"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "{\n  \"action_policy\": {\n    \"affirmative_tokens\": [\n      \"yes\",\n      \"y\",\n      \"proceed\",\n      \"go\",\n      \"confirm\",\n      \"sure\",\n      \"affirmative\",\n      \"sounds good\"\n    ],\n    \"allow_read_only_without_prompt\": true,\n    \"default_action\": \"require_confirm\",\n    \"mode\": \"auto\",\n    \"negative_tokens\": [\n      \"no\",\n      \"n\",\n      \"cancel\",\n      \"stop\",\n      \"abort\",\n      \"not now\"\n    ],\n    \"rules\": []\n  },\n  \"agents\": {\n    \"openminion\": {\n      \"default_channel\": \"console\",\n      \"name\": \"openminion\",\n      \"provider\": \"echo\",\n      \"role\": \"\",\n      \"system_prompt\": \"\",\n      \"thinking\": \"\"\n    }\n  },\n  \"channel_authenticity\": {\n    \"allowed_algorithms\": [\n      \"hmac-sha256\"\n    ],\n    \"max_age_seconds\": 300,\n    \"mode\": \"warn\",\n    \"required_channels\": [],\n    \"secret_env_by_channel\": {},\n    \"trusted_channels\": [\n      \"console\"\n    ]\n  },\n  \"channel_policy\": {\n    \"dm_allowlist\": [],\n    \"dm_policy\": \"pairing\",\n    \"group_allowlist\": [],\n    \"group_policy\": \"disabled\",\n    \"paired_dm_senders\": []\n  },\n  \"channels\": {},\n  \"context\": {\n    \"identity_budget\": null\n  },\n  \"enabled_channels\": [\n    \"console\"\n  ],\n  \"enabled_plugins\": [\n    \"validate\"\n  ],\n  \"gateway\": {\n    \"api_turn_timeout_seconds\": 45,\n    \"brain_integration_mode\": \"contextctl_authoritative\",\n    \"host\": \"127.0.0.1\",\n    \"port\": 18789\n  },\n  \"identity\": {\n    \"bundle_root\": \"\",\n    \"db_path\": \"\",\n    \"root\": \"\"\n  },\n  \"providers\": {\n    \"anthropic\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"ANTHROPIC_API_KEY\",\n      \"api_version\": \"2023-06-01\",\n      \"base_url\": \"https://api.anthropic.com/v1\",\n      \"enable_vision_input\": false,\n      \"http_connection_reuse_enabled\": true,\n      \"max_tokens\": 1024,\n      \"model\": \"claude-sonnet-5\",\n      \"temperature\": 0.2,\n      \"timeout_seconds\": 60,\n      \"tool_call_strategy\": \"native\"\n    },\n    \"cerebras\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"CEREBRAS_API_KEY\",\n      \"base_url\": \"https://api.cerebras.ai/v1\",\n      \"http_connection_reuse_enabled\": true,\n      \"mode\n…[truncated]"
+      }
+     ],
+     "observed": "6",
+     "expected": "6",
+     "duration_ms": 1848,
+     "sandbox_id": "1162f580ae",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 13,
+    "quote": "`runtime.tool_selection.tool_prompt_token_budget` | `600`",
+    "kind": "other",
+    "checker": "config_default",
+    "args": {
+     "key": "runtime.tool_selection.tool_prompt_token_budget",
+     "expected": "600"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-647853da73",
+   "proposer": "model",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed '600'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "init",
+        "--provider",
+        "echo"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Initialized config at $TMP/omhome/.openminion/agents.json (storage: $TMP/omdata/state/openminion.db)\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "show"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "{\n  \"action_policy\": {\n    \"affirmative_tokens\": [\n      \"yes\",\n      \"y\",\n      \"proceed\",\n      \"go\",\n      \"confirm\",\n      \"sure\",\n      \"affirmative\",\n      \"sounds good\"\n    ],\n    \"allow_read_only_without_prompt\": true,\n    \"default_action\": \"require_confirm\",\n    \"mode\": \"auto\",\n    \"negative_tokens\": [\n      \"no\",\n      \"n\",\n      \"cancel\",\n      \"stop\",\n      \"abort\",\n      \"not now\"\n    ],\n    \"rules\": []\n  },\n  \"agents\": {\n    \"openminion\": {\n      \"default_channel\": \"console\",\n      \"name\": \"openminion\",\n      \"provider\": \"echo\",\n      \"role\": \"\",\n      \"system_prompt\": \"\",\n      \"thinking\": \"\"\n    }\n  },\n  \"channel_authenticity\": {\n    \"allowed_algorithms\": [\n      \"hmac-sha256\"\n    ],\n    \"max_age_seconds\": 300,\n    \"mode\": \"warn\",\n    \"required_channels\": [],\n    \"secret_env_by_channel\": {},\n    \"trusted_channels\": [\n      \"console\"\n    ]\n  },\n  \"channel_policy\": {\n    \"dm_allowlist\": [],\n    \"dm_policy\": \"pairing\",\n    \"group_allowlist\": [],\n    \"group_policy\": \"disabled\",\n    \"paired_dm_senders\": []\n  },\n  \"channels\": {},\n  \"context\": {\n    \"identity_budget\": null\n  },\n  \"enabled_channels\": [\n    \"console\"\n  ],\n  \"enabled_plugins\": [\n    \"validate\"\n  ],\n  \"gateway\": {\n    \"api_turn_timeout_seconds\": 45,\n    \"brain_integration_mode\": \"contextctl_authoritative\",\n    \"host\": \"127.0.0.1\",\n    \"port\": 18789\n  },\n  \"identity\": {\n    \"bundle_root\": \"\",\n    \"db_path\": \"\",\n    \"root\": \"\"\n  },\n  \"providers\": {\n    \"anthropic\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"ANTHROPIC_API_KEY\",\n      \"api_version\": \"2023-06-01\",\n      \"base_url\": \"https://api.anthropic.com/v1\",\n      \"enable_vision_input\": false,\n      \"http_connection_reuse_enabled\": true,\n      \"max_tokens\": 1024,\n      \"model\": \"claude-sonnet-5\",\n      \"temperature\": 0.2,\n      \"timeout_seconds\": 60,\n      \"tool_call_strategy\": \"native\"\n    },\n    \"cerebras\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"CEREBRAS_API_KEY\",\n      \"base_url\": \"https://api.cerebras.ai/v1\",\n      \"http_connection_reuse_enabled\": true,\n      \"mode\n…[truncated]"
+      }
+     ],
+     "observed": "600",
+     "expected": "600",
+     "duration_ms": 1508,
+     "sandbox_id": "d7fed6eb9f",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 15,
+    "quote": "`security.tool_policy.max_calls_per_run` | `160`",
+    "kind": "other",
+    "checker": "config_default",
+    "args": {
+     "key": "security.tool_policy.max_calls_per_run",
+     "expected": "160"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-aa9e97e690",
+   "proposer": "model",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed '160'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "init",
+        "--provider",
+        "echo"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Initialized config at /private$TMP/omhome/.openminion/agents.json (storage: /private$TMP/omdata/state/openminion.db)\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "show"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "{\n  \"action_policy\": {\n    \"affirmative_tokens\": [\n      \"yes\",\n      \"y\",\n      \"proceed\",\n      \"go\",\n      \"confirm\",\n      \"sure\",\n      \"affirmative\",\n      \"sounds good\"\n    ],\n    \"allow_read_only_without_prompt\": true,\n    \"default_action\": \"require_confirm\",\n    \"mode\": \"auto\",\n    \"negative_tokens\": [\n      \"no\",\n      \"n\",\n      \"cancel\",\n      \"stop\",\n      \"abort\",\n      \"not now\"\n    ],\n    \"rules\": []\n  },\n  \"agents\": {\n    \"openminion\": {\n      \"default_channel\": \"console\",\n      \"name\": \"openminion\",\n      \"provider\": \"echo\",\n      \"role\": \"\",\n      \"system_prompt\": \"\",\n      \"thinking\": \"\"\n    }\n  },\n  \"channel_authenticity\": {\n    \"allowed_algorithms\": [\n      \"hmac-sha256\"\n    ],\n    \"max_age_seconds\": 300,\n    \"mode\": \"warn\",\n    \"required_channels\": [],\n    \"secret_env_by_channel\": {},\n    \"trusted_channels\": [\n      \"console\"\n    ]\n  },\n  \"channel_policy\": {\n    \"dm_allowlist\": [],\n    \"dm_policy\": \"pairing\",\n    \"group_allowlist\": [],\n    \"group_policy\": \"disabled\",\n    \"paired_dm_senders\": []\n  },\n  \"channels\": {},\n  \"context\": {\n    \"identity_budget\": null\n  },\n  \"enabled_channels\": [\n    \"console\"\n  ],\n  \"enabled_plugins\": [\n    \"validate\"\n  ],\n  \"gateway\": {\n    \"api_turn_timeout_seconds\": 45,\n    \"brain_integration_mode\": \"contextctl_authoritative\",\n    \"host\": \"127.0.0.1\",\n    \"port\": 18789\n  },\n  \"identity\": {\n    \"bundle_root\": \"\",\n    \"db_path\": \"\",\n    \"root\": \"\"\n  },\n  \"providers\": {\n    \"anthropic\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"ANTHROPIC_API_KEY\",\n      \"api_version\": \"2023-06-01\",\n      \"base_url\": \"https://api.anthropic.com/v1\",\n      \"enable_vision_input\": false,\n      \"http_connection_reuse_enabled\": true,\n      \"max_tokens\": 1024,\n      \"model\": \"claude-sonnet-5\",\n      \"temperature\": 0.2,\n      \"timeout_seconds\": 60,\n      \"tool_call_strategy\": \"native\"\n    },\n    \"cerebras\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"CEREBRAS_API_KEY\",\n      \"base_url\": \"https://api.cerebras.ai/v1\",\n      \"http_connection_reuse_enabled\": true,\n      \"mode\n…[truncated]"
+      }
+     ],
+     "observed": "160",
+     "expected": "160",
+     "duration_ms": 1497,
+     "sandbox_id": "f591ea99c9",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 16,
+    "quote": "`runtime.session_context_token_budget` | `0`",
+    "kind": "other",
+    "checker": "config_default",
+    "args": {
+     "key": "runtime.session_context_token_budget",
+     "expected": "0"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-240b947161",
+   "proposer": "model",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed '0'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "init",
+        "--provider",
+        "echo"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Initialized config at /private$TMP/omhome/.openminion/agents.json (storage: /private$TMP/omdata/state/openminion.db)\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "show"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "{\n  \"action_policy\": {\n    \"affirmative_tokens\": [\n      \"yes\",\n      \"y\",\n      \"proceed\",\n      \"go\",\n      \"confirm\",\n      \"sure\",\n      \"affirmative\",\n      \"sounds good\"\n    ],\n    \"allow_read_only_without_prompt\": true,\n    \"default_action\": \"require_confirm\",\n    \"mode\": \"auto\",\n    \"negative_tokens\": [\n      \"no\",\n      \"n\",\n      \"cancel\",\n      \"stop\",\n      \"abort\",\n      \"not now\"\n    ],\n    \"rules\": []\n  },\n  \"agents\": {\n    \"openminion\": {\n      \"default_channel\": \"console\",\n      \"name\": \"openminion\",\n      \"provider\": \"echo\",\n      \"role\": \"\",\n      \"system_prompt\": \"\",\n      \"thinking\": \"\"\n    }\n  },\n  \"channel_authenticity\": {\n    \"allowed_algorithms\": [\n      \"hmac-sha256\"\n    ],\n    \"max_age_seconds\": 300,\n    \"mode\": \"warn\",\n    \"required_channels\": [],\n    \"secret_env_by_channel\": {},\n    \"trusted_channels\": [\n      \"console\"\n    ]\n  },\n  \"channel_policy\": {\n    \"dm_allowlist\": [],\n    \"dm_policy\": \"pairing\",\n    \"group_allowlist\": [],\n    \"group_policy\": \"disabled\",\n    \"paired_dm_senders\": []\n  },\n  \"channels\": {},\n  \"context\": {\n    \"identity_budget\": null\n  },\n  \"enabled_channels\": [\n    \"console\"\n  ],\n  \"enabled_plugins\": [\n    \"validate\"\n  ],\n  \"gateway\": {\n    \"api_turn_timeout_seconds\": 45,\n    \"brain_integration_mode\": \"contextctl_authoritative\",\n    \"host\": \"127.0.0.1\",\n    \"port\": 18789\n  },\n  \"identity\": {\n    \"bundle_root\": \"\",\n    \"db_path\": \"\",\n    \"root\": \"\"\n  },\n  \"providers\": {\n    \"anthropic\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"ANTHROPIC_API_KEY\",\n      \"api_version\": \"2023-06-01\",\n      \"base_url\": \"https://api.anthropic.com/v1\",\n      \"enable_vision_input\": false,\n      \"http_connection_reuse_enabled\": true,\n      \"max_tokens\": 1024,\n      \"model\": \"claude-sonnet-5\",\n      \"temperature\": 0.2,\n      \"timeout_seconds\": 60,\n      \"tool_call_strategy\": \"native\"\n    },\n    \"cerebras\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"CEREBRAS_API_KEY\",\n      \"base_url\": \"https://api.cerebras.ai/v1\",\n      \"http_connection_reuse_enabled\": true,\n      \"mode\n…[truncated]"
+      }
+     ],
+     "observed": "0",
+     "expected": "0",
+     "duration_ms": 1499,
+     "sandbox_id": "575a0a9d9a",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 17,
+    "quote": "`runtime.tool_schema_shortlisting_enabled` | Unset; brain default `false`",
+    "kind": "other",
+    "checker": "config_default",
+    "args": {
+     "key": "runtime.tool_schema_shortlisting_enabled",
+     "expected": "false"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-c15a7d0e7a",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "qualified",
+   "reason_text": "sentence carries the qualifier 'unset', which config_default does not model",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  }
+ ],
+ "release_delta": [],
+ "census": [
+  {
+   "script": "a2actl",
+   "named_at": "docs/runtime-surfaces.md:159",
+   "command": [
+    "a2actl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "agentregctl",
+   "named_at": "docs/runtime-surfaces.md:154",
+   "command": [
+    "agentregctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "artifactctl",
+   "named_at": "docs/runtime-surfaces.md:155",
+   "command": [
+    "artifactctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "brainctl",
+   "named_at": "docs/runtime-surfaces.md:150",
+   "command": [
+    "brainctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "contextctl",
+   "named_at": "docs/runtime-surfaces.md:153",
+   "command": [
+    "contextctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "ctxctl",
+   "named_at": "docs/runtime-surfaces.md:153",
+   "command": [
+    "ctxctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "identityctl",
+   "named_at": "docs/runtime-surfaces.md:147",
+   "command": [
+    "identityctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "memctl",
+   "named_at": "docs/runtime-surfaces.md:151",
+   "command": [
+    "memctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "openminion-controlplane",
+   "named_at": "docs/runtime-surfaces.md:148",
+   "command": [
+    "openminion-controlplane",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "openminion-controlplane-slack",
+   "named_at": "docs/runtime-surfaces.md:157",
+   "command": [
+    "openminion-controlplane-slack",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "openminion-controlplane-telegram",
+   "named_at": "docs/runtime-surfaces.md:156",
+   "command": [
+    "openminion-controlplane-telegram",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "openminion-tool",
+   "named_at": "docs/runtime-surfaces.md:146",
+   "command": [
+    "openminion-tool",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "openminiond",
+   "named_at": "docs/runtime-surfaces.md:145",
+   "command": [
+    "openminiond",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "opsctl",
+   "named_at": "docs/runtime-surfaces.md:144",
+   "command": [
+    "opsctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "policyctl",
+   "named_at": "docs/runtime-surfaces.md:162",
+   "command": [
+    "policyctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "retrievectl",
+   "named_at": "docs/runtime-surfaces.md:161",
+   "command": [
+    "retrievectl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "rlmctl",
+   "named_at": "docs/runtime-surfaces.md:160",
+   "command": [
+    "rlmctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "runtimectl",
+   "named_at": "docs/runtime-surfaces.md:149",
+   "command": [
+    "runtimectl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "sessctl",
+   "named_at": "docs/runtime-surfaces.md:152",
+   "command": [
+    "sessctl",
+    "--help"
+   ],
+   "exit_code": 1,
+   "stderr_excerpt": "ModuleNotFoundError: No module named 'web3'",
+   "verdict": "fails"
+  },
+  {
+   "script": "skill",
+   "named_at": "docs/runtime-surfaces.md:158",
+   "command": [
+    "skill",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "skillctl",
+   "named_at": "docs/runtime-surfaces.md:158",
+   "command": [
+    "skillctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  },
+  {
+   "script": "telemetryctl",
+   "named_at": "docs/runtime-surfaces.md:143",
+   "command": [
+    "telemetryctl",
+    "--help"
+   ],
+   "exit_code": 0,
+   "stderr_excerpt": "",
+   "verdict": "starts"
+  }
+ ],
+ "sandbox": {
+  "openminion_version": "0.1.24",
+  "python": "3.12.13",
+  "extras_installed": [],
+  "venv_path_hash": "3267e1a7e61f"
+ },
+ "guard_rejections": [
+  {
+   "kind": "qualified",
+   "proposer": "model",
+   "doc": "docs/turn-budgets.md",
+   "line": 17,
+   "quote": "`runtime.tool_schema_shortlisting_enabled` | Unset; brain default `false`",
+   "reason": "sentence carries the qualifier 'unset', which config_default does not model",
+   "proposal_excerpt": "config_default {'key': 'runtime.tool_schema_shortlisting_enabled', 'expected': 'false'}"
+  }
+ ],
+ "sdk_calls": [
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 24509,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 8406,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 21466,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": "4a0efb8ccdae479d839a47e6beaaa14d",
+   "llm_calls": 3,
+   "input_tokens": 6531,
+   "output_tokens": 1892,
+   "duration_ms": 15245,
+   "error_type": null
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 16139,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": "516a4240cbc54a0ea13b87ec9e17a1d3",
+   "llm_calls": 3,
+   "input_tokens": 6006,
+   "output_tokens": 1486,
+   "duration_ms": 15592,
+   "error_type": null
+  },
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 19187,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 16731,
+   "error_type": "AgentOutputValidationError"
+  }
+ ],
+ "section_failures": [
+  {
+   "doc": "docs/getting-started.md",
+   "section": "docs/getting-started.md:301-324",
+   "error_type": "AgentOutputValidationError",
+   "attempts": 2,
+   "repro": "docstruth run --model openrouter:particle-ai/particle-1:free --pages docs/getting-started.md",
+   "detail": "Reply did not validate against ClaimList: 5 validation errors for ClaimList\nclaims.0.quote\n  Field required [type=missing, input_value={'line': 311, 'statement'...xisting target config'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nclaims.1.quote\n  "
+  }
+ ],
+ "sections": [
+  {
+   "doc": "docs/turn-budgets.md",
+   "section": "docs/turn-budgets.md:8-30",
+   "start": 8,
+   "end": 30,
+   "ok": true,
+   "claims": 5,
+   "guard_accepted": 4,
+   "salvaged": false,
+   "error_type": null,
+   "not_reached": false,
+   "out_of_section": 0
+  },
+  {
+   "doc": "docs/getting-started.md",
+   "section": "docs/getting-started.md:301-324",
+   "start": 301,
+   "end": 324,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": "AgentOutputValidationError",
+   "not_reached": false,
+   "out_of_section": 0
+  }
+ ],
+ "tracker_checked": false
+}

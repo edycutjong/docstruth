@@ -1,0 +1,29 @@
+{
+ "harness_green": true,
+ "live_claims_proposer_model": 5,
+ "live_green": true,
+ "live_invalid_reported_model": 0,
+ "live_note": null,
+ "live_run": "ran",
+ "live_valid": 4,
+ "model": "particle-ai/particle-1:free",
+ "openminion_version": "0.1.24",
+ "provider": "openrouter",
+ "replay_census": "docs name 22 companion CLIs; 21 start on a base install",
+ "replay_claims": 69,
+ "replay_claims_per_min": 94.1,
+ "replay_invalid_reported_file": 1,
+ "replay_refused_k": 45,
+ "replay_refused_k_by_reason": {
+  "no_checker": 45
+ },
+ "replay_valid": 16,
+ "script_mode": "live",
+ "sections_ok_of_total": "1 of 2",
+ "wall_clock_s": {
+  "live": 163,
+  "recheck": 40,
+  "replay": 44,
+  "total": 247
+ }
+}

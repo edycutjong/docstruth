@@ -18,3 +18,5 @@ jobs:
       - run: uv run pytest -q -rs
         env:
           DS_REQUIRE_SANDBOX: "1"
+      - name: reproduce.sh (no key: labelled proposer=file replay + recheck, exit 0)
+        run: ./reproduce.sh --replay
