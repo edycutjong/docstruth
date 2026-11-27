@@ -1,0 +1,82 @@
+{
+ "checker_per_observation": {
+  "config_default": {
+   "n": 6,
+   "percentiles": "not reported: n < 10",
+   "raw_ms": [
+    1519,
+    1523,
+    1530,
+    1540,
+    1542,
+    1551
+   ]
+  },
+  "provider_field": {
+   "n": 3,
+   "percentiles": "not reported: n < 10",
+   "raw_ms": [
+    216,
+    217,
+    224
+   ]
+  },
+  "roundtrip": {
+   "n": 1,
+   "percentiles": "not reported: n < 10",
+   "raw_ms": [
+    1535
+   ]
+  }
+ },
+ "claims": 26,
+ "claims_per_min": 1.2,
+ "extraction_per_section_call": {
+  "n": 34,
+  "p50_ms": 19727,
+  "p95_ms": 52165,
+  "raw_ms": [
+   6706,
+   9051,
+   10528,
+   10784,
+   10848,
+   11180,
+   11198,
+   12993,
+   13859,
+   14824,
+   16278,
+   17097,
+   18408,
+   18566,
+   18877,
+   19052,
+   19109,
+   20345,
+   22237,
+   22765,
+   22860,
+   23045,
+   24086,
+   24524,
+   25128,
+   26339,
+   27479,
+   28444,
+   30030,
+   30827,
+   31679,
+   52015,
+   52443,
+   62883
+  ]
+ },
+ "measured_at": "2026-11-27T02:51:03.209316Z",
+ "mode": "live",
+ "model_calls": 132,
+ "model_id": "particle-ai/particle-1:free",
+ "openminion_version": "0.1.24",
+ "provider_id": "openrouter",
+ "wall_clock_s": 1297.3
+}

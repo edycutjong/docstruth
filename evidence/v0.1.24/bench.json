@@ -1,0 +1,60 @@
+{
+ "checker_per_observation": {
+  "cli_accepts": {
+   "n": 7,
+   "percentiles": "not reported: n < 10",
+   "raw_ms": [
+    140,
+    145,
+    274,
+    302,
+    717,
+    751,
+    822
+   ]
+  },
+  "config_default": {
+   "n": 5,
+   "percentiles": "not reported: n < 10",
+   "raw_ms": [
+    1495,
+    1500,
+    1516,
+    1532,
+    1537
+   ]
+  },
+  "provider_field": {
+   "n": 2,
+   "percentiles": "not reported: n < 10",
+   "raw_ms": [
+    213,
+    215
+   ]
+  },
+  "roundtrip": {
+   "n": 4,
+   "percentiles": "not reported: n < 10",
+   "raw_ms": [
+    3015,
+    4188,
+    4213,
+    5259
+   ]
+  }
+ },
+ "claims": 69,
+ "claims_per_min": 145.8,
+ "extraction_per_section_call": {
+  "n": 0,
+  "percentiles": "not reported: n < 10",
+  "raw_ms": []
+ },
+ "measured_at": "2026-11-27T03:36:47.386641Z",
+ "mode": "proposer=file",
+ "model_calls": 0,
+ "model_id": "",
+ "openminion_version": "0.1.24",
+ "provider_id": "",
+ "wall_clock_s": 28.4
+}
