@@ -58,11 +58,13 @@ on the same base install:
 
 ```python
 import sys, types
+
 m = types.ModuleType("openminion.tools.blockchain.preparations")
 m.purge_blockchain_session_records = lambda *a, **k: None
 sys.modules["openminion.tools.blockchain.preparations"] = m
 from openminion.modules.session.cli import main
-main(["--help"])   # SystemExit(0), usage printed
+
+main(["--help"])  # SystemExit(0), usage printed
 ```
 
 ## Impact

@@ -1,0 +1,36 @@
+[project]
+name = "docstruth"
+version = "0.1.0"
+description = "An OpenMinion agent that checks OpenMinion's own docs against the installed release: the model proposes claims, deterministic checkers decide."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+  "openminion==0.1.24",
+  "pydantic>=2,<3",
+]
+
+[project.scripts]
+docstruth = "docstruth.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["docstruth"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: needs a model provider key and network (skipped by default)"]
+addopts = "-m 'not live'"
