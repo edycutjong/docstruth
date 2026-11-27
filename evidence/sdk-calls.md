@@ -6,7 +6,7 @@ These are the SDK calls the extraction experiment (`scripts/g2_arms.py`), the li
 recorded `Agent.run` calls in `evidence/v0.1.24-live/report.json`) and the probe exercise. Two sources:
 
 1. **No key needed:** `uv run python scripts/sdk_probe.py` runs every call against OpenMinion's built-in `echo` provider in
-   a throwaway home. Output committed as `evidence/sdk-probe-0.1.24.json`; CI is configured to re-run the probe on every push and
+   a throwaway home. Output committed as `evidence/sdk-probe-0.1.24.json`; CI is configured to run tests/test_sdk_probe.py on every push and
    `tests/test_sdk_probe.py` asserts the same properties. `echo` replies with the message it was sent, so these runs prove the SDK plumbing, not model quality.
 2. **Real providers:** day 1 in `evidence/g2.json` (free tiers) produced no validated output and exercised the error
    paths only (`ProviderError`, `TurnTimeoutError`, `AgentOutputValidationError`). Day 2 (`evidence/g2/day2/*.json`) and

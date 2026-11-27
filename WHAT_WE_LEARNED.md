@@ -4,7 +4,7 @@ Feedback from building docstruth on OpenMinion `0.1.24`, in priority order. Each
 
 ## What we learned about the idea
 
-1. **Deterministic checking is the reliable half; free-model extraction is the weak half.** On frozen labels (53 claims, 3 INVALID), free-tier extractor runs found 0 INVALID that survived re-check, and the controlled experiment read 1 of 4 sections. The checkers, run on labelled claims, are exact and repeatable (replay: 69 claims; re-check of the packaged 95-verdict baseline: 0 verdict changes). We report the 1 INVALID as a labelled-claim finding, not a model discovery.
+1. **Deterministic checking is the reliable half; free-model extraction is the weak half.** On frozen labels (53 claims, 3 INVALID), free-tier extractor runs found 0 INVALID that survived re-check, and the controlled experiment yielded a gold-matched claim in 1 of 4 sections. The checkers, run on labelled claims, are exact and repeatable (replay: 69 claims; re-check of the packaged 95-verdict baseline: 0 verdict changes). We report the 1 INVALID as a labelled-claim finding, not a model discovery.
 2. **Refusing is a feature.** 45 of 69 claims were refused for cause (`no_checker`) rather than guessed, and a planted-error control flagged 3 of 3 planted errors with 0 false INVALID.
 
 ## Actionable feedback for OpenMinion
