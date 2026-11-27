@@ -1,0 +1,106 @@
+{
+ "openminion": "0.1.24",
+ "python": "3.13.13",
+ "provider": "echo (built in; replies with the message it was sent)",
+ "probes": {
+  "agent_run": {
+   "plain": {
+    "text": "openminion: {\"ok\": true, \"value\": 42}",
+    "output": "openminion: {\"ok\": true, \"value\": 42}",
+    "stats": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cache_read_tokens": 0,
+     "llm_calls": 4,
+     "tool_calls": 0,
+     "tool_errors": 0,
+     "duration_ms": 110
+    },
+    "has_run_id": true,
+    "has_session_id": true
+   },
+   "typed": {
+    "output": {
+     "ok": true,
+     "value": 42
+    },
+    "text": "openminion: {\"ok\": true, \"value\": 42}"
+   }
+  },
+  "validation_error": {
+   "raised": "AgentOutputValidationError",
+   "raw_text": "openminion: this reply is not json",
+   "has_validation_error": true
+  },
+  "turn_timeout": {
+   "raised": "TurnTimeoutError",
+   "message": "Turn execution timed out after 0.00 seconds."
+  },
+  "subagent_tool_forced": {
+   "without_forced_tools": {
+    "output": {
+     "ok": true,
+     "value": 7
+    },
+    "stats": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cache_read_tokens": 0,
+     "llm_calls": 4,
+     "tool_calls": 0,
+     "tool_errors": 0,
+     "duration_ms": 114
+    },
+    "payload_allowed_tools": [
+     "list_checkers"
+    ],
+    "payload_forced_tools": null,
+    "payload_timeout_seconds": 30,
+    "tool_function_invocations": 0
+   },
+   "with_forced_tools": {
+    "output": {
+     "ok": true,
+     "value": 7
+    },
+    "stats": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "cache_read_tokens": 0,
+     "llm_calls": 4,
+     "tool_calls": 0,
+     "tool_errors": 0,
+     "duration_ms": 103
+    },
+    "payload_allowed_tools": [
+     "list_checkers"
+    ],
+    "payload_forced_tools": [
+     "list_checkers"
+    ],
+    "payload_timeout_seconds": 30,
+    "tool_function_invocations": 0
+   }
+  },
+  "turn_calls_default": {
+   "abcdefg": 3,
+   "abcdefgh": 4,
+   "   abcdefg   ": 3,
+   "Say hello to the team please": 4
+  },
+  "turn_calls_afe_off": {
+   "config_import_exit": 0,
+   "calls": {
+    "abcdefg": 3,
+    "abcdefgh": 3,
+    "   abcdefg   ": 3,
+    "Say hello to the team please": 3
+   }
+  },
+  "provider_error": {
+   "raised": "ProviderError",
+   "code": "PROVIDER_ERROR",
+   "message": "PROVIDER_ERROR: The configured model provider failed before it could return a decision (openai request failed: [Errno 61] Connection refused). Please retry or switch models."
+  }
+ }
+}
