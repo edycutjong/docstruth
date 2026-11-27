@@ -62,6 +62,17 @@ def model_claim_id(c: Claim) -> str:
     return "m-" + hashlib.sha1(f"{c.doc}:{c.line}:{c.quote}".encode()).hexdigest()[:10]
 
 
+def unique_ids(claims: list[Claim]) -> list[str]:
+    """model_claim_id per claim; a second proposal on the same doc:line:quote gets -2, -3 (ids stay stable otherwise)."""
+    seen: dict[str, int] = {}
+    out = []
+    for c in claims:
+        cid = model_claim_id(c)
+        seen[cid] = seen.get(cid, 0) + 1
+        out.append(cid if seen[cid] == 1 else f"{cid}-{seen[cid]}")
+    return out
+
+
 def parse_model(spec: str) -> tuple[str, str]:
     """'gemini:gemini-4-hydrogen' or 'gemini/gemini-4-hydrogen' -> ('gemini', 'gemini-4-hydrogen')."""
     m = re.match(r"^([\w-]+)[:/](.+)$", spec)
@@ -189,6 +200,7 @@ class Extractor:
         self.sdk_calls: list[SdkCall] = []
         self.failures: list[SectionFailure] = []
         self.stop_reason: str | None = None
+        self.out_of_section: dict[str, int] = {}  # section label -> claims dropped for a line outside the section
 
     # -- one SDK turn ------------------------------------------------------------------------------------------------
     def _turn(self, agent, message: str, block: str, call: str, timeout: float):
@@ -271,6 +283,9 @@ class Extractor:
                                 Section(sec.doc, sec.start, mid, sec.heading),
                                 Section(sec.doc, mid + 1, sec.end, ""),
                             ):
+                                if self.stop_reason or self._over():  # a 429 or --max-calls hit in the first half
+                                    failed.append("not reached (" + (self.stop_reason or "--max-calls") + ")")
+                                    break
                                 c, i = self.section(half, lines, agent, depth + 1)
                                 out += c
                                 info["salvaged"] |= i["salvaged"]
@@ -319,7 +334,19 @@ class Extractor:
             c.doc = sec.doc
             if sec.start - 2 <= c.line <= sec.end + 2:
                 out.append(c)
+        if len(out) < len(cl.claims):  # counted on the section row, not dropped silently
+            label = f"{sec.doc}:{sec.start}-{sec.end}"
+            self.out_of_section[label] = self.out_of_section.get(label, 0) + len(cl.claims) - len(out)
         return out
+
+    def _dropped(self, sec: Section) -> int:
+        """Claims the model placed outside `sec` (the section itself or its split halves)."""
+        return sum(n for lab, n in self.out_of_section.items() if self._in(lab, sec))
+
+    @staticmethod
+    def _in(label: str, sec: Section) -> bool:
+        doc, span = label.rsplit(":", 1)
+        return doc == sec.doc and sec.start <= int(span.split("-")[0]) <= sec.end
 
     def _over(self) -> bool:
         return self.max_calls is not None and self.calls >= self.max_calls
@@ -364,6 +391,8 @@ class Extractor:
                 self.stop_reason = None
                 if self.failures and self.failures[-1].section == label:
                     self.failures.pop()
+                for lab in [lab for lab in self.out_of_section if self._in(lab, sec)]:
+                    del self.out_of_section[lab]  # the retry recounts its own drops
                 got, info = self.section(sec, lines, child)
             per[k] = got
             claims += got
@@ -377,6 +406,7 @@ class Extractor:
                     claims=len(got),
                     salvaged=info["salvaged"],
                     error_type=info["error_type"],
+                    out_of_section=self._dropped(sec),
                 )
             )
             print(
@@ -487,7 +517,7 @@ def run_live(
     )
     ex = Extractor(live, checkout, tag, path=path, max_calls=max_calls, rate_wait=rate_wait)
     claims, results, per = ex.run(secs)
-    items = [pipeline.Item(c, "model", model_claim_id(c)) for c in claims]
+    items = [pipeline.Item(c, "model", cid) for c, cid in zip(claims, unique_ids(claims), strict=True)]
     verdicts, rejections, info, sb = pipeline.judge_all(items, checkout, tag, version, out)
     accepted = {
         id(v.claim) for v in verdicts if v.claim.checker and v.reason not in ("ungrounded_proposal", "qualified")

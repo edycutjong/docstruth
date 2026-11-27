@@ -66,7 +66,11 @@ document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click'
  const on=b.getAttribute('aria-pressed')!=='true';
  document.querySelectorAll('.chips button').forEach(x=>x.setAttribute('aria-pressed','false'));
  b.setAttribute('aria-pressed',on?'true':'false');const v=on?b.dataset.v:null;
- document.querySelectorAll('.line').forEach(l=>{l.hidden=!!v&&!l.classList.contains('v-'+v)});}));
+ const ls=document.querySelectorAll('.line');ls.forEach(l=>{l.hidden=!!v&&!l.classList.contains('v-'+v)});
+ document.querySelectorAll('section.doc').forEach(d=>{d.hidden=!d.querySelector('.line:not([hidden])')});
+ const shown=[...ls].filter(l=>!l.hidden).length;
+ document.getElementById('filter-status').textContent=v?`showing ${shown} of ${ls.length} lines (${b.textContent.trim()})`:
+  `showing all ${ls.length} lines`;}));
 document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{
  navigator.clipboard.writeText(document.getElementById(b.dataset.for).textContent).then(()=>{b.textContent='copied';
  setTimeout(()=>b.textContent='copy',1200)})}));
@@ -185,13 +189,15 @@ def render(r: Report, s: dict, score: dict | None, run_dir: Path) -> str:
     for v, (glyph, label) in {**{k: (g, k) for k, (g, _) in MARK.items()}, "GUARD": ("⊘", "guard-refused")}.items():
         h.append(f'<button type="button" data-v="{v}" aria-pressed="false">{glyph} {label} · {counts[v]}</button>')
     h.append("</div>")
+    # the chips announce the filter result; a doc whose lines are all filtered out hides with its heading
+    h.append('<p id="filter-status" class="prov" role="status" aria-live="polite"></p>')
     n = 0
     for doc, vs in by_doc.items():
-        h.append(f'<h2>{_e(doc)}</h2><div class="galley">')
+        h.append(f'<section class="doc"><h2>{_e(doc)}</h2><div class="galley">')
         for v in sorted(vs, key=lambda x: x.claim.line):
             n += 1
             h.append(_line(v, run_dir, n))
-        h.append("</div>")
+        h.append("</div></section>")
     # S4 refusal ledger
     k = s.get("refused_k_by_reason", {})
     h.append(f"<h2>{s['refused_k']} claims it refused to judge</h2><table><tr><th>reason</th><th>claims</th></tr>")

@@ -24,6 +24,7 @@
  "census_fails": [
   "sessctl"
  ],
+ "census_timeout": 0,
  "precision_gold_model": "n/a (0 reported)",
  "recall_gold_model": "0 of 3",
  "harness_regression_file": "n/a (no proposer=file verdicts)",

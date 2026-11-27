@@ -10,7 +10,7 @@ Work in progress, pinned to `openminion==0.1.24`. Built: the guard, four checker
 
 ```bash
 uv sync
-uv run pytest -q
+uv run pytest -q                     # 85 tests
 uv run python scripts/sdk_probe.py   # every SDK call on OpenMinion's built-in echo provider, no key needed
 uv run docstruth recheck --docs <openminion git checkout>   # re-check the packaged baseline: no model, no key
 ```

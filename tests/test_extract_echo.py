@@ -99,3 +99,54 @@ def test_fanout_child_carries_tools_forced_tools_and_page_budget(live, tmp_path,
     claims, results, _ = ex.run(secs)
     assert len(claims) == 2 and all(r.claims == 1 for r in results)
     assert {c.call for c in ex.sdk_calls} == {"subagent.run"}
+
+
+def test_out_of_section_claims_are_counted_not_silently_dropped(tmp_path):
+    ex = extract.Extractor(extract.Live("echo", "echo", tmp_path), tmp_path, "v0")
+    sec = Section("docs/a.md", 10, 20, "## A")
+    cl = ClaimList.model_validate({"claims": [{"line": 12, "quote": "in"}, {"line": 90, "quote": "far away"}]})
+    kept = ex._own(cl, sec)
+    assert [c.quote for c in kept] == ["in"] and kept[0].doc == "docs/a.md"
+    assert ex._dropped(sec) == 1
+    assert ex._dropped(Section("docs/a.md", 30, 40, "")) == 0  # another section's row stays at 0
+    ex._own(cl, Section("docs/a.md", 16, 20, ""))  # a split half: lines 12 and 90 both fall outside 16-20
+    assert ex._dropped(sec) == 3  # the half rolls up into its parent section row
+
+
+def test_split_second_half_not_started_after_a_quota_stop(tmp_path, monkeypatch):
+    ex = extract.Extractor(extract.Live("echo", "echo", tmp_path), tmp_path, "v0")
+    from openminion import AgentOutputValidationError
+
+    calls = []
+
+    def turn(agent, message, block, call, timeout):
+        calls.append(block)
+        return None, AgentOutputValidationError("not json", raw_text="no claims")
+
+    real = ex.section
+
+    def half(sec, lines, agent=None, depth=0):
+        if depth == 1:
+            calls.append(f"half {sec.start}")
+            ex.stop_reason = "quota (429)"  # the first half hit a 429
+            return [], {"salvaged": False, "error_type": "ProviderError"}
+        return real(sec, lines, agent, depth)
+
+    monkeypatch.setattr(ex, "_turn", turn)
+    monkeypatch.setattr(ex, "section", half)
+    got, info = ex.section(Section("docs/a.md", 1, 20, "## A"), ["x"] * 20, agent=object())
+    assert got == [] and info["error_type"] == "AgentOutputValidationError"
+    assert calls == ["extract", "extract-reprompt", "half 1"]  # the second half (11-20) never ran
+
+
+def test_duplicate_model_claim_ids_get_a_suffix():
+    from docstruth.schema import Claim
+
+    a = Claim(doc="d.md", line=3, quote="q", checker="cli_accepts", args={"command": "x"})
+    b = Claim(doc="d.md", line=3, quote="q", checker="config_default", args={"key": "k"})
+    assert extract.model_claim_id(a) == extract.model_claim_id(b)  # stable id for existing evidence
+    assert extract.unique_ids([a, b, a]) == [
+        extract.model_claim_id(a),
+        extract.model_claim_id(a) + "-2",
+        extract.model_claim_id(a) + "-3",
+    ]

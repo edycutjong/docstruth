@@ -186,6 +186,7 @@ class SectionResult(BaseModel):
     salvaged: bool = False
     error_type: str | None = None
     not_reached: bool = False
+    out_of_section: int = 0  # claims the model placed outside the section (dropped, counted here)
 
 
 class Report(BaseModel):

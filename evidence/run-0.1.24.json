@@ -23,6 +23,7 @@
  "census_fails": [
   "sessctl"
  ],
+ "census_timeout": 0,
  "precision_gold_model": "n/a (no model ran)",
  "recall_gold_model": "n/a (no model ran)",
  "harness_regression_file": "17 of 28",

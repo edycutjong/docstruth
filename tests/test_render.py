@@ -46,3 +46,16 @@ def test_red_strike_only_on_a_model_proposed_invalid_and_quotes_are_escaped(tmp_
     assert "<b>x</b>" not in html and "&lt;b&gt;x&lt;/b&gt;" in html
     assert "1 INVALID (model-proposed, re-checked twice)" in html
     assert "hand-found, re-checked twice: 0" in html and "<script>" in html
+
+
+def test_filter_result_is_announced_and_empty_docs_hide_with_their_heading(tmp_path):
+    vs = [
+        Verdict(claim=Claim(doc="docs/a.md", line=3, quote="a"), proposer="model", verdict="VALID", reason="match"),
+        Verdict(
+            claim=Claim(doc="docs/b.md", line=5, quote="b"), proposer="file", verdict="NOT_RUN", reason="needs_network"
+        ),
+    ]
+    html = render.render(_rep(vs), _summary(claims=2, invalid_reported_model=0), None, tmp_path)
+    assert 'id="filter-status"' in html and 'aria-live="polite"' in html
+    assert html.count('<section class="doc"><h2>') == 2  # one wrapper per doc page, so JS can hide heading + galley
+    assert "section.doc" in html and "d.hidden=" in html

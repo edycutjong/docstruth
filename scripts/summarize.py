@@ -43,6 +43,7 @@ def main(run_dir: str) -> int:
         "guard_rejections_file": s.get("guard_rejections_file", 0),
         "census": f"docs name {s['census_named']} companion CLIs; {s['census_start']} start on a base install",
         "census_fails": [c["script"] for c in rep.get("census", []) if c["verdict"] == "fails"],
+        "census_timeout": s.get("census_timeout", 0),  # a timed-out check is neither "starts" nor "fails"
         "precision_gold_model": pm.get("precision_gold"),
         "recall_gold_model": pm.get("recall_gold_n_of_m"),
         "harness_regression_file": hr.get("k_of_n"),
