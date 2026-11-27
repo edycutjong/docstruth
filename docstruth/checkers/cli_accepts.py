@@ -20,11 +20,12 @@ from .base import Checker, StrictArgs, grounded
 
 _OPT_LINE = re.compile(r"^\s*(usage:|-)", re.I)
 _MODNOTFOUND = re.compile(r"ModuleNotFoundError: No module named '([\w.]+)'")
-# the only non-zero `--help` exits that say something about the documented surface: the CLI rejected the command/option
-# (Click/Typer/argparse usage error) or could not import its own code. Anything else (a credential, a socket, a lock,
-# a permission) is the environment speaking: NOT_RUN, never INVALID.
-_USAGE = re.compile(r"no such (command|option)|unrecognized arguments|invalid choice|^usage:|^error: ", re.I | re.M)
-_IMPORT = re.compile(r"\b(ModuleNotFoundError|ImportError)\b")
+# the only non-zero `--help` exits that say something about the documented surface: the CLI rejected a word of the
+# command under test (Click/Typer/argparse usage error naming it) or raised an import error. Anything else (a
+# credential, a socket, a lock, a permission) is the environment speaking: NOT_RUN, never INVALID.
+# a usage error counts only when it NAMES a word of the command under test ('invalid choice: 'init'')
+_USAGE = re.compile(r"(?:invalid choice|no such command|unrecognized arguments)[:\s]+['\"‘“]?([\w.-]+)", re.I)
+_IMPORT = re.compile(r"^(?:ModuleNotFoundError|ImportError): ", re.M)  # the raised exception line, not a logged word
 
 
 class Args(StrictArgs):
@@ -97,7 +98,9 @@ class CliAccepts(Checker):
                 )
             if r.step.exit_code != 0:
                 text = r.stderr + r.stdout
-                if not (_IMPORT.search(text) or (r.step.exit_code == 2 and _USAGE.search(text))):
+                named = [m.group(1).lower() for m in _USAGE.finditer(text)]
+                usage = r.step.exit_code == 2 and any(w in args.command.lower().split() for w in named)
+                if not (_IMPORT.search(text) or usage):
                     why = f"--help exited {r.step.exit_code} with neither a usage error nor an import error"
                     return self._fail([r], why, self.expected(args), h, t0)
                 m = _MODNOTFOUND.search(text)
