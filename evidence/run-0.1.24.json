@@ -3,18 +3,18 @@
  "docs_ref": "v0.1.24",
  "docs_commit": "a52088443c67a47c8fbf660f47ec6f748b3247f3",
  "mode": "proposer=file",
- "measured_at": "2026-11-27T01:23:49.195415Z",
+ "measured_at": "2026-11-27T01:29:29.967957Z",
  "run_dir": "evidence/v0.1.24",
  "sections_ok_of_total": "n/a (no model ran)",
- "claims": 67,
+ "claims": 79,
  "claims_proposer_model": 0,
- "claims_proposer_file": 67,
+ "claims_proposer_file": 79,
  "valid": 17,
  "invalid_reported_model": 0,
  "invalid_reported_file": 1,
- "refused_k": 43,
+ "refused_k": 55,
  "refused_k_by_reason": {
-  "no_checker": 43
+  "no_checker": 55
  },
  "not_claims": 5,
  "guard_rejections_model": 0,
@@ -28,5 +28,5 @@
  "harness_regression_file": "17 of 28",
  "sandbox_extras_installed": [],
  "model_calls": 0,
- "wall_clock_s": 85.6
+ "wall_clock_s": 79.2
 }

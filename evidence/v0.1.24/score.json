@@ -11,6 +11,7 @@
    "g14": "source_constant (read from source)",
    "g36": "labelled cli_accepts; the MVP --help check cannot decide it",
    "g37": "no checker (read from source)",
+   "rs-07": "source_constant (read from source)",
    "t4-05": "source_constant (read from source)",
    "t4-06": "source_constant (read from source)",
    "t4-08": "source_constant (read from source)",
@@ -245,7 +246,7 @@
   ],
   "verdict_counts_all_file_claims": {
    "INVALID": 1,
-   "UNCHECKABLE": 49,
+   "UNCHECKABLE": 61,
    "VALID": 17
   }
  },
@@ -273,7 +274,7 @@
   },
   "extra": 0,
   "matched": 0,
-  "missed": 67,
+  "missed": 79,
   "precision_audit": "n/a (0 reported)",
   "precision_gold": "n/a (0 reported)",
   "recall_gold_n_of_m": "0 of 3",

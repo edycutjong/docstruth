@@ -1,8 +1,8 @@
 {
  "census_named": 22,
  "census_start": 21,
- "claims": 67,
- "claims_proposer_file": 67,
+ "claims": 79,
+ "claims_proposer_file": 79,
  "claims_proposer_model": 0,
  "doc_changed": 0,
  "docs_ref": "v0.1.24",
@@ -16,9 +16,9 @@
  "mode": "proposer=file",
  "model_calls": 0,
  "not_claims": 5,
- "refused_k": 43,
+ "refused_k": 55,
  "refused_k_by_reason": {
-  "no_checker": 43
+  "no_checker": 55
  },
  "sandbox": {
   "extras_installed": [],

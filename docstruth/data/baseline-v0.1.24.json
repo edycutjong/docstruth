@@ -9,9 +9,9 @@
  "provider_id": "",
  "model_id": "",
  "model_calls": 0,
- "wall_clock_s": 85.6,
+ "wall_clock_s": 79.2,
  "cost_usd": 0.0,
- "started_at": "2026-11-27T01:23:49.195415Z",
+ "started_at": "2026-11-27T01:29:29.967957Z",
  "verdicts": [
   {
    "claim": {
@@ -71,8 +71,8 @@
      ],
      "observed": "6",
      "expected": "6",
-     "duration_ms": 3297,
-     "sandbox_id": "a41b8febe7",
+     "duration_ms": 3243,
+     "sandbox_id": "7b6b44f0da",
      "decline": null,
      "decline_text": ""
     }
@@ -139,8 +139,8 @@
      ],
      "observed": "600",
      "expected": "600",
-     "duration_ms": 3209,
-     "sandbox_id": "05e66d1357",
+     "duration_ms": 2820,
+     "sandbox_id": "38d35156c3",
      "decline": null,
      "decline_text": ""
     }
@@ -227,8 +227,8 @@
      ],
      "observed": "160",
      "expected": "160",
-     "duration_ms": 3181,
-     "sandbox_id": "b201c2bea0",
+     "duration_ms": 2825,
+     "sandbox_id": "c52e2113f6",
      "decline": null,
      "decline_text": ""
     }
@@ -275,7 +275,7 @@
         "echo"
        ],
        "exit_code": 0,
-       "stdout_excerpt": "Initialized config at $TMP/omhome/.openminion/agents.json (storage: $TMP/omdata/state/openminion.db)\n"
+       "stdout_excerpt": "Initialized config at /private$TMP/omhome/.openminion/agents.json (storage: /private$TMP/omdata/state/openminion.db)\n"
       },
       {
        "command": [
@@ -295,8 +295,8 @@
      ],
      "observed": "0",
      "expected": "0",
-     "duration_ms": 3188,
-     "sandbox_id": "e914f80da4",
+     "duration_ms": 2798,
+     "sandbox_id": "0abecf596f",
      "decline": null,
      "decline_text": ""
     }
@@ -484,8 +484,8 @@
      ],
      "observed": "survives",
      "expected": "survives",
-     "duration_ms": 8939,
-     "sandbox_id": "b9e7aa949a",
+     "duration_ms": 8324,
+     "sandbox_id": "32e6bc91bc",
      "decline": null,
      "decline_text": ""
     }
@@ -892,8 +892,8 @@
      ],
      "observed": "require_confirm",
      "expected": "require_confirm",
-     "duration_ms": 3185,
-     "sandbox_id": "0cc925a75e",
+     "duration_ms": 2909,
+     "sandbox_id": "8035777083",
      "decline": null,
      "decline_text": ""
     }
@@ -964,8 +964,8 @@
      ],
      "observed": "exit 0, flag present",
      "expected": "exit 0, flag present",
-     "duration_ms": 289,
-     "sandbox_id": "6d98d512d4",
+     "duration_ms": 176,
+     "sandbox_id": "4441792558",
      "decline": null,
      "decline_text": ""
     }
@@ -1057,8 +1057,8 @@
      ],
      "observed": "OPENAI_API_KEY",
      "expected": "OPENAI_API_KEY",
-     "duration_ms": 434,
-     "sandbox_id": "b3d0472673",
+     "duration_ms": 318,
+     "sandbox_id": "34bc2b1f0d",
      "decline": null,
      "decline_text": ""
     }
@@ -1110,8 +1110,8 @@
      ],
      "observed": "MINIMAX_API_KEY",
      "expected": "MINIMAX_API_KEY",
-     "duration_ms": 432,
-     "sandbox_id": "5a5ae9308a",
+     "duration_ms": 317,
+     "sandbox_id": "4cb03192eb",
      "decline": null,
      "decline_text": ""
     }
@@ -1243,8 +1243,8 @@
      ],
      "observed": "false",
      "expected": "false",
-     "duration_ms": 435,
-     "sandbox_id": "7afd7033f1",
+     "duration_ms": 349,
+     "sandbox_id": "8738c043ee",
      "decline": null,
      "decline_text": ""
     }
@@ -1329,8 +1329,8 @@
      ],
      "observed": "excluded",
      "expected": "excluded",
-     "duration_ms": 9009,
-     "sandbox_id": "6ea9c7a6d8",
+     "duration_ms": 8276,
+     "sandbox_id": "ea47d2f50e",
      "decline": null,
      "decline_text": ""
     }
@@ -1381,8 +1381,8 @@
      ],
      "observed": "exit 0, flag present",
      "expected": "exit 0, flag present",
-     "duration_ms": 291,
-     "sandbox_id": "b510c17f3c",
+     "duration_ms": 166,
+     "sandbox_id": "2581ca6287",
      "decline": null,
      "decline_text": ""
     }
@@ -1467,8 +1467,8 @@
      ],
      "observed": "replaced",
      "expected": "replaced",
-     "duration_ms": 6278,
-     "sandbox_id": "098ebdcdf2",
+     "duration_ms": 5714,
+     "sandbox_id": "ed914d26fa",
      "decline": null,
      "decline_text": ""
     }
@@ -1553,8 +1553,8 @@
      ],
      "observed": "excluded",
      "expected": "excluded",
-     "duration_ms": 8827,
-     "sandbox_id": "68729eb5d2",
+     "duration_ms": 8197,
+     "sandbox_id": "5af6038580",
      "decline": null,
      "decline_text": ""
     }
@@ -1646,6 +1646,106 @@
   {
    "claim": {
     "doc": "docs/getting-started.md",
+    "line": 347,
+    "quote": "`file.mkdir` creates one directory, and\ncreates missing parents only when `parents` is set",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "gs-01",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no_checker",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 348,
+    "quote": "`file.copy` copies one file's\ncontents to a new path and refuses an existing destination unless `overwrite` is set",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "gs-02",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no_checker",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 350,
+    "quote": "Both resolve through the\nshared path policy before the backend, so a symlinked source is followed to its\ntarget",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "gs-03",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no_checker",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 352,
+    "quote": "neither tool adds a separate symlink policy.",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "gs-04",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no_checker",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 353,
+    "quote": "`file.trash` uses the native trash facility through Send2Trash and never substitutes\npermanent deletion.",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "gs-05",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no_checker",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
     "line": 355,
     "quote": "Windows and Linux recovery still\nrequire platform-specific qualification.",
     "kind": "other",
@@ -1704,8 +1804,8 @@
      ],
      "observed": "exit 0, flag present",
      "expected": "exit 0, flag present",
-     "duration_ms": 430,
-     "sandbox_id": "92d9768d35",
+     "duration_ms": 321,
+     "sandbox_id": "20232ff85a",
      "decline": null,
      "decline_text": ""
     }
@@ -1897,6 +1997,146 @@
   {
    "claim": {
     "doc": "docs/runtime-surfaces.md",
+    "line": 92,
+    "quote": "Which `@tool` functions get a confirmation depends on how they are declared.",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "rs-01",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no_checker",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 95,
+    "quote": "a bare `@tool` is a local write with unknown reversibility, so it is\n  confirmed before it runs",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "rs-02",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no_checker",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 97,
+    "quote": "`@tool(min_scope=\"READ_ONLY\", idempotent=True)` is a read with no side\n  effects and runs without confirmation",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "rs-03",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no_checker",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 100,
+    "quote": "`idempotent=True` alone still leaves a write, which is confirmed",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "rs-04",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no_checker",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 101,
+    "quote": "`dangerous=True` is destructive and irreversible, and requires confirmation",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "rs-05",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no_checker",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 103,
+    "quote": "`tags` and `capabilities` do not declare risk.",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "rs-06",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no_checker",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 105,
+    "quote": "The docstring of `openminion.tool` lists the full mapping.",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "rs-07",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no_checker",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
     "line": 131,
     "quote": "`openminion.api.dispatch_request`",
     "kind": "other",
@@ -1947,8 +2187,8 @@
      ],
      "observed": "exit 0",
      "expected": "exit 0",
-     "duration_ms": 472,
-     "sandbox_id": "862f28bb40",
+     "duration_ms": 359,
+     "sandbox_id": "07728dfaa9",
      "decline": null,
      "decline_text": ""
     }
@@ -1990,8 +2230,8 @@
      ],
      "observed": "exit 1: ModuleNotFoundError: No module named 'web3'",
      "expected": "exit 0",
-     "duration_ms": 1215,
-     "sandbox_id": "30bfcd9e6a",
+     "duration_ms": 1063,
+     "sandbox_id": "e016081add",
      "decline": null,
      "decline_text": ""
     },
@@ -2010,8 +2250,8 @@
      ],
      "observed": "exit 1: ModuleNotFoundError: No module named 'web3'",
      "expected": "exit 0",
-     "duration_ms": 1201,
-     "sandbox_id": "a36d8afa73",
+     "duration_ms": 1212,
+     "sandbox_id": "bdd46fc613",
      "decline": null,
      "decline_text": ""
     }
@@ -2111,8 +2351,8 @@
      ],
      "observed": "exit 0, flag present",
      "expected": "exit 0, flag present",
-     "duration_ms": 1266,
-     "sandbox_id": "8426a71da2",
+     "duration_ms": 1286,
+     "sandbox_id": "8dcc5c3c77",
      "decline": null,
      "decline_text": ""
     }
