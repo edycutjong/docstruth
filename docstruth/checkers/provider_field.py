@@ -20,6 +20,7 @@ NO_CRED = re.compile(
 CRED = re.compile(r"\b(needs?|requires?) (a |an )?(credential|api key|key)\b", re.I)
 NEGATION = re.compile(r"\b(not|no|never|without|doesn't|don't|does not|do not)\b(\W+\w+){0,3}\W*$", re.I)
 # "gpt-4o, gpt-4o-mini, or o1" names three models; '/' only when spaced (OpenRouter ids contain it)
+_CLAUSE = re.compile(r"[;.]\s|,\s*(?:but|while|whereas)\b|\b(?:but|while|whereas)\b", re.I)
 _LIST_SEP = re.compile(r",|;|\||\s+(?:and|or)\s+|\s*&\s*|\s+/\s+")
 # `field` is derived (the sentence never names it), so the model picks it. A value whose shape cannot belong to the picked
 # field is a mis-paired proposal, not a doc error.
@@ -54,8 +55,10 @@ class ProviderField(Checker):
     def ground(args: Args, quote: str) -> list[tuple[str, str]]:
         out = [("provider_id", args.provider_id)]
         if args.field == "requires_credential":
-            want = norm_scalar(args.expected)
-            ok = (want == "false" and NO_CRED.search(quote)) or (want == "true" and _positive_cred(quote))
+            # the phrase must sit in the provider's own clause ('Ollama needs no credential, but OpenAI requires a key')
+            want, pid = norm_scalar(args.expected), args.provider_id.lower()
+            mine = [c for c in _CLAUSE.split(quote) if re.search(rf"(?<![\w-]){re.escape(pid)}(?![\w-])", c, re.I)]
+            ok = any((want == "false" and NO_CRED.search(c)) or (want == "true" and _positive_cred(c)) for c in mine)
             if not ok:
                 out.append(("expected", args.expected))  # falls back to the literal substring rule (will refuse)
         else:
@@ -117,10 +120,22 @@ class ProviderField(Checker):
                 )
             observed = _as_observed(p.get(args.field))
             if not self.matches(observed, args.expected):
-                why = self.mispaired(p, args)
+                why = self.mispaired(p, args) or self.other_provider(providers, args)
                 if why:
                     return self._obs([r], None, args.expected, h, t0, decline="no_checker", decline_text=why)
             return self._obs([r], observed, args.expected, h, t0)
+
+    def other_provider(self, providers: dict, args: Args) -> str | None:
+        """The documented value is ANOTHER provider's value of the same field ('openai uses OPENAI_API_KEY; groq uses
+        GROQ_API_KEY' proposed as groq=OPENAI_API_KEY): the proposal paired the value with the wrong provider. Booleans
+        are bound by clause in ground() instead (every boolean value belongs to some provider)."""
+        if args.field == "requires_credential":
+            return None
+        for pid, entry in providers.items():
+            if pid != args.provider_id.lower() and args.field in entry:
+                if self.matches(_as_observed(entry[args.field]), args.expected):
+                    return f"the documented value is provider '{pid}''s {args.field}, not '{args.provider_id}''s"
+        return None
 
     def mispaired(self, entry: dict, args: Args) -> str | None:
         """A mismatch the proposal caused: the documented value is another field's value, or cannot be this field's.
