@@ -27,7 +27,19 @@ SECRET_RE = re.compile(
     r"(sk-[A-Za-z0-9_\-]{8,}|AIza[0-9A-Za-z_\-]{20,}|gsk_[A-Za-z0-9]{12,}|xai-[A-Za-z0-9]{12,}"
     r"|(?i:(?:api[_-]?key|token|secret|authorization)\s*[:=]\s*)[^\s'\"]{8,})"
 )
-SCRUB_SUFFIXES = ("_API_KEY", "_TOKEN", "_SECRET")
+SCRUB_SUFFIXES = ("_API_KEY", "_KEY", "_TOKEN", "_SECRET", "_PASSWORD", "_CREDENTIALS")
+# never inherited: they would point the sandbox at the caller's code, config or credentials
+SCRUB_PREFIXES = ("OPENMINION", "PYTHON", "XDG_", "AWS_", "GOOGLE_", "AZURE_", "VIRTUAL_ENV", "CONDA", "UV_")
+
+
+def clean_env(home: Path | None = None) -> dict[str, str]:
+    """The environment of every sandbox process: no credentials, no PYTHONPATH/XDG/venv leakage, fixed help width."""
+    env = {k: v for k, v in os.environ.items() if not k.endswith(SCRUB_SUFFIXES) and not k.startswith(SCRUB_PREFIXES)}
+    env.update(NO_COLOR="1", TERM="dumb", COLUMNS="80", PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1")
+    env.pop("LINES", None)
+    if home is not None:
+        env["HOME"] = str(home)
+    return env
 
 
 class SandboxUnavailable(RuntimeError):
@@ -81,7 +93,9 @@ class Sandbox:
             "print(json.dumps(sorted(e.name for e in m.distribution('openminion').entry_points"
             " if e.group == 'console_scripts')))"
         )
-        out = subprocess.run([str(self.bin / "python"), "-c", code], capture_output=True, text=True, timeout=60)
+        out = subprocess.run(
+            [str(self.bin / "python"), "-c", code], capture_output=True, text=True, timeout=60, env=clean_env()
+        )
         return json.loads(out.stdout or "[]")
 
     def home(self) -> HomeRoot:
@@ -110,15 +124,13 @@ class HomeRoot:
     def scrub(self, text: str) -> str:
         """Local paths out of anything that may reach a report: the venv, this temp dir, the user's home."""
         for real, label in ((self.sb.venv, "$VENV"), (self.dir, "$TMP"), (Path.home(), "~")):
-            for form in {str(real), str(Path(real).resolve())}:
+            for form in sorted({str(real), str(Path(real).resolve())}, key=len, reverse=True):  # /private/var/... first
                 text = text.replace(form, label)
         return text
 
     def env(self) -> dict[str, str]:
-        env = {k: v for k, v in os.environ.items() if not k.endswith(SCRUB_SUFFIXES) and not k.startswith("OPENMINION")}
-        env.update(HOME=str(self.home), NO_COLOR="1", PYTHONDONTWRITEBYTECODE="1")
+        env = clean_env(self.home)
         env["PATH"] = f"{self.sb.bin}{os.pathsep}{env.get('PATH', '')}"
-        env.pop("VIRTUAL_ENV", None)
         return env
 
     def om(self, *args: str, timeout: int = 120) -> Run:
@@ -142,7 +154,15 @@ class HomeRoot:
     def exec(self, argv: list[str], shown: list[str] | None = None, timeout: int = 120) -> Run:
         t0 = time.monotonic()
         try:
-            p = subprocess.run(argv, capture_output=True, text=True, env=self.env(), cwd=self.home, timeout=timeout)
+            p = subprocess.run(
+                argv,
+                capture_output=True,
+                text=True,
+                env=self.env(),
+                cwd=self.home,
+                timeout=timeout,
+                stdin=subprocess.DEVNULL,  # a prompting CLI gets EOF instead of the caller's stdin
+            )
             code, out, err, to = p.returncode, p.stdout, p.stderr, False
         except subprocess.TimeoutExpired as e:
             code, to = None, True
@@ -178,11 +198,13 @@ def build(version: str, python: str = "3.12", refresh: bool = False) -> Sandbox:
                 shutil.rmtree(venv, ignore_errors=True)
                 raise SandboxUnavailable(excerpt(p.stderr or p.stdout, 600))
         marker.write_text(version + "\n")
-    py = subprocess.run(
-        [str(venv / "bin" / "python"), "-c", "import platform;print(platform.python_version())"],
-        capture_output=True,
-        text=True,
-    ).stdout.strip()
+    probe = "import importlib.metadata as m, platform;print(platform.python_version(), m.version('openminion'))"
+    out = subprocess.run(
+        [str(venv / "bin" / "python"), "-c", probe], capture_output=True, text=True, timeout=60, env=clean_env()
+    ).stdout.split()
+    py, installed = (out + ["", ""])[:2]
+    if installed != version:  # the version in every report is the INSTALLED one, never just the requested one
+        raise SandboxUnavailable(f"sandbox venv has openminion {installed or 'missing'}, not {version}; rebuild it")
     return Sandbox(version=version, venv=venv, python=py, extras=_extras(venv))
 
 
@@ -192,6 +214,6 @@ def _extras(venv: Path) -> list[str]:
     found = []
     for extra, mod in probes.items():
         code = f"import importlib.util,sys;sys.exit(0 if importlib.util.find_spec('{mod}') else 1)"
-        if subprocess.run([str(venv / "bin" / "python"), "-c", code]).returncode == 0:
+        if subprocess.run([str(venv / "bin" / "python"), "-c", code], env=clean_env(), timeout=60).returncode == 0:
             found.append(extra)
     return found
