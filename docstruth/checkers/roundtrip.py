@@ -1,8 +1,9 @@
 """roundtrip(behaviour): the config round-trip fold, `config export` -> `config import [--force]` -> `config export`, diffed.
 
 Behaviours (all observed in a fresh echo-provider home):
-- merge_preserves_unrelated: import a one-key partial file WITHOUT --force; observed `preserved` when no other key changed.
-- force_replaces: import the same partial file WITH --force; observed `replaced` when keys outside it changed.
+- merge_preserves_unrelated: customise one unrelated key (the control), then import a one-key partial file WITHOUT --force;
+  observed `preserved` when no other key changed (the customised one included).
+- force_replaces: the same control, then the partial file WITH --force; observed `replaced` when keys outside it changed.
 - credentials_excluded: import a canary api_key, then a default export and an `--include-secrets` export (the control);
   observed `excluded` when only the control carries the canary.
 - key_survives:<dotted.key>: import <key>=<probe value>; observed `survives` when the next export carries that value.
@@ -26,6 +27,7 @@ from .base import Checker, StrictArgs, derived
 BEHAVIOURS = ("merge_preserves_unrelated", "force_replaces", "credentials_excluded")
 EXPECTED = {"merge_preserves_unrelated": "preserved", "force_replaces": "replaced", "credentials_excluded": "excluded"}
 PROBE_KEY = "runtime.tool_selection.max_tools_per_turn"
+SEED_KEY = "runtime.tool_selection.tool_prompt_token_budget"  # the unrelated key the merge/force control customises
 CANARY = "docstruth-canary-0000"
 
 
@@ -155,8 +157,26 @@ class Roundtrip(Checker):
                     )
                 return self._obs(runs, "included" if in_plain else "excluded", "excluded", h, t0)
 
+            seed_runs: list[Run] = []
+            if b in ("merge_preserves_unrelated", "force_replaces"):
+                # positive control: customise one UNRELATED key first, so "preserved" and "replaced" are told apart by a
+                # value a merge must keep and a replace may drop (a fresh config alone has nothing to lose)
+                r0, base = self._export(h, "base.yaml")
+                seed = mutate(flatten(base).get(SEED_KEY))
+                rs = self._import(h, "seed.yaml", nest(SEED_KEY, seed), force=False) if seed is not None else None
+                seed_runs = [r0] + ([rs] if rs else [])
             r1, before = self._export(h, "before.yaml")
             flat_before = flatten(before)
+            if seed_runs and (len(seed_runs) < 2 or flat_before.get(SEED_KEY) != seed):
+                return self._obs(
+                    [init, *seed_runs, r1],
+                    None,
+                    self.expected(args),
+                    h,
+                    t0,
+                    decline="no_checker",
+                    decline_text=f"the control key {SEED_KEY} could not be customised, so merge and replace look alike",
+                )
             if b in ("merge_preserves_unrelated", "force_replaces"):
                 key, val = PROBE_KEY, mutate(flat_before.get(PROBE_KEY, 6))
             else:
@@ -191,7 +211,7 @@ class Roundtrip(Checker):
             partial = nest(key, val)
             r2 = self._import(h, "partial.yaml", partial, force=(b == "force_replaces"))
             r3, after = self._export(h, "after.yaml")
-            runs = [r1, r2, r3]
+            runs = [*seed_runs, r1, r2, r3]
             if r2.step.exit_code != 0:
                 return self._fail(runs, f"config import exited {r2.step.exit_code}", self.expected(args), h, t0)
             flat_after = flatten(after)

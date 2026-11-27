@@ -49,7 +49,6 @@ def test_provider_field_bool_and_list(sb):
     assert o.observed.startswith("list:") and c.matches(o.observed, "llama3.1")
 
 
-
 def test_provider_field_mispaired_field_declines_never_invalid(sb):
     """`field` is derived (the model picks it): a true sentence whose value was paired with the wrong field must not
     become INVALID."""
@@ -64,6 +63,7 @@ def test_provider_field_mispaired_field_declines_never_invalid(sb):
     # a value of the right shape that matches no field still reaches the two-observation rule
     c, a, o = observe(sb, "provider_field", provider_id="openai", field="credential_env", expected="OPENAI_KEY")
     assert o.status == "ran" and not o.decline and not c.matches(o.observed, "OPENAI_KEY")
+
 
 # ---- config_default ----------------------------------------------------------------------------------------------------
 def test_config_default_value(sb):
@@ -85,10 +85,12 @@ def test_config_default_section_declines(sb):
 # ---- roundtrip ---------------------------------------------------------------------------------------------------------
 def test_roundtrip_merge_and_force(sb):
     c, a, o = observe(sb, "roundtrip", behaviour="merge_preserves_unrelated")
-    assert o.observed == "preserved" and len(o.steps) == 3
+    # base export, control-key import, before export, partial import, after export
+    assert o.observed == "preserved" and len(o.steps) == 5
+    assert "seed.yaml" in o.steps[1].command and "--force" not in o.steps[3].command
     c, a, o = observe(sb, "roundtrip", behaviour="force_replaces")
     assert o.observed == "replaced"
-    assert "--force" in o.steps[1].command
+    assert "--force" in o.steps[3].command and "--force" not in o.steps[1].command
 
 
 def test_roundtrip_credentials_excluded(sb):
