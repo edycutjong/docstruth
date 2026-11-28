@@ -135,6 +135,21 @@ def test_cli_accepts_g44_sessctl_fails_on_a_base_install(sb):
     assert o.observed == "exit 1: ModuleNotFoundError: No module named 'web3'"
     assert not c.matches(o.observed, c.expected(a))
     assert "blockchain" in sb.extra_only()["web3"]  # the premise, from openminion's own Requires-Dist metadata
+    # and the sandbox is the locked closure: the packaged constraints are exactly what uv.lock exports
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    from docstruth.sandbox import constraints_for
+
+    cons = constraints_for(sb.version)
+    assert cons is not None and len(sb.deps_digest) == 12
+    root = Path(__file__).resolve().parents[1]
+    if shutil.which("uv") and (root / "uv.lock").exists():
+        flags = ["--frozen", "--no-dev", "--no-emit-project", "--no-hashes", "--no-header", "--no-annotate"]
+        exported = subprocess.run(["uv", "export", *flags], cwd=root, capture_output=True, text=True, check=True).stdout
+        packaged = [ln for ln in cons.read_text().splitlines() if ln and not ln.startswith("#")]
+        assert packaged == [ln for ln in exported.splitlines() if ln and not ln.startswith("#")]
 
 
 def test_cli_accepts_companion_script_starts(sb):

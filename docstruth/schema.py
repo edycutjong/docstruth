@@ -172,7 +172,8 @@ class SandboxInfo(BaseModel):
     openminion_version: str
     python: str
     extras_installed: list[str] = Field(default_factory=list)
-    venv_path_hash: str
+    venv_path_hash: str  # identifies the venv's location only; deps_digest identifies its contents
+    deps_digest: str = ""  # sha256 of the venv's sorted name==version list (first 12); "" in reports made before it
 
 
 class SectionResult(BaseModel):

@@ -78,6 +78,7 @@ class Sandbox:
     venv: Path
     python: str = ""
     extras: list[str] = field(default_factory=list)
+    deps_digest: str = ""  # sha256 of the sorted name==version list of every distribution in the venv (first 12)
 
     @property
     def bin(self) -> Path:
@@ -89,6 +90,7 @@ class Sandbox:
             python=self.python,
             extras_installed=self.extras,
             venv_path_hash=hashlib.sha256(str(self.venv).encode()).hexdigest()[:12],
+            deps_digest=self.deps_digest,
         )
 
     def has_script(self, name: str) -> bool:
@@ -216,28 +218,45 @@ class HomeRoot:
         return Run(step=step, stdout=out, stderr=err, timed_out=to, duration_ms=ms)
 
 
+def constraints_for(version: str) -> Path | None:
+    """The packaged dependency closure for `version` (exported from uv.lock), or None for a release with no lock."""
+    p = Path(__file__).parent / "data" / f"sandbox-constraints-v{version}.txt"
+    return p if p.exists() else None
+
+
 def build(version: str, python: str = "3.12", refresh: bool = False) -> Sandbox:
-    """Create (or reuse) the no-extras venv for `version` under the cache dir."""
+    """Create (or reuse) the no-extras venv for `version` under the cache dir.
+
+    For the pinned release the install is constrained to the closure in uv.lock (docstruth/data/), so a fresh clone and
+    a warm cache test the same dependency versions; the marker records the constraints digest and a venv built from other
+    constraints is rebuilt. Another release (`recheck --openminion 0.1.21`) resolves its dependencies at install time."""
     venv = CACHE / "sandbox" / f"openminion-{version}-py{python}"
     marker = venv / ".docstruth-ok"
-    if refresh and venv.exists():
+    cons = constraints_for(version)
+    stamp = f"{version} constraints:{hashlib.sha256(cons.read_bytes()).hexdigest()[:12] if cons else 'none'}\n"
+    if venv.exists() and (refresh or (marker.exists() and marker.read_text() != stamp)):
         shutil.rmtree(venv)
     if not marker.exists():
         uv = shutil.which("uv")
         if not uv:
             raise SandboxUnavailable("uv not found on PATH")
         venv.parent.mkdir(parents=True, exist_ok=True)
+        install = [uv, "pip", "install", "--quiet", "--python", str(venv / "bin" / "python")]
         cmds = [
             [uv, "venv", "--quiet", "--python", python, str(venv)],
-            [uv, "pip", "install", "--quiet", "--python", str(venv / "bin" / "python"), f"openminion=={version}"],
+            install + (["-c", str(cons)] if cons else []) + [f"openminion=={version}"],
         ]
         for cmd in cmds:
             p = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
             if p.returncode != 0:
                 shutil.rmtree(venv, ignore_errors=True)
                 raise SandboxUnavailable(excerpt(p.stderr or p.stdout, 600))
-        marker.write_text(version + "\n")
-    probe = "import importlib.metadata as m, platform;print(platform.python_version(), m.version('openminion'))"
+        marker.write_text(stamp)
+    probe = (
+        "import importlib.metadata as m, platform, hashlib;"
+        "d = sorted(f\"{x.metadata['Name']}=={x.version}\".lower() for x in m.distributions());"
+        "print(platform.python_version(), m.version('openminion'), hashlib.sha256('\\n'.join(d).encode()).hexdigest()[:12])"
+    )
     out = subprocess.run(
         [str(venv / "bin" / "python"), "-I", "-c", probe],
         capture_output=True,
@@ -246,10 +265,10 @@ def build(version: str, python: str = "3.12", refresh: bool = False) -> Sandbox:
         env=clean_env(),
         cwd=venv,
     ).stdout.split()
-    py, installed = (out + ["", ""])[:2]
+    py, installed, deps = (out + ["", "", ""])[:3]
     if installed != version:  # the version in every report is the INSTALLED one, never just the requested one
         raise SandboxUnavailable(f"sandbox venv has openminion {installed or 'missing'}, not {version}; rebuild it")
-    return Sandbox(version=version, venv=venv, python=py, extras=_extras(venv))
+    return Sandbox(version=version, venv=venv, python=py, extras=_extras(venv), deps_digest=deps)
 
 
 def _extras(venv: Path) -> list[str]:
