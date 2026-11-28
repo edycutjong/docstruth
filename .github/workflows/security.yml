@@ -1,0 +1,79 @@
+# Supply chain and secrets: gitleaks over the full history, pip-audit over the locked dependency set, and
+# dependency review on pull requests. Weekly as well, because new advisories land without a commit here.
+name: security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "41 2 * * 1" # Mondays 02:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gitleaks:
+    name: gitleaks (full history)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks (checksum-verified release binary)
+        run: |
+          tgz="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfLo "$tgz" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${tgz}"
+          echo "${GITLEAKS_SHA256}  ${tgz}" | sha256sum -c -
+          tar -xzf "$tgz" gitleaks
+      - name: Scan every commit
+        run: ./gitleaks git . --no-banner --redact --log-opts="--all"
+
+  pip-audit:
+    name: pip-audit (locked set)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      # pillow is excluded by name, not hidden: openminion==0.1.24 pins Pillow<13 and docstruth never decodes
+      # images. See SECURITY.md. The step fails if pillow ever stops being in the set, so the exclusion is re-checked.
+      - name: pip-audit (pillow excluded, see SECURITY.md)
+        run: |
+          uv export --locked --no-hashes --no-emit-project > "$RUNNER_TEMP/all.txt"
+          grep -qi '^pillow==' "$RUNNER_TEMP/all.txt" || { echo "::error::pillow left the lock set: drop the exclusion"; exit 1; }
+          grep -vi '^pillow==' "$RUNNER_TEMP/all.txt" > "$RUNNER_TEMP/req.txt"
+          uvx pip-audit --strict --disable-pip --no-deps -r "$RUNNER_TEMP/req.txt"
+
+  dependency-review:
+    name: dependency review (PR)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure

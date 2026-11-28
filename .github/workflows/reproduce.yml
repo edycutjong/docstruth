@@ -1,0 +1,92 @@
+# The README's run command, executed exactly as a judge would type it: ./reproduce.sh --replay (no key, no model).
+# Nightly as well as on push, because the replay depends on things outside this repo: PyPI still serving
+# openminion==0.1.24, the OpenMinion docs repository, and uv. A red nightly means the reproduce path broke for a reader.
+name: reproduce
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docstruth/**"
+      - "scripts/**"
+      - "evidence/**"
+      - "findings/**"
+      - "tests/**"
+      - "reproduce.sh"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "*.md"
+      - ".github/workflows/reproduce.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "docstruth/**"
+      - "scripts/**"
+      - "evidence/**"
+      - "findings/**"
+      - "reproduce.sh"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "*.md"
+      - ".github/workflows/reproduce.yml"
+  schedule:
+    - cron: "17 3 * * *" # 03:17 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    name: ./reproduce.sh --replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Replay + re-check on the pinned release (labelled proposer=file, no model call)
+        run: ./reproduce.sh --replay
+      - name: The replay writes only to out/, never to tracked evidence
+        run: |
+          git status --porcelain
+          test -z "$(git status --porcelain --untracked-files=no)"
+      - name: Summary
+        if: always()
+        run: |
+          if [ -f out/reproduce/reproduce-summary.json ]; then
+            { echo '### reproduce summary'; echo '```json'; cat out/reproduce/reproduce-summary.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reproduce-out
+          path: out/reproduce/
+          retention-days: 14
+          if-no-files-found: warn
+
+  readiness:
+    name: README numbers and copy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked
+      # placeholders, internal vocabulary, every README number greps in evidence/ or is the live pytest count.
+      # --phase p1c reports the demo video link as PENDING; switch to --phase final once README.md carries it.
+      - name: check_submission_readiness
+        run: uv run python scripts/check_submission_readiness.py --phase p1c --pytest-count
