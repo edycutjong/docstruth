@@ -94,6 +94,9 @@ POLARITY = {
     ),
 }
 _ONLY = re.compile(r"\bonly\b(?! when)", re.I)
+# the three fixed experiments run `config export` / `config import`: the sentence must be about that surface, or a
+# keyword match ("The API key is never printed to the terminal.") would stamp VALID on a sentence the run never tested
+SURFACE = re.compile(r"\b(?:config|export|exports|exported|import|imports|imported|round[- ]?trip)\b", re.I)
 
 
 class Roundtrip(Checker):
@@ -113,6 +116,10 @@ class Roundtrip(Checker):
             return [("key", args.behaviour.split(":", 1)[1].split(".")[-1])]
         if not KEYWORDS[args.behaviour].search(quote):
             return [("behaviour keyword", f"<a word about {args.behaviour}>")]  # never in the quote -> refused
+        if not SURFACE.search(quote):
+            return [
+                ("roundtrip surface", "<a sentence about config export or import>")
+            ]  # never in the quote -> refused
         if not POLARITY[args.behaviour].search(quote) or _ONLY.search(quote):
             return [("behaviour direction", f"<the direction {args.behaviour} tests, without 'only'>")]
         return []
