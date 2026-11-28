@@ -120,10 +120,10 @@ Full table with what did not work: [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_T
 
 | Checker | Can falsify | Cannot (declines as UNCHECKABLE) |
 |---|---|---|
-| `provider_field` | a provider's catalog field (for example its credential variable) against `setup --list-providers --json` | an unknown provider id, a field another provider owns, two providers in one clause |
-| `config_default` | a default read back from `config show` | a key whose last component names more than one config key |
-| `roundtrip` | that `config import` without `--force` changes no unrelated key (one is customised first) and with `--force` replaces them, and that a default `config export` leaves an imported API key out | `key_survives`: it can only confirm a kept value (a value that is not kept declines, since it may be validated away); a probe that is not an integer or boolean; a sentence that is not about `config export` or `import` |
-| `cli_accepts` | that a documented command or flag is accepted | prose-assembled commands, foreign flags, non-usage `--help` exits |
+| `provider_field` | a provider's catalog field (for example its credential variable) against `setup --list-providers --json` | an unknown provider id, a field another provider owns, two providers in one clause, a value written as a phrase against a boolean or an identifier (`no credential`) |
+| `config_default` | a default read back from `config show` | a key whose last component names more than one config key, a value written as a phrase against a number, boolean or identifier (`6 tools`; `six` is read as 6) |
+| `roundtrip` | that `config import` without `--force` changes no unrelated key (one is customised first) and with `--force` replaces them, and that a default `config export` leaves an imported API key out | `key_survives`: it can only confirm a kept value (a value that is not kept declines, since it may be validated away); a probe that is not an integer or boolean; a sentence with no sign of the config round trip (`config`, a round trip, a normal export, an imported file, or an export and an import together) |
+| `cli_accepts` | that a documented command or flag is accepted | prose-assembled commands, foreign flags, a flag written in another clause, non-usage `--help` exits, an import error for a module that no extra declares exclusively |
 
 ### Attacks defeated
 
