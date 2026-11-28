@@ -2,6 +2,10 @@
 
 > Draft. Not filed yet. A maintainer acknowledgement comes before any fix PR.
 
+The base install puts `sessctl` on `PATH` (it is a console-script entry point of the `openminion` distribution), but importing it needs
+`web3`, which `openminion` declares only under extras (`blockchain`, `dev`). It fails the same way on 0.1.21 (`evidence/recheck-0.1.21.txt`
+in the docstruth repo, where the line is `docs/runtime-surfaces.md:137`).
+
 ## Affected version and environment
 
 - `openminion==0.1.24` from PyPI (tag `v0.1.24`, commit `a520884`), installed with no extras:
