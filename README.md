@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(max-width: 520px)" srcset="docs/assets/readme-hero-mobile.svg">
+    <img src="docs/assets/readme-hero-animated.svg" alt="docstruth — runs every companion CLI OpenMinion's docs name: docs/runtime-surfaces.md:152 lists sessctl, but sessctl --help exits 1 (No module named 'web3') on a base install, seen twice. Shown: that one doc line struck in ink; beneath it: for listed as a companion CLI read --help exits 1. 0 model-proposed strikes on 0.1.24." width="100%">
+  </picture>
+</p>
+
 <div align="center">
 
 # docstruth
@@ -52,18 +59,27 @@ Full table with what did not work: [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_T
 
 ## 🔁 How it works
 
+<p align="center"><a href="docs/assets/architecture-full.png"><picture><source media="(max-width: 520px)" srcset="docs/assets/architecture-mobile.png"><img src="docs/assets/architecture.png" alt="OpenMinion agent proposes claims; deterministic guard, checkers that run the real CLI in a sandbox, and a verdict engine decide; INVALID only when the same mismatch is seen twice." width="100%"></picture></a></p>
+
+Full architecture (the main modules and the sandbox commands): [architecture-full.png](docs/assets/architecture-full.png). Arrows show data flow; in code `verdict.judge` calls the guard, then the checkers.
+
+<details><summary>Simplified flow (selectable text)</summary>
+
 ```mermaid
 flowchart LR
   D[OpenMinion docs at the release tag] --> A[Agent turn per section<br/>output_type=ClaimList]
-  A -->|proposed claims| G[Guard<br/>quote must be verbatim in the doc]
-  G --> C[Checkers in a no-extras sandbox venv<br/>provider_field · config_default · roundtrip · cli_accepts]
-  C -->|two fresh observations| V[Verdict engine]
+  A -->|proposed claims| G["Guard<br/>quote must appear in the doc (markdown-normalized)"]
+  F[Claims file] --> G
+  G --> C[Checkers run the real CLI in a no-extras sandbox venv<br/>provider_field · config_default · roundtrip · cli_accepts]
+  C -->|observation, plus a fresh second on mismatch| V[Verdict engine]
   V --> R[report.json · summary.json · report.html]
   G -.refuses.-> U[UNCHECKABLE with reason]
 ```
 
-1. The agent reads one heading section per `Agent` turn (an optional `subagent` fan-out path reads one doc page per call) and returns a typed `ClaimList`.
-2. The guard drops any claim whose quote is not in the doc, and refuses negated, contrasted or ungrounded sentences.
+</details>
+
+1. The agent reads one heading section per `Agent` turn (an optional `subagent` fan-out path keeps one subagent per doc page, still one section per turn) and returns a typed `ClaimList`.
+2. The guard refuses any claim (UNCHECKABLE, counted in the report) whose quote is not in the doc, and refuses sentences with a qualifier the checker does not model (`when`, `if`, hedges, tense words), negated or contrasted sentences, and ungrounded arguments. `roundtrip` models `when`, `if` and negation, and `provider_field` reads negation for credential phrasing.
 3. A checker runs the real CLI in a sandbox with a fresh home root and a scrubbed environment; a mismatch is re-run in a second fresh home root.
 4. Only a mismatch seen twice becomes `INVALID`. A harness failure is `NOT_RUN`, never a mismatch.
 
@@ -80,7 +96,7 @@ Not built: `doctor_field`, `importable`, `snippet_runs`, `graph status`, `agent 
 
 ## 🧪 Tests
 
-`uv run pytest -q` runs 130 tests (checkers against the real CLI, guard, verdict engine, report honesty). `uv run python scripts/sdk_probe.py` exercises every SDK call on OpenMinion's built-in echo provider and needs no key. GitHub Actions has never run on this repo (account billing), so no CI claim is made.
+`uv run pytest -q` runs 130 tests (checkers against the real CLI, guard, verdict engine, report honesty). `uv run python scripts/sdk_probe.py` exercises every SDK call on OpenMinion's built-in echo provider and needs no key. GitHub Actions runs were triggered but no job has started (account billing), so no CI claim is made.
 
 ## 📁 Layout
 
