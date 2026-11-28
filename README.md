@@ -81,7 +81,7 @@ flowchart LR
 | Environment and runner | `uv` (`uv sync --frozen`, `uv run`) | `reproduce.sh`, `uv.lock` |
 | Agent SDK | `openminion==0.1.24`: `Agent(output_type=ClaimList)` | `pyproject.toml`, `docstruth/extract.py` |
 | Typed claims | `pydantic>=2,<3` | `pyproject.toml`, `docstruth/schema.py` |
-| Sandbox | a no-extras venv of the pinned release, Python `3.12` by default | `docstruth/sandbox.py` |
+| Sandbox | a no-extras venv of the pinned release, its dependencies constrained to `uv.lock`, Python `3.12` by default | `docstruth/sandbox.py`, `docstruth/data/sandbox-constraints-v0.1.24.txt` |
 | Tests and lint | `pytest`, `ruff` | `pyproject.toml`, `.github/workflows/ci.yml` |
 | Site | GitHub Pages, served from `docs/` | `docs/CNAME`, `.github/workflows/site.yml` |
 
@@ -122,7 +122,7 @@ Full table with what did not work: [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_T
 |---|---|---|
 | `provider_field` | a provider's catalog field (for example its credential variable) against `setup --list-providers --json` | an unknown provider id, a field another provider owns, two providers in one clause |
 | `config_default` | a default read back from `config show` | a key whose last component names more than one config key |
-| `roundtrip` | that `config export` then `import` keeps a value | `key_survives` when the value may be validated away; a probe that is not an integer or boolean |
+| `roundtrip` | that `config import` without `--force` changes no unrelated key (one is customised first) and with `--force` replaces them, and that a default `config export` leaves an imported API key out | `key_survives`: it can only confirm a kept value (a value that is not kept declines, since it may be validated away); a probe that is not an integer or boolean; a sentence that is not about `config export` or `import` |
 | `cli_accepts` | that a documented command or flag is accepted | prose-assembled commands, foreign flags, non-usage `--help` exits |
 
 ### Attacks defeated
@@ -133,7 +133,7 @@ Each control is a named rejection test in `tests/`; run them with `uv run pytest
 |---|---|---|
 | A `verdict` or `proposer` field in model output is dropped when the `ClaimList` is parsed | a model never sets a verdict | `tests/test_guard.py:151` |
 | A quote that is not in the doc is refused (`ungrounded_proposal`) | a model cannot invent the sentence it then "checks" | `tests/test_guard.py:210` |
-| A real quote cited far from its claimed line is refused (`ungrounded_proposal`) | every verdict points at the doc line it judges | `tests/test_guard.py:72` |
+| A real quote cited far from its claimed line is refused (`ungrounded_proposal`) | every verdict points at the paragraph or table row it judges (the claimed line ±2; a wrapped paragraph counts whole) | `tests/test_guard.py:72` |
 | A sentence with an unmodelled qualifier is refused (`qualified`) | a checker never judges a condition it does not model | `tests/test_guard.py:105` |
 | Negated and contrasted sentences are refused (`qualified`) | a negation is never read as the positive claim | `tests/test_guard_r3.py:38` |
 | A proposer's free-text reason ("FALSE: the CLI rejects it") never reaches the verdict or its reason | the report carries checker reasons only | `tests/test_guard_proposals.py:64` |
