@@ -9,6 +9,43 @@ below and tags the commit. Do not edit released sections by hand; unreleased wor
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-28
+
+### Bug fixes
+
+- **extract:** Salvage a failed reply row by row and say what failed in the re-prompt
+- **sandbox:** Install the pinned release with its uv.lock dependency closure
+- **reproduce:** Harness-green requires a no-extras sandbox of the version under test
+- **cli_accepts:** An import error is an erratum only for an extra-only module
+- **roundtrip:** The fixed experiments need a sentence about config export or import
+- **guard:** A standalone flag counts only in the command's own clause
+- **checkers:** A value spelled in words declines instead of becoming INVALID
+- **roundtrip:** A failed config export is NOT_RUN, never an empty config
+
+### Refactoring
+
+- Match provider hosts exactly in the call counter and close the key file
+
+### Documentation
+
+- **site:** Regenerate the site against the README and findings commit (links pinned to 4babb78)
+- **findings:** Bb-13, output_type is validated after the reply and no schema is sent
+- **readme:** What roundtrip can falsify, what a verdict points at, the locked sandbox
+- **site:** README citations follow the canonical-layout line numbers (links pinned to daea4ba)
+- README in the canonical layout
+- Private advisory as the only contact channel; judge-page tablet nav keeps its links
+
+### Tests
+
+- Local imports keep the README-cited test line in place
+- Fixtures re-raise after offline_skip so every path returns or raises (CodeQL py/mixed-returns)
+- Keep writes out of assert statements; offline_skip is typed NoReturn
+
+### CI
+
+- Release.yml bumps the version files, writes CHANGELOG.md and commits the release itself
+- Pin astral-sh/setup-uv to the v7.6.0 commit SHA (CodeQL actions/unpinned-tag)
+
 ## [0.1.0] - 2026-11-28
 
 First release. Pinned to `openminion==0.1.24`.
@@ -68,5 +105,6 @@ First release. Pinned to `openminion==0.1.24`.
 
 - Community health files and a key template.
 
-[Unreleased]: https://github.com/edycutjong/docstruth/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/edycutjong/docstruth/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/edycutjong/docstruth/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/edycutjong/docstruth/releases/tag/v0.1.0
