@@ -1,0 +1,27 @@
+# Cold run of ./reproduce.sh --replay from a fresh public clone (2026-11-28)
+# Conditions: git clone https://github.com/edycutjong/docstruth (main at be29417); empty UV_CACHE_DIR and DOCSTRUTH_CACHE (fresh temp dirs); no model keys set;
+# Python interpreters already installed on the machine were reused (uv did not download one). Machine: arm64 macOS 27.2.1.
+# Timing (shell wall clock): exit=0 clone=1s reproduce=254s total=255s
+# Full output of the run follows, with the temp path shortened to $TMP.
+
+docstruth reproduce · openminion 0.1.24 · mode replay
+REPLAY ONLY: --replay was given; the agent did not run.
+docs/turn-budgets.md          24 claims · VALID  5 · INVALID 0 · NOT_RUN 0 · UNCHECKABLE 19   (27s)
+docs/getting-started.md       25 claims · VALID  9 · INVALID 0 · NOT_RUN 0 · UNCHECKABLE 16   (36s)
+docs/runtime-surfaces.md      20 claims · VALID  2 · INVALID 1 · NOT_RUN 0 · UNCHECKABLE 17   (4s)
+[proposer=file · openminion 0.1.24] 69 claims · VALID 16 · INVALID (model-proposed) 0 · from the claims file, re-checked twice: 1 · 45 claims it refused to judge · 0 model proposals the guard refused · file claims the guard refused 2 · not claims 5
+census: docs name 22 companion CLIs; 21 start on a base install
+recheck baseline-v0.1.24.json: saved at openminion 0.1.24 (mixed); checking at 0.1.24, no model
+docs/turn-budgets.md          31 verdicts · VALID  5 · INVALID 0 · NOT_RUN 0 · UNCHECKABLE 26   (42s)
+docs/getting-started.md       39 verdicts · VALID 14 · INVALID 0 · NOT_RUN 0 · UNCHECKABLE 25   (61s)
+docs/runtime-surfaces.md      25 verdicts · VALID  2 · INVALID 1 · NOT_RUN 0 · UNCHECKABLE 22   (4s)
+[mixed · openminion 0.1.24 · re-judged with no model call] sections 3/24 · 95 verdicts (89 distinct sentences; one verdict per proposer) · VALID 21 · INVALID (model-proposed) 0 · from the claims file, re-checked twice: 1 · 52 claims it refused to judge · 14 model proposals the guard refused · file claims the guard refused 2 · not claims 5 · sections the extractor could not read 4
+release_delta: 0 saved claims whose sentence changed or vanished (doc_changed)
+  no verdict changed
+
+== reproduce summary (out/reproduce/reproduce-summary.json) ==
+openminion 0.1.24 · live run: none
+live-green: False · harness-green (replay + recheck only, not a model result): True
+replay (proposer=file, NOT model results): 69 claims · 16 VALID · 1 INVALID from the claims file · K 45 {'no_checker': 45} · not claims 5 · guard-refused 2 · docs name 22 companion CLIs; 21 start on a base install
+PLANTED (not findings): 3 planted value errors · 3 flagged INVALID · 0 false INVALID on 3 untouched controls · 6 of 6 verdicts as expected
+wall clock: total 254 s · replay 106 s (39.1 claims/min) · recheck 108 s · planted 37 s
