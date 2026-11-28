@@ -8,7 +8,7 @@ INVALID (see verdict.py).
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import Literal, get_args
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -33,6 +33,13 @@ class Claim(BaseModel):
     unmappable_reason: str | None = Field(
         default=None, description="when checker is null: guidance_or_opinion | roadmap | no_checker"
     )
+
+    @field_validator("kind", mode="before")
+    @classmethod
+    def _known_kind(cls, v):
+        """A label nothing on the verdict path reads: an unknown value becomes 'other' instead of failing the whole
+        ClaimList (every sibling claim of the section with it)."""
+        return v if v in get_args(ClaimKind) else "other"
 
     @field_validator("args", mode="before")
     @classmethod
@@ -190,6 +197,7 @@ class SectionResult(BaseModel):
     error_type: str | None = None
     not_reached: bool = False
     out_of_section: int = 0  # claims the model placed outside the section (dropped, counted here)
+    salvage_dropped: int = 0  # rows of a salvaged reply that did not validate as a Claim (dropped, counted here)
 
 
 class Report(BaseModel):

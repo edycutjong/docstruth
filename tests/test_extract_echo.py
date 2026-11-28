@@ -33,6 +33,20 @@ def test_salvage_finds_a_validating_object_behind_a_prefix():
     assert isinstance(got, ClaimList) and got.claims[0].line == 3
     assert extract.salvage('openminion: [{"doc": "d", "line": 1, "quote": "q"}]').claims[0].quote == "q"
     assert extract.salvage("openminion: no claims here") is None
+    # every live validation failure recorded on 0.1.24 named the quote 'claim', 'text' or 'statement': salvage reads
+    # those rows (the guard still checks the text), keeps good rows, drops and counts a bad one, and coerces an unknown kind
+    raw = json.dumps({"claims": [{"line": 12, "claim": "a", "checker": "config_default", "kind": "cli"},
+                                 {"line": 13, "statement": "b"}, {"quote": "no line"}]})  # fmt: skip
+    cl, dropped = extract.salvage_rows(raw)
+    assert [(c.line, c.quote, c.kind) for c in cl.claims] == [(12, "a", "other"), (13, "b", "other")] and dropped == 1
+    assert extract.salvage('{"action": "respond"}') is None
+    # the re-prompt names what failed instead of saying the reply was not JSON
+    try:
+        ClaimList.model_validate({"claims": [{"line": 1, "claim": "x"}]})
+    except Exception as e:  # noqa: BLE001
+        err = type("E", (Exception,), {"validation_error": e})()
+    assert "claims.0.quote: Field required" in extract.reprompt(err)
+    assert extract.reprompt(ValueError("no detail")) == extract.REPROMPT
 
 
 def test_echo_turn_returns_typed_claims_and_records_the_sdk_call(live, tmp_path):

@@ -9,9 +9,10 @@ Paths:
   (`subagent()` has no such parameter; the SDK reads the attribute per request).
 
 Typed errors are handled per section: `AgentOutputValidationError` -> the recovery ladder (1) scan `raw_text` for a JSON
-object or bare array that validates as `ClaimList`, (2) one re-prompt, (3) one split of the section, (4) a visible
-failure row; `TurnTimeoutError` -> failure row with the budget logged beside it (so our budget is never reported as an
-SDK defect); `ProviderError` -> failure row, and a 429 stops the run (remaining sections are "not reached").
+object or bare array with a `claims` list and keep the rows that validate as `Claim` (dropped rows are counted), (2) one
+re-prompt that quotes the SDK's validation errors, (3) one split of the section, (4) a visible failure row;
+`TurnTimeoutError` -> failure row with the budget logged beside it (so our budget is never reported as an SDK defect);
+`ProviderError` -> failure row, and a 429 stops the run (remaining sections are "not reached").
 """
 
 from __future__ import annotations
@@ -48,6 +49,24 @@ Reply with ONLY one JSON object, no prose, no code fence, no prefix:
 {"section": "<doc>:<start>-<end>", "claims": [{"doc": "<doc>", "line": 12, "quote": "...", "kind": "default_value", "checker": "config_default", "args": {"key": "...", "expected": "..."}}]}"""  # noqa: E501
 
 REPROMPT = "Your last reply was not the JSON object. Reply again with ONLY the JSON object described, nothing else."
+# keys free models wrote instead of "quote" in every live AgentOutputValidationError recorded on 0.1.24
+# ('claims.0.quote Field required' with 'claim', 'text' or 'statement'); salvage maps them, the guard still checks the text
+QUOTE_ALIASES = ("claim", "text", "statement", "sentence")
+
+
+def reprompt(err: Exception) -> str:
+    """Ladder step 2: say what failed (the SDK's validation errors), not just that it failed."""
+    ve = getattr(err, "validation_error", None)
+    errs = []
+    if ve is not None:
+        for e in ve.errors()[:3]:
+            errs.append(f"{'.'.join(map(str, e.get('loc', ()))) or 'reply'}: {e.get('msg')}")
+    if not errs:
+        return REPROMPT
+    return (
+        "Your last reply did not validate (" + "; ".join(errs) + "). Each claim needs the keys line, quote (the doc "
+        "text copied verbatim), checker and args. Reply again with ONLY the JSON object described, nothing else."
+    )
 
 
 @dataclass
@@ -128,8 +147,20 @@ def split_sections(doc: str, lines: list[str]) -> list[Section]:
     return out
 
 
-def salvage(text: str) -> ClaimList | None:
-    """Ladder step 1: the first JSON object or bare array in `text` that validates as ClaimList."""
+def _quote_alias(row: object) -> object:
+    if isinstance(row, dict) and "quote" not in row:
+        alias = next((k for k in QUOTE_ALIASES if isinstance(row.get(k), str)), None)
+        if alias:
+            return {**row, "quote": row[alias]}
+    return row
+
+
+def salvage_rows(text: str) -> tuple[ClaimList, int] | None:
+    """Ladder step 1: the first JSON object (or bare array) in `text` with a `claims` list, kept row by row.
+
+    A row that does not validate as a Claim is dropped and counted, so one bad row no longer costs the section; a row
+    that names the quote 'claim' / 'text' / 'statement' / 'sentence' is read as the quote. Nothing here can make a claim
+    pass: the guard still requires the quote verbatim in the doc and the args to validate. Returns (claims, dropped)."""
     dec = json.JSONDecoder()
     for m in re.finditer(r"[{\[]", text or ""):
         try:
@@ -138,11 +169,22 @@ def salvage(text: str) -> ClaimList | None:
             continue
         if isinstance(obj, list):
             obj = {"claims": obj}
-        try:
-            return ClaimList.model_validate(obj)
-        except Exception:  # noqa: BLE001 - any non-validating candidate is skipped
-            continue
+        if not isinstance(obj, dict) or not isinstance(obj.get("claims"), list):
+            continue  # an envelope such as {"action": "respond"} is not an empty claim list
+        keep = []
+        for row in obj["claims"]:
+            try:
+                keep.append(Claim.model_validate(_quote_alias(row)))
+            except Exception:  # noqa: BLE001 - a non-validating row is dropped and counted
+                continue
+        if keep or not obj["claims"]:
+            return ClaimList(section=str(obj.get("section") or ""), claims=keep), len(obj["claims"]) - len(keep)
     return None
+
+
+def salvage(text: str) -> ClaimList | None:
+    got = salvage_rows(text)
+    return got[0] if got else None
 
 
 def make_tools(checkout: Path, tag: str):
@@ -203,6 +245,7 @@ class Extractor:
         self.failures: list[SectionFailure] = []
         self.stop_reason: str | None = None
         self.out_of_section: dict[str, int] = {}  # section label -> claims dropped for a line outside the section
+        self.salvage_dropped: dict[str, int] = {}  # section label -> rows of a salvaged reply that did not validate
 
     # -- one SDK turn ------------------------------------------------------------------------------------------------
     def _turn(self, agent, message: str, block: str, call: str, timeout: float):
@@ -212,7 +255,7 @@ class Extractor:
             r = agent.run(message, timeout_seconds=timeout) if call == "Agent.run" else agent.run(message)
             st = r.stats or {}
             rec.session_id = r.session_id
-            rec.llm_calls = int(st.get("llm_calls") or 0)
+            rec.llm_calls = max(1, int(st.get("llm_calls") or 0))  # a returned turn made at least one call
             rec.input_tokens = int(st.get("input_tokens") or 0)
             rec.output_tokens = int(st.get("output_tokens") or 0)
             return r, None
@@ -260,19 +303,19 @@ class Extractor:
             if err is None:
                 return self._own(r.output, sec), info
             if isinstance(err, AgentOutputValidationError):
-                got = salvage(getattr(err, "raw_text", "") or "")  # (1) scan raw_text
+                got = self._salvage(err, label)  # (1) scan raw_text
                 if got is not None:
                     info["salvaged"] = True
                     return self._own(got, sec), info
                 if not self.stop_reason and not self._over():
-                    r2, err2 = self._turn(a, REPROMPT + "\n\n" + msg, "extract-reprompt", call, budget)  # (2)
+                    r2, err2 = self._turn(a, reprompt(err) + "\n\n" + msg, "extract-reprompt", call, budget)  # (2)
                     if err2 is not None and not isinstance(err2, typed):
                         raise err2
                     if err2 is None:
                         return self._own(r2.output, sec), info
                     err = err2
                     if isinstance(err2, AgentOutputValidationError):
-                        got = salvage(getattr(err2, "raw_text", "") or "")
+                        got = self._salvage(err2, label)
                         if got is not None:
                             info["salvaged"] = True
                             return self._own(got, sec), info
@@ -328,6 +371,14 @@ class Extractor:
         finally:
             if own and hasattr(a, "close"):
                 a.close()
+
+    def _salvage(self, err: Exception, label: str) -> ClaimList | None:
+        got = salvage_rows(getattr(err, "raw_text", "") or "")
+        if got is None:
+            return None
+        if got[1]:
+            self.salvage_dropped[label] = self.salvage_dropped.get(label, 0) + got[1]
+        return got[0]
 
     def _own(self, cl: ClaimList, sec: Section) -> list[Claim]:
         """Docstruth sets the doc (the model may not) and keeps only claims inside the section."""
@@ -393,8 +444,9 @@ class Extractor:
                 self.stop_reason = None
                 if self.failures and self.failures[-1].section == label:
                     self.failures.pop()
-                for lab in [lab for lab in self.out_of_section if self._in(lab, sec)]:
-                    del self.out_of_section[lab]  # the retry recounts its own drops
+                for counts in (self.out_of_section, self.salvage_dropped):
+                    for lab in [lab for lab in counts if self._in(lab, sec)]:
+                        del counts[lab]  # the retry recounts its own drops
                 got, info = self.section(sec, lines, child)
             per[k] = got
             claims += got
@@ -409,6 +461,7 @@ class Extractor:
                     salvaged=info["salvaged"],
                     error_type=info["error_type"],
                     out_of_section=self._dropped(sec),
+                    salvage_dropped=sum(n for lab, n in self.salvage_dropped.items() if self._in(lab, sec)),
                 )
             )
             print(
