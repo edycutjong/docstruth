@@ -1,7 +1,5 @@
 """Report fields must not claim more than ran: pending audits, harness failures, allow-list keys, baseline order."""
 
-from pathlib import Path
-
 from docstruth import pipeline, recheck, verdict
 from docstruth.checkers.cli_accepts import _IMPORT, _USAGE
 from docstruth.schema import Claim, Observation, Verdict
@@ -30,6 +28,8 @@ def test_a_harness_failure_is_not_reported_as_flaky(tmp_path):
     # a roundtrip whose config export fails is a harness failure too: read as an empty config, a failed export after the
     # import would show every key "changed" (merge -> false INVALID, force -> false VALID) and a failed default export
     # would show the canary "excluded" (false VALID)
+    from pathlib import Path
+
     import yaml
 
     from docstruth.checkers import REGISTRY
@@ -93,6 +93,8 @@ def test_only_usage_and_import_errors_can_be_errata():
 
     # an import error is an erratum only for a module openminion declares under an extra only (web3: blockchain);
     # a missing base dependency or an undeclared module is the environment: NOT_RUN · harness_error, never INVALID
+    from pathlib import Path
+
     from docstruth.checkers import REGISTRY
     from docstruth.sandbox import HomeRoot, Run, Sandbox
     from docstruth.schema import Step
