@@ -173,7 +173,9 @@ res = {
     "live_invalid_reported_model": lv["invalid_reported_model"] if lv else None,
     # a green needs a checker verdict, not just a claim: an offline sandbox makes every claim NOT_RUN and must not be green
     "live_green": bool(lv and live == "ran" and lv["valid"] + lv["invalid_reported_model"] >= 1),
-    "harness_green": bool(rp) and replay_rc == "0" and recheck_rc == "0" and rp["valid"] + rp["invalid_reported_file"] >= 1,
+    # ... and only on the premise every finding rests on: a no-extras sandbox of the version under test
+    "harness_green": bool(rp) and replay_rc == "0" and recheck_rc == "0" and rp["valid"] + rp["invalid_reported_file"] >= 1
+                     and rp["sandbox"]["extras_installed"] == [] and rp["sandbox"]["openminion_version"] == om,
     "replay_claims": rp["claims"] if rp else None,
     "replay_claims_per_min": round(rp["claims"] / (int(replay_s) / 60), 1) if rp and int(replay_s) else None,
     "replay_valid": rp["valid"] if rp else None,
