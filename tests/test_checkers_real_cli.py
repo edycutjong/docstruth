@@ -144,10 +144,15 @@ def test_cli_accepts_g44_sessctl_fails_on_a_base_install(sb):
     import subprocess
     from pathlib import Path
 
-    from docstruth.sandbox import constraints_for
+    from docstruth.sandbox import constraints_for, pin_violations
 
     cons = constraints_for(sb.version)
-    assert cons is not None and len(sb.deps_digest) == 12
+    assert cons is not None and len(sb.deps_digest) == 12 and sb.constraints_applied is True
+    # a reused venv is checked against the pins: a drifted version is a violation (build() rebuilds once on one)
+    typer = next(
+        ln.split("==")[1].split(";")[0].strip() for ln in cons.read_text().splitlines() if ln.startswith("typer==")
+    )
+    assert pin_violations({"typer": "0.0.1", "colorama": "0.4.6"}, cons) == [f"typer 0.0.1 (pinned {typer})"]
     root = Path(__file__).resolve().parents[1]
     if shutil.which("uv") and (root / "uv.lock").exists():
         flags = ["--frozen", "--no-dev", "--no-emit-project", "--no-hashes", "--no-header", "--no-annotate"]

@@ -181,6 +181,8 @@ class SandboxInfo(BaseModel):
     extras_installed: list[str] = Field(default_factory=list)
     venv_path_hash: str  # identifies the venv's location only; deps_digest identifies its contents
     deps_digest: str = ""  # sha256 of the venv's sorted name==version list (first 12); "" in reports made before it
+    # True: installed with the locked closure; False: the lock was not installable here (fallback); None: no lock/older
+    constraints_applied: bool | None = None
 
 
 class SectionResult(BaseModel):

@@ -79,6 +79,7 @@ class Sandbox:
     python: str = ""
     extras: list[str] = field(default_factory=list)
     deps_digest: str = ""  # sha256 of the sorted name==version list of every distribution in the venv (first 12)
+    constraints_applied: bool | None = None  # True: installed with the locked closure; False: fallback; None: no lock
 
     @property
     def bin(self) -> Path:
@@ -91,6 +92,7 @@ class Sandbox:
             extras_installed=self.extras,
             venv_path_hash=hashlib.sha256(str(self.venv).encode()).hexdigest()[:12],
             deps_digest=self.deps_digest,
+            constraints_applied=self.constraints_applied,
         )
 
     def has_script(self, name: str) -> bool:
@@ -224,17 +226,36 @@ def constraints_for(version: str) -> Path | None:
     return p if p.exists() else None
 
 
-def build(version: str, python: str = "3.12", refresh: bool = False) -> Sandbox:
+def pin_violations(installed: dict[str, str], cons: Path) -> list[str]:
+    """Installed distributions whose version differs from their pin in the constraints file (a pin whose package is
+    not installed, e.g. behind a platform marker, is not a violation)."""
+    bad = []
+    for ln in cons.read_text().splitlines():
+        req = ln.split("#", 1)[0].split(";", 1)[0].strip()
+        if "==" not in req:
+            continue
+        name, want = (x.strip() for x in req.split("==", 1))
+        got = installed.get(dist_key(name))
+        if got is not None and got != want:
+            bad.append(f"{dist_key(name)} {got} (pinned {want})")
+    return bad
+
+
+def build(version: str, python: str = "3.12", refresh: bool = False, _retried: bool = False) -> Sandbox:
     """Create (or reuse) the no-extras venv for `version` under the cache dir.
 
     For the pinned release the install is constrained to the closure in uv.lock (docstruth/data/), so a fresh clone and
-    a warm cache test the same dependency versions; the marker records the constraints digest and a venv built from other
-    constraints is rebuilt. Another release (`recheck --openminion 0.1.21`) resolves its dependencies at install time."""
+    a warm cache test the same dependency versions. The marker records the constraints digest (a venv built from other
+    constraints is rebuilt), and every reuse checks the installed versions against the pins: a drifted venv is rebuilt
+    once. If the locked closure cannot be installed on this platform, the install is retried without it and the report
+    says so (constraints_applied: false). Another release (`recheck --openminion 0.1.21`) resolves its dependencies at
+    install time."""
     venv = CACHE / "sandbox" / f"openminion-{version}-py{python}"
     marker = venv / ".docstruth-ok"
     cons = constraints_for(version)
     stamp = f"{version} constraints:{hashlib.sha256(cons.read_bytes()).hexdigest()[:12] if cons else 'none'}\n"
-    if venv.exists() and (refresh or (marker.exists() and marker.read_text() != stamp)):
+    fallback = stamp.replace("constraints:", "constraints-not-installable:")
+    if venv.exists() and (refresh or (marker.exists() and marker.read_text() not in (stamp, fallback))):
         shutil.rmtree(venv)
     if not marker.exists():
         uv = shutil.which("uv")
@@ -242,20 +263,28 @@ def build(version: str, python: str = "3.12", refresh: bool = False) -> Sandbox:
             raise SandboxUnavailable("uv not found on PATH")
         venv.parent.mkdir(parents=True, exist_ok=True)
         install = [uv, "pip", "install", "--quiet", "--python", str(venv / "bin" / "python")]
-        cmds = [
-            [uv, "venv", "--quiet", "--python", python, str(venv)],
-            install + (["-c", str(cons)] if cons else []) + [f"openminion=={version}"],
-        ]
-        for cmd in cmds:
+        steps = [[uv, "venv", "--quiet", "--python", python, str(venv)], install + [f"openminion=={version}"]]
+        if cons:
+            steps[1] = install + ["-c", str(cons), f"openminion=={version}"]
+        mark = stamp
+        for k, cmd in enumerate(steps):
             p = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+            if p.returncode != 0 and k == 1 and cons:  # the locked closure is not installable here: say so, go on
+                why = excerpt(p.stderr or p.stdout, 200)
+                print(
+                    f"! the locked dependency closure could not be installed ({why}); installing openminion=={version}"
+                )
+                print("  with its dependencies resolved now (constraints_applied: false in the report)")
+                p = subprocess.run(install + [f"openminion=={version}"], capture_output=True, text=True, timeout=900)
+                mark = fallback
             if p.returncode != 0:
                 shutil.rmtree(venv, ignore_errors=True)
                 raise SandboxUnavailable(excerpt(p.stderr or p.stdout, 600))
-        marker.write_text(stamp)
+        marker.write_text(mark)
     probe = (
-        "import importlib.metadata as m, platform, hashlib;"
-        "d = sorted(f\"{x.metadata['Name']}=={x.version}\".lower() for x in m.distributions());"
-        "print(platform.python_version(), m.version('openminion'), hashlib.sha256('\\n'.join(d).encode()).hexdigest()[:12])"
+        "import importlib.metadata as m, platform, json;"
+        "print(json.dumps([platform.python_version(), m.version('openminion'),"
+        " {x.metadata['Name']: x.version for x in m.distributions()}]))"
     )
     out = subprocess.run(
         [str(venv / "bin" / "python"), "-I", "-c", probe],
@@ -264,11 +293,30 @@ def build(version: str, python: str = "3.12", refresh: bool = False) -> Sandbox:
         timeout=60,
         env=clean_env(),
         cwd=venv,
-    ).stdout.split()
-    py, installed, deps = (out + ["", "", ""])[:3]
+    ).stdout
+    try:
+        py, installed, dists = json.loads(out)
+    except ValueError:
+        py, installed, dists = "", "", {}
     if installed != version:  # the version in every report is the INSTALLED one, never just the requested one
         raise SandboxUnavailable(f"sandbox venv has openminion {installed or 'missing'}, not {version}; rebuild it")
-    return Sandbox(version=version, venv=venv, python=py, extras=_extras(venv), deps_digest=deps)
+    applied = None if cons is None else marker.read_text() == stamp
+    if applied:
+        bad = pin_violations({dist_key(n): v for n, v in dists.items()}, cons)  # type: ignore[arg-type]
+        if bad and not _retried:  # the venv drifted after it was built (a later install into it): rebuild once
+            shutil.rmtree(venv)
+            return build(version, python, _retried=True)
+        if bad:
+            raise SandboxUnavailable(f"sandbox venv does not match the locked closure: {', '.join(bad[:3])}")
+    listing = "\n".join(sorted(f"{n}=={v}".lower() for n, v in dists.items()))
+    return Sandbox(
+        version=version,
+        venv=venv,
+        python=py,
+        extras=_extras(venv),
+        deps_digest=hashlib.sha256(listing.encode()).hexdigest()[:12],
+        constraints_applied=applied,
+    )
 
 
 def _extras(venv: Path) -> list[str]:
