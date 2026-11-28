@@ -134,6 +134,7 @@ def test_cli_accepts_g44_sessctl_fails_on_a_base_install(sb):
     c, a, o = observe(sb, "cli_accepts", command="sessctl")
     assert o.observed == "exit 1: ModuleNotFoundError: No module named 'web3'"
     assert not c.matches(o.observed, c.expected(a))
+    assert "blockchain" in sb.extra_only()["web3"]  # the premise, from openminion's own Requires-Dist metadata
 
 
 def test_cli_accepts_companion_script_starts(sb):

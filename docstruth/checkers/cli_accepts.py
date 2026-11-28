@@ -3,7 +3,10 @@ token on a usage or option line of the help (not a prose match). `command` is an
 console script the installed openminion distribution declares (e.g. `sessctl`), run in the no-extras sandbox venv.
 
 A non-zero exit (e.g. `ModuleNotFoundError: No module named 'web3'` on a base install) is a SURFACE erratum: the CLI the
-doc names cannot start; it is not a wrong value.
+doc names cannot start; it is not a wrong value. An import error counts only when the missing module is a distribution the
+installed openminion declares ONLY under an extra (read from its Requires-Dist metadata in the sandbox, e.g. `web3` under
+`blockchain`): the doc names a CLI that needs an extra it does not mention. A missing base dependency, or a module no
+extra declares, is the environment or the packaging speaking: NOT_RUN, never INVALID.
 """
 
 from __future__ import annotations
@@ -14,7 +17,7 @@ import time
 
 from pydantic import field_validator
 
-from ..sandbox import Sandbox
+from ..sandbox import Sandbox, dist_key
 from ..schema import Observation
 from .base import Checker, StrictArgs, grounded
 
@@ -104,6 +107,15 @@ class CliAccepts(Checker):
                     why = f"--help exited {r.step.exit_code} with neither a usage error nor an import error"
                     return self._fail([r], why, self.expected(args), h, t0)
                 m = _MODNOTFOUND.search(text)
+                if not usage:  # an import error: an erratum only for a module openminion declares under an extra only
+                    mod = m.group(1).split(".")[0] if m else ""
+                    extras = sb.extra_only().get(dist_key(mod)) if mod else None
+                    if not extras:
+                        why = (
+                            f"--help raised an import error for {mod or 'an unnamed module'!r}, which openminion does not "
+                            "declare under an extra only: an environment or packaging problem, not the documented surface"
+                        )
+                        return self._fail([r], why, self.expected(args), h, t0)
                 tail = f": ModuleNotFoundError: No module named '{m.group(1)}'" if m else ""
                 return self._obs([r], f"exit {r.step.exit_code}{tail}", self.expected(args), h, t0)
             if args.flag:

@@ -45,6 +45,11 @@ def clean_env(home: Path | None = None) -> dict[str, str]:
     return env
 
 
+def dist_key(name: str) -> str:
+    """PEP 503 normalized distribution name with '_' (also the usual top-level module name): 'Web3' -> 'web3'."""
+    return re.sub(r"[-_.]+", "_", name).lower()
+
+
 class SandboxUnavailable(RuntimeError):
     """The venv for the version under test could not be built (offline, PyPI down, no uv)."""
 
@@ -105,6 +110,32 @@ class Sandbox:
             cwd=self.venv,
         )
         return json.loads(out.stdout or "[]")
+
+    def extra_only(self) -> dict[str, list[str]]:
+        """Distributions the installed openminion declares ONLY under extras (Requires-Dist with an `extra == ...`
+        marker and no unconditional entry), normalized name -> sorted extras, read from its metadata in the venv.
+        Cached: the venv does not change during a run."""
+        if getattr(self, "_extra_only", None) is None:
+            code = "import importlib.metadata as m, json;print(json.dumps(m.requires('openminion') or []))"
+            out = subprocess.run(
+                [str(self.bin / "python"), "-I", "-c", code],
+                capture_output=True,
+                text=True,
+                timeout=60,
+                env=clean_env(),
+                cwd=self.venv,
+            )
+            base: set[str] = set()
+            extra: dict[str, set[str]] = {}
+            for req in json.loads(out.stdout or "[]"):
+                name = dist_key(re.split(r"[\s<>=!~;\[(]", req.strip(), maxsplit=1)[0])
+                m = re.search(r"""extra\s*==\s*["']([\w.-]+)["']""", req)
+                if m:
+                    extra.setdefault(name, set()).add(m.group(1))
+                else:
+                    base.add(name)
+            self._extra_only = {n: sorted(x) for n, x in extra.items() if n not in base}
+        return self._extra_only
 
     def home(self) -> HomeRoot:
         return HomeRoot(self)

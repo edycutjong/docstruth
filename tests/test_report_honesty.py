@@ -1,5 +1,7 @@
 """Report fields must not claim more than ran: pending audits, harness failures, allow-list keys, baseline order."""
 
+from pathlib import Path
+
 from docstruth import pipeline, recheck, verdict
 from docstruth.checkers.cli_accepts import _IMPORT, _USAGE
 from docstruth.schema import Claim, Observation, Verdict
@@ -28,8 +30,6 @@ def test_a_harness_failure_is_not_reported_as_flaky(tmp_path):
     # a roundtrip whose config export fails is a harness failure too: read as an empty config, a failed export after the
     # import would show every key "changed" (merge -> false INVALID, force -> false VALID) and a failed default export
     # would show the canary "excluded" (false VALID)
-    from pathlib import Path
-
     import yaml
 
     from docstruth.checkers import REGISTRY
@@ -90,6 +90,42 @@ def test_only_usage_and_import_errors_can_be_errata():
     assert _IMPORT.search("Traceback (most recent call last):\nModuleNotFoundError: No module named 'web3'")
     assert not _IMPORT.search("WARNING optional plugin skipped (ImportError: x)\nfatal: lock held")
     assert not _IMPORT.search("PermissionError: [Errno 13] Permission denied: '/var/run/x.sock'")
+
+    # an import error is an erratum only for a module openminion declares under an extra only (web3: blockchain);
+    # a missing base dependency or an undeclared module is the environment: NOT_RUN · harness_error, never INVALID
+    from docstruth.checkers import REGISTRY
+    from docstruth.sandbox import HomeRoot, Run, Sandbox
+    from docstruth.schema import Step
+
+    class Sb(Sandbox):
+        missing = "web3"
+
+        def has_script(self, name):
+            return True
+
+        def console_scripts(self):
+            return ["sessctl"]
+
+        def extra_only(self):
+            return {"web3": ["blockchain"]}
+
+        def home(self):
+            sb = self
+
+            class H(HomeRoot):
+                def script(self, name, *args, timeout=60):
+                    err = f"Traceback (most recent call last):\nModuleNotFoundError: No module named '{sb.missing}'"
+                    return Run(Step(command=[name, *args], exit_code=1), "", err, False, 0)
+
+            return H(self)
+
+    ca = REGISTRY["cli_accepts"]
+    sb = Sb(version="0.1.24", venv=Path("."))
+    assert ca.observe(sb, ca.Args(command="sessctl")).observed == "exit 1: ModuleNotFoundError: No module named 'web3'"
+    for base_or_unknown in ("yaml", "no_such_module.sub"):
+        sb.missing = base_or_unknown
+        o = ca.observe(sb, ca.Args(command="sessctl"))
+        assert (o.status, o.blocked_reason, o.observed) == ("blocked", "harness", None), base_or_unknown
 
 
 def test_list_wording_the_checker_cannot_split_declines():
