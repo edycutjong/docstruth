@@ -6,7 +6,7 @@ release, and writes verdict files. It holds no secrets and needs no key for the 
 ## Reporting a vulnerability
 
 Open a private security advisory on this repository (Security tab, "Report a vulnerability", or
-https://github.com/edycutjong/docstruth/security/advisories/new), or email edy.cu@live.com. Please do not file public
+https://github.com/edycutjong/docstruth/security/advisories/new). Please do not file public
 issues for anything that exposes a credential or lets a crafted document run code. Expect an acknowledgement within
 48 hours.
 

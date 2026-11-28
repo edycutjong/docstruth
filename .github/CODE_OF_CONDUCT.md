@@ -16,8 +16,9 @@ information without their explicit permission.
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the maintainer at
-**edy.cu@live.com**. All complaints will be reviewed and investigated promptly and fairly, and the privacy of the
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately to the maintainer
+([@edycutjong](https://github.com/edycutjong)) through a private security advisory on this repository
+(https://github.com/edycutjong/docstruth/security/advisories/new). All complaints will be reviewed and investigated promptly and fairly, and the privacy of the
 reporter will be respected.
 
 _This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org/version/2/1/code_of_conduct/), version 2.1._
