@@ -29,6 +29,14 @@ _MODNOTFOUND = re.compile(r"ModuleNotFoundError: No module named '([\w.]+)'")
 # a usage error counts only when it NAMES a word of the command under test ('invalid choice: 'init'')
 _USAGE = re.compile(r"(?:invalid choice|no such command|unrecognized arguments)[:\s]+['\"‘“]?([\w.-]+)", re.I)
 _IMPORT = re.compile(r"^(?:ModuleNotFoundError|ImportError): ", re.M)  # the raised exception line, not a logged word
+# import name -> distribution for the extra-only distributions of openminion 0.1.24 whose names differ (read from their
+# wheels); every other extra-only distribution imports under its own normalized name
+_MODULE_DIST = {
+    "acp": "agent_client_protocol",
+    "winrm": "pywinrm",
+    "unicode_animations": "unicode_animatio",
+    "opentelemetry": "opentelemetry_api",
+}
 
 
 class Args(StrictArgs):
@@ -109,7 +117,7 @@ class CliAccepts(Checker):
                 m = _MODNOTFOUND.search(text)
                 if not usage:  # an import error: an erratum only for a module openminion declares under an extra only
                     mod = m.group(1).split(".")[0] if m else ""
-                    extras = sb.extra_only().get(dist_key(mod)) if mod else None
+                    extras = sb.extra_only().get(_MODULE_DIST.get(dist_key(mod), dist_key(mod))) if mod else None
                     if not extras:
                         why = (
                             f"--help raised an import error for {mod or 'an unnamed module'!r}, which openminion does not "

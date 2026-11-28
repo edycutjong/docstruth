@@ -115,7 +115,7 @@ def test_only_usage_and_import_errors_can_be_errata():
             return ["sessctl"]
 
         def extra_only(self):
-            return {"web3": ["blockchain"]}
+            return {"web3": ["blockchain"], "pywinrm": ["remote-winrm"]}
 
         def home(self):
             sb = self
@@ -130,6 +130,8 @@ def test_only_usage_and_import_errors_can_be_errata():
     ca = REGISTRY["cli_accepts"]
     sb = Sb(version="0.1.24", venv=Path("."))
     assert ca.observe(sb, ca.Args(command="sessctl")).observed == "exit 1: ModuleNotFoundError: No module named 'web3'"
+    sb.missing = "winrm"  # an extra-only distribution whose import name differs (pywinrm -> winrm) is still found
+    assert ca.observe(sb, ca.Args(command="sessctl")).observed == "exit 1: ModuleNotFoundError: No module named 'winrm'"
     for base_or_unknown in ("yaml", "no_such_module.sub"):
         sb.missing = base_or_unknown
         o = ca.observe(sb, ca.Args(command="sessctl"))
