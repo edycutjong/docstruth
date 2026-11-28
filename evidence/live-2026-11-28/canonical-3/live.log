@@ -1,0 +1,6 @@
+live run · openrouter:particle-ai/particle-1:free · path baseline · 2 sections · --max-calls 12 (checked between sections; a started turn finishes)
+  docs/turn-budgets.md:8-30          claims  5   calls so far 4
+  docs/getting-started.md:301-324    claims  3   calls so far 8
+docs/turn-budgets.md           5 claims · VALID  4 · INVALID 0 · NOT_RUN 0 · UNCHECKABLE  1   (14s)
+docs/getting-started.md        3 claims · VALID  0 · INVALID 0 · NOT_RUN 0 · UNCHECKABLE  3   (0s)
+[live · openminion 0.1.24] sections 1/2 · 8 claims · VALID 4 · INVALID (model-proposed) 0 · from the claims file, re-checked twice: 0 · 1 claims it refused to judge · 3 model proposals the guard refused · file claims the guard refused 0 · not claims 0 · sections the extractor could not read 0

@@ -1,0 +1,72 @@
+{
+ "schema_version": "1",
+ "docstruth_version": "0.1.2",
+ "openminion_version": "0.1.24",
+ "docs_repo": "https://github.com/OpenMinion/openminion.git",
+ "docs_ref": "v0.1.24",
+ "docs_commit": "a52088443c67a47c8fbf660f47ec6f748b3247f3",
+ "mode": "live",
+ "provider_id": "openrouter",
+ "model_id": "particle-ai/particle-1:free",
+ "model_calls": 4,
+ "wall_clock_s": 29.6,
+ "cost_usd": 0.0,
+ "started_at": "2026-11-28T12:57:28.619823Z",
+ "verdicts": [],
+ "release_delta": [],
+ "census": [],
+ "sandbox": {
+  "openminion_version": "0.1.24",
+  "python": "3.12.13",
+  "extras_installed": [],
+  "venv_path_hash": "3267e1a7e61f",
+  "deps_digest": "da008895433d",
+  "constraints_applied": true
+ },
+ "guard_rejections": [],
+ "sdk_calls": [
+  {
+   "block": "extract",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": null,
+   "llm_calls": 1,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "duration_ms": 15390,
+   "error_type": "AgentOutputValidationError"
+  },
+  {
+   "block": "extract-reprompt",
+   "call": "Agent.run",
+   "provider_id": "openrouter",
+   "model_id": "particle-ai/particle-1:free",
+   "session_id": "23f541e9d8eb4a328de0d968262c2031",
+   "llm_calls": 3,
+   "input_tokens": 6621,
+   "output_tokens": 2302,
+   "duration_ms": 12552,
+   "error_type": null
+  }
+ ],
+ "section_failures": [],
+ "sections": [
+  {
+   "doc": "docs/runtime-surfaces.md",
+   "section": "docs/runtime-surfaces.md:139-169",
+   "start": 139,
+   "end": 169,
+   "ok": false,
+   "claims": 0,
+   "guard_accepted": 0,
+   "salvaged": false,
+   "error_type": null,
+   "not_reached": false,
+   "out_of_section": 0,
+   "salvage_dropped": 0
+  }
+ ],
+ "tracker_checked": false,
+ "replayed_from": null
+}

@@ -1,0 +1,18 @@
+[
+ {
+  "id": 1,
+  "doc": "turn-budgets.md",
+  "start": 8,
+  "end": 30,
+  "heading": "## What the defaults control",
+  "rule": "heading section holding the defaults table"
+ },
+ {
+  "id": 2,
+  "doc": "getting-started.md",
+  "start": 301,
+  "end": 324,
+  "heading": "(config export/import passage)",
+  "rule": "from 'To move an existing setup' to 'address an early stop'"
+ }
+]

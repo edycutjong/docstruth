@@ -115,6 +115,8 @@ Full table with what did not work: [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_T
 | Planted-error control (3 planted value errors, 3 controls) | 3 flagged INVALID, 0 false INVALID on the controls | `evidence/reproduce-0.1.24/replay-planted-summary.json` |
 | Live model run, 2 sections (`particle-ai/particle-1:free`, 12 calls, 247 s for the whole script) | 1 of 2 sections read, 5 model-proposed claims, 4 VALID, 0 INVALID | `evidence/reproduce-0.1.24/` |
 | A second live run of the same 2 sections, recorded for the demo video (2 min 16 s) | 1 of 2 sections read (the same one), 4 model-proposed claims, 4 VALID, 0 INVALID; section 2 ended in `AgentOutputValidationError` | `evidence/demo-recording-0.1.24/` |
+| Three more live runs of the same 2 sections after the re-prompt fix (2026-11-28, 8 calls each) | every first reply failed validation and the re-prompt that quotes the SDK's validation errors returned a `ClaimList` (6 of 6 sections); 6, 9 and 8 model-proposed claims, 4 VALID in each run, 0 INVALID; still 1 of 2 sections read: every section-2 claim was refused by the guard (a roundtrip behaviour written in the model's own words) | `evidence/live-2026-11-28/` |
+| The section the census flagged (`runtime-surfaces.md:139-169`, the companion-CLI list with `sessctl`), 3 runs, 4 calls each | 0 claims in 3 of 3 runs: after one re-prompt the model returned an empty `ClaimList` each time | `evidence/live-2026-11-28/` |
 
 ### What each checker can and cannot falsify
 

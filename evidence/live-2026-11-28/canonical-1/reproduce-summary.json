@@ -1,0 +1,41 @@
+{
+ "harness_green": true,
+ "live_claims_proposer_model": 6,
+ "live_green": true,
+ "live_invalid_reported_model": 0,
+ "live_note": null,
+ "live_run": "ran",
+ "live_valid": 4,
+ "model": "particle-ai/particle-1:free",
+ "openminion_version": "0.1.24",
+ "planted_check": {
+  "controls": 3,
+  "false_invalid_on_controls": 0,
+  "flagged_invalid": 3,
+  "label": "PLANTED value errors in a throwaway doc copy; NOT findings",
+  "planted": 3,
+  "seconds": 35,
+  "verdicts_as_expected": 6
+ },
+ "planted_green": true,
+ "provider": "openrouter",
+ "replay_census": "docs name 22 companion CLIs; 21 start on a base install",
+ "replay_claims": 69,
+ "replay_claims_per_min": 41.4,
+ "replay_guard_refused": 2,
+ "replay_invalid_reported_file": 1,
+ "replay_not_claims": 5,
+ "replay_refused_k": 45,
+ "replay_refused_k_by_reason": {
+  "no_checker": 45
+ },
+ "replay_valid": 16,
+ "script_mode": "live",
+ "sections_ok_of_total": "1 of 2",
+ "wall_clock_s": {
+  "live": 105,
+  "recheck": 92,
+  "replay": 100,
+  "total": 333
+ }
+}
