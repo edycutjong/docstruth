@@ -1,10 +1,35 @@
+# Weekly version updates, grouped so each ecosystem arrives as ONE pull request.
+# Security alerts are separate from this file and stay on regardless.
 version: 2
 updates:
-  - package-ecosystem: "pip"
+  - package-ecosystem: "uv" # reads pyproject.toml + uv.lock
     directory: "/"
     schedule:
       interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      python:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # The pinned release IS what docstruth measures: every number in README and evidence/ is tagged 0.1.24.
+      # Moving it is a deliberate re-measure (new evidence run), never an automatic bump.
+      - dependency-name: "openminion"
+      # Major bumps are migrations, not maintenance; they get their own reviewed change.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      actions:
+        patterns: ["*"]
