@@ -149,7 +149,7 @@ Each control is a named rejection test in `tests/`; run them with `uv run pytest
 
 Read these honestly.
 
-1. The 69 claims come from AI-assisted labels kept in `evidence/gold/` (proposer `file`), not from the model: the one free-tier model we ran read few sections: on the three-doc live run 3 of 24 sections gave a claim the guard accepted (one of them for half the section), 16 returned an empty claim list, 3 ended in `AgentOutputValidationError` and 2 gave only refused claims (`evidence/run-0.1.24-live.json`, `evidence/v0.1.24-live/report.json`).
+1. The 69 claims come from AI-assisted labels kept in `evidence/gold/` (proposer `file`), not from the model: the one free-tier model we ran read few sections: on the three-doc live run 3 of 24 sections gave a claim the guard accepted (one of them for half the section), 16 returned an empty claim list, 3 ended in `AgentOutputValidationError` and 2 gave only refused claims; the guard refused 14 of the 26 claims the model proposed (`evidence/run-0.1.24-live.json`, `evidence/v0.1.24-live/report.json`).
 2. The one INVALID is therefore a deterministic finding on a labelled claim, not something the live agent discovered. The live agent found 0 INVALID.
 3. The original bar for the extractor (a bar set before the build: at least 5 INVALID surviving re-check, at 85% precision on labelled claims; recorded in our planning notes, which are not published, so take it as our statement) was not met; the published extraction bar (3 of 4 sections, `evidence/g2.json`) was not met either; see [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md).
 4. Not built: `doctor_field`, `importable`, `snippet_runs`, `graph status`, `agent inspect`, and the doc-patch generator. Not run: the historical corpus, for lack of time.
@@ -169,12 +169,12 @@ git clone https://github.com/edycutjong/docstruth && cd docstruth
 ./reproduce.sh --replay     # no key, no model: replay + re-check on openminion 0.1.24
 ```
 
-With `OPENROUTER_API_KEY` set, `./reproduce.sh` first runs the agent live on two doc sections, then does the same replay and re-check.
+With `OPENROUTER_API_KEY` set, `./reproduce.sh` first runs the agent live on two doc sections, then does the same replay and re-check. To run the agent on another doc or model: `uv run docstruth run --model PROVIDER:MODEL --pages docs/runtime-surfaces.md` (the provider's key in the environment).
 Step-by-step output to expect: [DEMO.md](DEMO.md).
 
 ## 🧪 Testing & CI
 
-`uv run pytest -q` runs 130 tests (checkers against the real CLI, guard, verdict engine, report honesty). `uv run python scripts/sdk_probe.py` exercises every SDK call on OpenMinion's built-in echo provider and needs no key. GitHub Actions runs `ruff`, the tests, `./reproduce.sh --replay`, gitleaks and pip-audit on every push ([runs](https://github.com/edycutjong/docstruth/actions/workflows/ci.yml)); the first runs on 2026-11-28 failed with 0 steps (account billing), and every run since has executed.
+`uv run pytest -q` runs 130 tests (checkers against the real CLI, guard, verdict engine, report honesty). `uv run python scripts/sdk_probe.py` exercises each SDK call docstruth makes on OpenMinion's built-in echo provider (echo never calls a tool, so the `@tool`s are only registered there) and needs no key. GitHub Actions runs `ruff`, the tests, `./reproduce.sh --replay`, gitleaks and pip-audit on every push ([runs](https://github.com/edycutjong/docstruth/actions/workflows/ci.yml)); the first runs on 2026-11-28 failed with 0 steps (account billing), and every run since has executed.
 
 ## 📁 Project Structure
 
