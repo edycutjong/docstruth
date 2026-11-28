@@ -47,7 +47,7 @@ A builder following OpenMinion's docs cannot tell which sentences still hold on 
 
 ### The Solution
 
-Every checkable sentence gets one of four verdicts: `VALID`, `INVALID`, `NOT_RUN` or `UNCHECKABLE`. The model proposes which sentences are claims. Deterministic checkers decide the verdict. A model never sets one.
+Every sentence proposed as a claim, by the agent or from a claims file, gets one of four verdicts: `VALID`, `INVALID`, `NOT_RUN` or `UNCHECKABLE`; a sentence nobody proposes gets none. The agent proposes which sentences are claims. Deterministic checkers decide the verdict. A model never sets one.
 
 ## 🏗️ Architecture & Tech Stack
 
@@ -59,7 +59,7 @@ Full architecture (the main modules and the sandbox commands): [architecture-ful
 
 ```mermaid
 flowchart LR
-  D[OpenMinion docs at the release tag] --> A[Agent turn per section<br/>output_type=ClaimList]
+  D[OpenMinion docs at the release tag] --> A[Agent turn per section<br/>output_type=ClaimList<br/>one re-prompt quoting validation_error on failure]
   A -->|proposed claims| G["Guard<br/>quote must appear in the doc (markdown-normalized)"]
   F[Claims file] --> G
   G --> C[Checkers run the real CLI in a no-extras sandbox venv<br/>provider_field · config_default · roundtrip · cli_accepts]
@@ -70,7 +70,7 @@ flowchart LR
 
 </details>
 
-1. The agent reads one heading section per `Agent` turn (an optional `subagent` fan-out path keeps one subagent per doc page, still one section per turn) and returns a typed `ClaimList`.
+1. The agent reads one heading section per `Agent` turn (an optional `subagent` fan-out path keeps one subagent per doc page, still one section per turn) and returns a typed `ClaimList`. A reply that fails validation gets one re-prompt that quotes the SDK's `validation_error`; in the 2026-11-28 live runs that turn returned every `ClaimList`.
 2. The guard refuses any claim (UNCHECKABLE, counted in the report) whose quote is not in the doc, and refuses sentences with a qualifier the checker does not model (`when`, `if`, hedges, tense words), negated or contrasted sentences, and ungrounded arguments. `roundtrip` models `when`, `if` and negation, and `provider_field` reads negation for credential phrasing.
 3. A checker runs the real CLI in a sandbox with a fresh home root and a scrubbed environment; a mismatch is re-run in a second fresh home root.
 4. Only a mismatch seen twice becomes `INVALID`. A harness failure is `NOT_RUN`, never a mismatch.
@@ -93,7 +93,7 @@ Built for Cortensor Hackathon #5 (DoraHacks) on the OpenMinion Python SDK.
 
 | Building block | Result | Evidence |
 |---|---|---|
-| `Agent(output_type=ClaimList)` | works on echo; on one free model 2 of 4 sections validated natively (one returned an empty list); 1 of 4 produced a gold-matched claim (baseline arm) | `evidence/sdk-probe-0.1.24.json`, `evidence/g2.json` |
+| `Agent(output_type=ClaimList)` | works on echo; on one free model 2 of 4 sections validated natively (one returned an empty list); 1 of 4 produced a gold-matched claim (baseline arm); after the re-prompt fix, 6 of 6 sections in three runs validated on one re-prompt | `evidence/sdk-probe-0.1.24.json`, `evidence/g2.json` |
 | `subagent(...)` per-page fan-out | runs; on the one free model tried, 0 of 4 sections counted in an experiment variant (one subagent per section; the per-page fan-out ran on echo only; the 3 reached all ended in `AgentOutputValidationError`; the 20-request cap hit before section 4) | `evidence/g2.json` |
 | `forced_tools` | sent in the request payload (4 of 4 sections); enforcement not measured | `findings/building-blocks.jsonl` bb-04 |
 | `@tool` + action policy | bare `@tool` needs confirmation, which a headless subagent cannot give: `min_scope="READ_ONLY"` removed the confirmation reply (0 of 6; one other rejection remained) | bb-11 |
@@ -104,7 +104,7 @@ Full table with what did not work: [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_T
 
 ## 📊 Engineering Rigor
 
-### What it found (openminion 0.1.24, measured 2026-11-27)
+### What it found (openminion 0.1.24, measured 2026-11-27 and 2026-11-28)
 
 | Headline | Number | Evidence |
 |---|---|---|
@@ -112,6 +112,7 @@ Full table with what did not work: [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_T
 | Companion CLIs the docs name / start on a base install | 22 / 21 | `evidence/run-0.1.24.json` |
 | Claims replayed through the guard and checkers | 69: 16 VALID, 1 INVALID, 45 refused for cause (`no_checker`), 5 not claims, 2 guard-rejected | `evidence/v0.1.24/summary.json` |
 | Verdicts that changed on a re-check of the same release | 0 | `evidence/recheck-baseline-0.1.24.txt` |
+| The same saved sentences on an earlier release (`recheck --openminion 0.1.21`, no model) | 32 of 95 changed or vanished between v0.1.21 and v0.1.24 (`release_delta`); of the 63 still verbatim, no verdict changed, and `sessctl` fails on 0.1.21 too (`runtime-surfaces.md:137` there) | `evidence/recheck-0.1.21.txt` |
 | Planted-error control (3 planted value errors, 3 controls) | 3 flagged INVALID, 0 false INVALID on the controls | `evidence/reproduce-0.1.24/replay-planted-summary.json` |
 | Live model run, 2 sections (`particle-ai/particle-1:free`, 12 calls, 247 s for the whole script) | 1 of 2 sections read, 5 model-proposed claims, 4 VALID, 0 INVALID | `evidence/reproduce-0.1.24/` |
 | A second live run of the same 2 sections, recorded for the demo video (2 min 16 s) | 1 of 2 sections read (the same one), 4 model-proposed claims, 4 VALID, 0 INVALID; section 2 ended in `AgentOutputValidationError` | `evidence/demo-recording-0.1.24/` |
@@ -145,16 +146,15 @@ Each control is a named rejection test in `tests/`; run them with `uv run pytest
 | An unknown provider id declines (`no_checker`) on the real CLI, never `INVALID` | a checker declines what it cannot falsify | `tests/test_checkers_real_cli.py:43` |
 | Only a model-proposed `INVALID` is struck in red; a claims-file `INVALID` is not, and quotes are HTML-escaped | the report never credits the model with a labelled-claim finding | `tests/test_render.py:36` |
 
-### Honest limits (6)
+### Honest limits (7)
 
-Read these honestly.
-
-1. The 69 claims come from AI-assisted labels kept in `evidence/gold/` (proposer `file`), not from the model: the one free-tier model we ran read few sections: on the three-doc live run 3 of 24 sections gave a claim the guard accepted (one of them for half the section), 16 returned an empty claim list, 3 ended in `AgentOutputValidationError` and 2 gave only refused claims; the guard refused 14 of the 26 claims the model proposed (`evidence/run-0.1.24-live.json`, `evidence/v0.1.24-live/report.json`).
+1. The 69 claims come from AI-assisted labels kept in `evidence/gold/` (proposer `file`), not from the model: the one free-tier model we ran read few sections: on the three-doc live run 3 of 24 sections gave a claim the guard accepted (one of them for half the section), 16 returned an empty claim list, 3 ended in `AgentOutputValidationError` (4 failure rows, counting the half section) and 2 gave only refused claims; the guard refused 14 of the 26 claims the model proposed (`evidence/run-0.1.24-live.json`, `evidence/v0.1.24-live/report.json`; `./reproduce.sh --full`, more than one free-quota day).
 2. The one INVALID is therefore a deterministic finding on a labelled claim, not something the live agent discovered. The live agent found 0 INVALID.
 3. The original bar for the extractor (a bar set before the build: at least 5 INVALID surviving re-check, at 85% precision on labelled claims; recorded in our planning notes, which are not published, so take it as our statement) was not met; the published extraction bar (3 of 4 sections, `evidence/g2.json`) was not met either; see [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md).
 4. Not built: `doctor_field`, `importable`, `snippet_runs`, `graph status`, `agent inspect`, and the doc-patch generator. Not run: the historical corpus, for lack of time.
 5. Cortensor Portal was not tested.
 6. A live free model is not bit-for-bit reproducible, so live counts move between runs; the replay and `recheck` are exact.
+7. Coverage: the checkers decided 17 of the 69 labelled claims (16 VALID, 1 INVALID); 45 state behaviour no implemented checker observes and are refused as `no_checker`. On the three-doc live run the model's 26 claims gave 5 checker verdicts, all VALID.
 
 ## 🚀 Getting Started
 
