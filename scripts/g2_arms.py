@@ -17,6 +17,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Annotated, Literal
@@ -61,8 +62,11 @@ _orig_send = httpx.Client.send
 _orig_urlopen = urllib.request.urlopen
 
 
+_LLM_HOSTS = {"generativelanguage.googleapis.com", "openrouter.ai", "api.groq.com"}
+
+
 def _is_llm(url: str) -> bool:
-    return "generativelanguage.googleapis.com" in url or "openrouter.ai" in url or "api.groq.com" in url
+    return urllib.parse.urlsplit(str(url)).hostname in _LLM_HOSTS
 
 
 def _count(url: str):
@@ -335,7 +339,7 @@ def match_gold(c: dict, gold: list[dict], contained: bool = True) -> str | None:
 
 # ------------------------------------------------------------------ arms
 def keys_env(idx: list[int], provider: str = "gemini"):
-    ks = json.load(open(Path.home() / f".config/{provider}/credentials.json"))["keys"]
+    ks = json.loads((Path.home() / f".config/{provider}/credentials.json").read_text())["keys"]
     return [ks[i]["key"] for i in idx]
 
 
