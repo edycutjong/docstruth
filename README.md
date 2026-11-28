@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="docs/assets/icon.svg" alt="docstruth icon: a doc sentence struck through in red" width="112">
-  <h1>docstruth</h1>
+  <img src="docs/assets/icon-animated.svg" alt="docstruth icon: a doc sentence struck through in red" width="144">
+  <h1>docstruth 🖋️</h1>
   <p><strong>An OpenMinion agent that reads OpenMinion's own docs and checks them against the installed release.</strong></p>
   <picture>
     <source media="(max-width: 520px)" srcset="docs/assets/readme-hero-mobile.svg">
@@ -9,9 +9,9 @@
 
   <br/>
 
+  [![For judges](https://img.shields.io/badge/⚖️_For-Judges-10b981?style=for-the-badge)](https://docstruth.edycu.dev/judge/)
   [![Live site](https://img.shields.io/badge/🚀_Live-Site-06b6d4?style=for-the-badge)](https://docstruth.edycu.dev)
   [![Pitch Deck](https://img.shields.io/badge/📊_Pitch-Deck-f59e0b?style=for-the-badge)](https://docstruth.edycu.dev/pitch/)
-  [![For judges](https://img.shields.io/badge/⚖️_For-Judges-10b981?style=for-the-badge)](https://docstruth.edycu.dev/judge/)
   [![Built for Cortensor Hackathon #5](https://img.shields.io/badge/DoraHacks-Cortensor_Hackathon_%235-8b5cf6?style=for-the-badge)](https://dorahacks.io/hackathon/2418/detail)
 
   <br/>
@@ -20,7 +20,6 @@
   [![uv](https://img.shields.io/badge/uv-DE5FE9?style=flat&logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
   [![OpenMinion](https://img.shields.io/badge/openminion-0.1.24-4b5563?style=flat)](pyproject.toml)
   [![License](https://img.shields.io/badge/License-MIT-yellow?style=flat)](LICENSE)
-  [![latest release](https://img.shields.io/github/v/release/edycutjong/docstruth?sort=semver)](https://github.com/edycutjong/docstruth/releases/latest)
   [![Changelog](https://img.shields.io/badge/Changelog-CHANGELOG.md-lightgrey?style=flat)](CHANGELOG.md)
   [![ci](https://github.com/edycutjong/docstruth/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/edycutjong/docstruth/actions/workflows/ci.yml)
   [![reproduce](https://github.com/edycutjong/docstruth/actions/workflows/reproduce.yml/badge.svg?branch=main)](https://github.com/edycutjong/docstruth/actions/workflows/reproduce.yml)
@@ -28,6 +27,7 @@
   [![codeql](https://github.com/edycutjong/docstruth/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/edycutjong/docstruth/actions/workflows/codeql.yml)
   [![site](https://github.com/edycutjong/docstruth/actions/workflows/site.yml/badge.svg?branch=main)](https://github.com/edycutjong/docstruth/actions/workflows/site.yml)
   [![release](https://github.com/edycutjong/docstruth/actions/workflows/release.yml/badge.svg)](https://github.com/edycutjong/docstruth/actions/workflows/release.yml)
+  [![latest release](https://img.shields.io/github/v/release/edycutjong/docstruth?sort=semver)](https://github.com/edycutjong/docstruth/releases/latest)
 
 </div>
 
