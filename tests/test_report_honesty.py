@@ -20,10 +20,55 @@ def test_a_pending_audit_is_not_an_audit():
     assert pipeline.summarize(r)["invalid_confirmed"] == 1
 
 
-def test_a_harness_failure_is_not_reported_as_flaky():
+def test_a_harness_failure_is_not_reported_as_flaky(tmp_path):
     o = Observation(status="blocked", blocked_reason="harness", steps=[], observed=None, expected="x", duration_ms=0,
                     sandbox_id="s", decline_text="unparseable --json output")  # fmt: skip
     assert verdict._blocked(o)[0] == "harness_error"
+
+    # a roundtrip whose config export fails is a harness failure too: read as an empty config, a failed export after the
+    # import would show every key "changed" (merge -> false INVALID, force -> false VALID) and a failed default export
+    # would show the canary "excluded" (false VALID)
+    from pathlib import Path
+
+    import yaml
+
+    from docstruth.checkers import REGISTRY
+    from docstruth.sandbox import HomeRoot, Run, Sandbox
+    from docstruth.schema import Step
+
+    class FakeCli(HomeRoot):  # init/import/export over an in-memory config; exports named in `fail` exit 1, no file
+        fail: tuple[str, ...] = ()
+
+        def om(self, *args, timeout=120):
+            cfg = getattr(self, "cfg", {"runtime": {"tool_selection": {"max_tools_per_turn": 6,
+                                                                        "tool_prompt_token_budget": 2200}}})  # fmt: skip
+            code = 0
+            if args[:2] == ("config", "export"):
+                out = Path(args[args.index("--out") + 1])
+                if out.name in self.fail:
+                    code = 1
+                else:
+                    out.write_text(yaml.safe_dump(cfg))
+            elif args[:2] == ("config", "import"):
+                new = yaml.safe_load(Path(args[-1]).read_text())
+                cfg = new if "--force" in args else _merged(cfg, new)
+            self.cfg = cfg
+            return Run(Step(command=["openminion", *args], exit_code=code), "", "", False, 0)
+
+    def _merged(a, b):
+        return {k: _merged(a.get(k, {}), v) if isinstance(v, dict) else v for k, v in {**a, **b}.items()}
+
+    rt = REGISTRY["roundtrip"]
+    for behaviour, fail in (("merge_preserves_unrelated", "after.yaml"), ("force_replaces", "after.yaml"),
+                            ("credentials_excluded", "plain.yaml"), ("merge_preserves_unrelated", "before.yaml")):  # fmt: skip
+        sb = Sandbox(version="0.1.24", venv=tmp_path)
+        FakeCli.fail = (fail,)
+        sb.home = lambda sb=sb: FakeCli(sb)  # type: ignore[method-assign]
+        o = rt.observe(sb, rt.Args(behaviour=behaviour))
+        assert (o.status, o.blocked_reason, o.observed) == ("blocked", "harness", None), (behaviour, fail, o.observed)
+        assert verdict._blocked(o)[0] == "harness_error"
+    FakeCli.fail = ()
+    assert rt.observe(sb, rt.Args(behaviour="merge_preserves_unrelated")).observed == "preserved"  # the fake is sound
 
 
 def test_an_empty_allow_line_never_matches_every_model_claim():

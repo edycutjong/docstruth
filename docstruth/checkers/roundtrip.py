@@ -117,12 +117,20 @@ class Roundtrip(Checker):
             return [("behaviour direction", f"<the direction {args.behaviour} tests, without 'only'>")]
         return []
 
-    def _export(self, h: HomeRoot, name: str, *extra: str) -> tuple[Run, dict]:
+    def _export(self, h: HomeRoot, name: str, *extra: str) -> tuple[Run, dict | None]:
+        """The exported config, or None when the export failed (non-zero exit or no file written). A failed export is a
+        harness failure: read as an empty config it would look like every key changed (a false mismatch) or like the
+        canary was excluded (a false match)."""
         path = h.home / name
         r = h.om("config", "export", "--out", str(path), *extra)
         r.step.command = [c if c != str(path) else name for c in r.step.command]
-        data = yaml.safe_load(path.read_text()) if path.exists() else {}
-        return r, (data or {})
+        if r.step.exit_code != 0 or not path.exists():
+            return r, None
+        return r, (yaml.safe_load(path.read_text()) or {})
+
+    def _export_failed(self, runs: list[Run], name: str, args: Args, h: HomeRoot, t0: float) -> Observation:
+        code = runs[-1].step.exit_code
+        return self._fail(runs, f"config export ({name}) exited {code} or wrote no file", self.expected(args), h, t0)
 
     def _import(self, h: HomeRoot, name: str, payload: dict, force: bool) -> Run:
         path = h.home / name
@@ -141,8 +149,12 @@ class Roundtrip(Checker):
             if b == "credentials_excluded":
                 r1 = self._import(h, "canary.yaml", nest("providers.openai.api_key", CANARY), force=False)
                 r2, plain = self._export(h, "plain.yaml")
+                if plain is None:  # a failed default export must never read as "the canary was excluded"
+                    return self._export_failed([r1, r2], "plain.yaml", args, h, t0)
                 r3, full = self._export(h, "full.yaml", "--include-secrets")
                 runs = [r1, r2, r3]
+                if full is None:
+                    return self._export_failed(runs, "full.yaml", args, h, t0)
                 in_plain = CANARY in json.dumps(plain)
                 in_full = CANARY in json.dumps(full)
                 if not in_full:
@@ -162,10 +174,14 @@ class Roundtrip(Checker):
                 # positive control: customise one UNRELATED key first, so "preserved" and "replaced" are told apart by a
                 # value a merge must keep and a replace may drop (a fresh config alone has nothing to lose)
                 r0, base = self._export(h, "base.yaml")
+                if base is None:
+                    return self._export_failed([init, r0], "base.yaml", args, h, t0)
                 seed = mutate(flatten(base).get(SEED_KEY))
                 rs = self._import(h, "seed.yaml", nest(SEED_KEY, seed), force=False) if seed is not None else None
                 seed_runs = [r0] + ([rs] if rs else [])
             r1, before = self._export(h, "before.yaml")
+            if before is None:
+                return self._export_failed([init, *seed_runs, r1], "before.yaml", args, h, t0)
             flat_before = flatten(before)
             if seed_runs and (len(seed_runs) < 2 or flat_before.get(SEED_KEY) != seed):
                 return self._obs(
@@ -224,6 +240,8 @@ class Roundtrip(Checker):
             runs = [*seed_runs, r1, r2, r3]
             if r2.step.exit_code != 0:
                 return self._fail(runs, f"config import exited {r2.step.exit_code}", self.expected(args), h, t0)
+            if after is None:  # read as {} it would show every key "changed": a false mismatch, then a false INVALID
+                return self._export_failed(runs, "after.yaml", args, h, t0)
             flat_after = flatten(after)
             touched = set(flatten(partial))
             changed = sorted(
