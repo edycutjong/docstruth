@@ -3,7 +3,12 @@
 #   feat:                           -> minor   0.1.1 -> 0.2.0
 #   feat!: / BREAKING CHANGE: footer -> major   0.2.0 -> 1.0.0
 #   docs: chore: test: refactor: style: ci: -> no release (intended, not a bug)
-# With no tag yet, the first release is the version in pyproject.toml, so the tag and the package agree.
+# A release is one commit on main: scripts/release.py bumps pyproject.toml, docstruth/__init__.py and uv.lock and prepends the
+# section to CHANGELOG.md; the commit is `chore(release): vX.Y.Z [skip ci]` by github-actions[bot], the tag points at it, and the
+# GitHub release carries the same notes. That commit cannot start another release: [skip ci] suppresses ci, chore never bumps,
+# pushes made with GITHUB_TOKEN start no workflow, and plan ignores release commits.
+# If main moved on after the ci run being released, the atomic push is rejected and nothing is tagged; the next passing ci run
+# releases everything since the last tag.
 name: release
 
 on:
@@ -42,50 +47,31 @@ jobs:
           fetch-depth: 0 # tags + full history: commits since the last tag decide the bump
           persist-credentials: false
 
-      - name: Compute the next version
+      - name: Plan the release
         id: ver
-        run: |
-          set -euo pipefail
-          PKG=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
-          LAST=$(git describe --tags --abbrev=0 --match 'v[0-9]*' "$SHA" 2>/dev/null || echo "")
-          if [ -z "$LAST" ]; then
-            echo "No release tag yet: first release is pyproject.toml's version ${PKG}."
-            echo "next=v${PKG}" >> "$GITHUB_OUTPUT"; echo "skip=false" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          if [ "$(git rev-list --count "${LAST}..${SHA}")" = 0 ]; then
-            echo "${SHA:0:7} is already released as ${LAST}."; echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          LOG=$(git log --format=%B "${LAST}..${SHA}")
-          BUMP=none
-          if   echo "$LOG" | grep -qE '^[a-z]+(\([^)]*\))?!:|^BREAKING[ -]CHANGE:'; then BUMP="major"
-          elif echo "$LOG" | grep -qE '^feat(\([^)]*\))?:';                      then BUMP="minor"
-          elif echo "$LOG" | grep -qE '^(fix|perf)(\([^)]*\))?:';                then BUMP="patch"
-          fi
-          if [ "$BUMP" = none ]; then
-            echo "No releasable commits since ${LAST} (only docs/chore/test/ci/refactor/style)."
-            echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          IFS=. read -r MA MI PA <<< "${LAST#v}"
-          case "$BUMP" in
-            major) MA=$((MA+1)); MI=0; PA=0 ;;
-            minor) MI=$((MI+1)); PA=0 ;;
-            patch) PA=$((PA+1)) ;;
-          esac
-          NEXT="v${MA}.${MI}.${PA}"
-          echo "Bump: ${BUMP}  ${LAST} -> ${NEXT}"
-          if [ "v${PKG}" != "$NEXT" ]; then
-            echo "::warning::pyproject.toml says ${PKG} but this release is ${NEXT}; bump [project].version to match."
-          fi
-          echo "next=${NEXT}" >> "$GITHUB_OUTPUT"; echo "skip=false" >> "$GITHUB_OUTPUT"
+        run: python3 scripts/release.py plan --sha "$SHA" --github-output "$GITHUB_OUTPUT"
 
-      - name: Tag and publish the release
+      - name: Bump, tag and publish
         if: steps.ver.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
           NEXT: ${{ steps.ver.outputs.next }}
+          LAST: ${{ steps.ver.outputs.last }}
         run: |
           set -euo pipefail
           if git ls-remote --exit-code --tags "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/${NEXT}" >/dev/null; then
             echo "${NEXT} already exists; nothing to do."; exit 0
           fi
-          gh release create "$NEXT" --repo "$GITHUB_REPOSITORY" --target "$SHA" --title "$NEXT" --generate-notes
+          if [ -z "$LAST" ]; then # no earlier tag: nothing to bump or summarise, tag the commit as it is
+            gh release create "$NEXT" --repo "$GITHUB_REPOSITORY" --target "$SHA" --title "$NEXT" --generate-notes
+            exit 0
+          fi
+          python3 scripts/release.py apply --version "$NEXT" --since "$LAST" --sha "$SHA" --notes-file "$RUNNER_TEMP/notes.md"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pyproject.toml uv.lock docstruth/__init__.py CHANGELOG.md
+          git commit -m "chore(release): ${NEXT} [skip ci]"
+          git tag -a "$NEXT" -m "$NEXT"
+          REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --atomic "$REMOTE" "HEAD:refs/heads/main" "refs/tags/${NEXT}"
+          gh release create "$NEXT" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$NEXT" --notes-file "$RUNNER_TEMP/notes.md"
