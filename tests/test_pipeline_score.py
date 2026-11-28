@@ -128,11 +128,13 @@ def test_write_keeps_score_fields_for_the_same_verdicts(tmp_path):
     from docstruth.score import verdicts_digest
 
     (tmp_path / "score.json").write_text(json.dumps({"verdicts_digest": "stale"}))
-    assert pipeline.write(rep, tmp_path)["harness_regression_k_of_n"] == "n/a (not scored)"  # other verdicts: dropped
+    written = pipeline.write(rep, tmp_path)  # outside the assert, so python -O still writes
+    assert written["harness_regression_k_of_n"] == "n/a (not scored)"  # other verdicts: dropped
     sj["harness_regression_k_of_n"] = "1 of 1"
     (tmp_path / "summary.json").write_text(json.dumps(sj))
     (tmp_path / "score.json").write_text(json.dumps({"verdicts_digest": verdicts_digest(rep)}))
-    assert pipeline.write(rep, tmp_path)["harness_regression_k_of_n"] == "1 of 1"
+    written = pipeline.write(rep, tmp_path)
+    assert written["harness_regression_k_of_n"] == "1 of 1"
 
 
 def test_match_accepts_a_labelled_quote_inside_a_whole_row():

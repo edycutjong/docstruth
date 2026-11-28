@@ -1,4 +1,5 @@
 import os
+from typing import NoReturn
 
 import pytest
 
@@ -14,7 +15,7 @@ def sb():
         offline_skip(f"sandbox venv unavailable: {e}")
 
 
-def offline_skip(why: str) -> None:
+def offline_skip(why: str) -> NoReturn:
     """Skip a real-CLI test on an offline machine; in CI (DS_REQUIRE_SANDBOX=1) fail instead, so a PyPI or GitHub outage
     can never turn the checker tests into a green run that tested nothing."""
     if os.environ.get("DS_REQUIRE_SANDBOX") == "1":
