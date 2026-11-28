@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="docstruth — a struck line over its correction slip">
+  <!-- hand-built on the 16-unit pixel grid (not a scaled icon.svg), every edge on a whole pixel:
+       paper tile, a 4-pixel ink line struck through by a 2-pixel red bar, and the correction slip's 2-pixel ink bar -->
+  <rect x="0" y="0" width="16" height="16" rx="3" fill="#F4EFE3"/>
+  <rect x="3" y="4" width="10" height="4" fill="#1F1C17"/>
+  <rect x="1" y="5" width="14" height="2" fill="#B42318"/>
+  <rect x="3" y="11" width="7" height="2" fill="#1F1C17"/>
+</svg>
