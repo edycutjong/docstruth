@@ -373,7 +373,41 @@ def _command_form(args, raw_quote: str, lines: list[str], line_no: int) -> str |
         with_flag = [s for s in spans if re.search(rf"(?<![\w-]){re.escape(flag)}(?![\w-])", s, re.I)]
         if not with_flag or any(not s.lstrip().startswith("-") for s in with_flag):
             return f"{args.flag} is not written with '{sub}'; it may belong to another command"
+        if not _flag_bound(sub, flag, raw_quote):  # '`config export` writes the file; `--force` is only for import'
+            return (
+                f"{args.flag} is written in another clause than '{sub}'; which command it belongs to is not decidable"
+            )
     return None if ok else f"the written command continues past '{sub}'"
+
+
+# a standalone option span belongs to the command only inside one clause: split on , ; and a sentence end, and before
+# but / whereas / while / only / unlike (never inside a code span)
+_FLAG_CLAUSE = re.compile(r"[;,]|\.\s|\b(?:but|whereas|while|only|unlike)\b", re.I)
+
+
+def _clauses(raw_quote: str) -> list[str]:
+    out, cur = [], ""
+    for k, part in enumerate(re.split(r"(`[^`]+`)", raw_quote)):
+        if k % 2:  # a code span stays whole
+            cur += part
+            continue
+        first, *rest = _FLAG_CLAUSE.split(part)
+        cur += first
+        for piece in rest:
+            out.append(cur)
+            cur = piece
+    return [*out, cur]
+
+
+def _flag_bound(sub: str, flag: str, raw_quote: str) -> bool:
+    """The standalone option span shares a clause with the written command."""
+    cmd = re.compile(rf"(?<![\w-]){re.escape(sub)}(?![\w-])", re.I)
+    tok = re.compile(rf"(?<![\w-]){re.escape(flag)}(?![\w-])", re.I)
+    for clause in _clauses(raw_quote):
+        spans = [normalize(t) for t in _CODE_SPAN.findall(clause)]
+        if cmd.search(normalize(clause)) and any(tok.search(t) and t.lstrip().startswith("-") for t in spans):
+            return True
+    return False
 
 
 # words that end a command spelled out in prose ('run openminion config init to create the file')

@@ -108,6 +108,14 @@ def test_a_flag_inside_another_written_command_is_refused():
     assert _cli(q, command="openminion run", flag="--force") == "accepted"
     assert _cli("`openminion config export` and then `--out` writes a file.", command="openminion config export",
                 flag="--out") == "accepted"  # fmt: skip
+    # a standalone option span in ANOTHER clause is not the command's flag (real CLI: config export has no --force)
+    q = "`openminion config export` writes the file; `--force` is only for import."
+    assert _cli(q, command="openminion config export", flag="--force") == "ungrounded_proposal"
+    assert _cli("Use `openminion graph view` with `--html-out PATH`.", command="openminion graph view",
+                flag="--html-out") == "accepted"  # fmt: skip
+    # a comma inside a code span does not split the clause
+    q = "Use `openminion graph view` with `-o, --html-out`."
+    assert _cli(q, command="openminion graph view", flag="--html-out") == "accepted"
 
 
 def test_placeholders_and_prose_verbs_do_not_extend_a_command():
