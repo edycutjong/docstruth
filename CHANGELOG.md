@@ -9,6 +9,21 @@ below and tags the commit. Do not edit released sections by hand; unreleased wor
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-11-28
+
+### Bug fixes
+
+- **sandbox:** Check a reused venv against the pins; label a platform without the locked closure
+- **cli_accepts:** Find extra-only distributions whose import name differs
+- **roundtrip:** A bare Python import or shell export is not the config round trip; an empty export is NOT_RUN
+- **checkers:** A whole number written as one word is that number
+- **guard:** Parentheses and dashes also end the clause a standalone flag binds to
+
+### Documentation
+
+- **site:** Regenerate the site against the README commit (links pinned to ab9baed)
+- **readme:** Each checker's "cannot" cell names the new declines and refusals
+
 ## [0.1.1] - 2026-11-28
 
 ### Bug fixes
@@ -105,6 +120,7 @@ First release. Pinned to `openminion==0.1.24`.
 
 - Community health files and a key template.
 
-[Unreleased]: https://github.com/edycutjong/docstruth/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/edycutjong/docstruth/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/edycutjong/docstruth/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/edycutjong/docstruth/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/edycutjong/docstruth/releases/tag/v0.1.0
