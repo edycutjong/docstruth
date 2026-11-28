@@ -19,6 +19,12 @@ Built for Cortensor Hackathon #5 (DoraHacks) on the OpenMinion Python SDK. Corte
 
 </div>
 
+## 🎬 See it run
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/broll-poster.png"><img src="docs/assets/broll.gif" alt="docstruth — docs name 22 companion CLIs; 21 start on a base install: sessctl --help exits 1 (No module named 'web3') in two fresh homes, so docs/runtime-surfaces.md:152 is struck in ink and stamped INVALID, seen twice, from a labelled claim, not from the model; 0 model-proposed strikes on 0.1.24." width="100%"></picture>
+
+The terminal lines play in real time, cropped to the command, the error and the exit code, from `evidence/demo-recording-0.1.24/sessctl.cast`; the census and the verdict (claim `g44`) are in `evidence/v0.1.24/report.json`.
+
 ## 🚀 Run it
 
 ```bash
