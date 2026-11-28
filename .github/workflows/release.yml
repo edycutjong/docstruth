@@ -1,0 +1,91 @@
+# Semantic versioning from conventional commits, released only from a main commit whose ci run passed.
+#   fix: / perf:                    -> patch   0.1.0 -> 0.1.1
+#   feat:                           -> minor   0.1.1 -> 0.2.0
+#   feat!: / BREAKING CHANGE: footer -> major   0.2.0 -> 1.0.0
+#   docs: chore: test: refactor: style: ci: -> no release (intended, not a bug)
+# With no tag yet, the first release is the version in pyproject.toml, so the tag and the package agree.
+name: release
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: tag + GitHub release
+    # only a passing ci run of a push to main in this repository (never a fork PR whose branch is named main)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the tag and create the release
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SHA }}
+          fetch-depth: 0 # tags + full history: commits since the last tag decide the bump
+          persist-credentials: false
+
+      - name: Compute the next version
+        id: ver
+        run: |
+          set -euo pipefail
+          PKG=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          LAST=$(git describe --tags --abbrev=0 --match 'v[0-9]*' "$SHA" 2>/dev/null || echo "")
+          if [ -z "$LAST" ]; then
+            echo "No release tag yet: first release is pyproject.toml's version ${PKG}."
+            echo "next=v${PKG}" >> "$GITHUB_OUTPUT"; echo "skip=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ "$(git rev-list --count "${LAST}..${SHA}")" = 0 ]; then
+            echo "${SHA:0:7} is already released as ${LAST}."; echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          LOG=$(git log --format=%B "${LAST}..${SHA}")
+          BUMP=none
+          if   echo "$LOG" | grep -qE '^[a-z]+(\([^)]*\))?!:|^BREAKING[ -]CHANGE:'; then BUMP="major"
+          elif echo "$LOG" | grep -qE '^feat(\([^)]*\))?:';                      then BUMP="minor"
+          elif echo "$LOG" | grep -qE '^(fix|perf)(\([^)]*\))?:';                then BUMP="patch"
+          fi
+          if [ "$BUMP" = none ]; then
+            echo "No releasable commits since ${LAST} (only docs/chore/test/ci/refactor/style)."
+            echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          IFS=. read -r MA MI PA <<< "${LAST#v}"
+          case "$BUMP" in
+            major) MA=$((MA+1)); MI=0; PA=0 ;;
+            minor) MI=$((MI+1)); PA=0 ;;
+            patch) PA=$((PA+1)) ;;
+          esac
+          NEXT="v${MA}.${MI}.${PA}"
+          echo "Bump: ${BUMP}  ${LAST} -> ${NEXT}"
+          if [ "v${PKG}" != "$NEXT" ]; then
+            echo "::warning::pyproject.toml says ${PKG} but this release is ${NEXT}; bump [project].version to match."
+          fi
+          echo "next=${NEXT}" >> "$GITHUB_OUTPUT"; echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Tag and publish the release
+        if: steps.ver.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEXT: ${{ steps.ver.outputs.next }}
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --tags "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/${NEXT}" >/dev/null; then
+            echo "${NEXT} already exists; nothing to do."; exit 0
+          fi
+          gh release create "$NEXT" --repo "$GITHUB_REPOSITORY" --target "$SHA" --title "$NEXT" --generate-notes
