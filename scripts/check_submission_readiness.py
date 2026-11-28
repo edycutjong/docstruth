@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 COPY = ["README.md", "DEMO.md", "BUILDING_BLOCKS_TESTED.md", "WHAT_WE_LEARNED.md", "ARCHITECTURE.md"]
 PENDING_P1C = ["DEMO.md", "BUILDING_BLOCKS_TESTED.md", "WHAT_WE_LEARNED.md"]
 PLACEHOLDER = re.compile(
-    r"\b(TODO|TBD|FIXME|XXX)\b|lorem ipsum|<[A-Z][A-Z0-9_ ]{2,}>|\[VIDEO[^\]]*\]|\bYOUR_[A-Z_]+", re.I
+    r"\b(TODO|TBD|FIXME|XXX)\b|lorem ipsum|(?-i:<[A-Z][A-Z0-9_ ]{2,}>)|\[VIDEO[^\]]*\]|\bYOUR_[A-Z_]+", re.I
 )
 KITCHEN = [
     (
