@@ -1,77 +1,55 @@
-<p align="center">
+<div align="center">
+  <img src="docs/assets/icon.svg" alt="docstruth icon: a doc sentence struck through in red" width="112">
+  <h1>docstruth</h1>
+  <p><strong>An OpenMinion agent that reads OpenMinion's own docs and checks them against the installed release.</strong></p>
   <picture>
     <source media="(max-width: 520px)" srcset="docs/assets/readme-hero-mobile.svg">
     <img src="docs/assets/readme-hero-animated.svg" alt="docstruth — runs every companion CLI OpenMinion's docs name: docs/runtime-surfaces.md:152 lists sessctl, but sessctl --help exits 1 (No module named 'web3') on a base install, seen twice. Shown: that one doc line struck in ink; beneath it: for listed as a companion CLI read --help exits 1. 0 model-proposed strikes on 0.1.24." width="100%">
   </picture>
-</p>
 
-<div align="center">
+  <br/>
 
-# docstruth
+  [![Live site](https://img.shields.io/badge/🚀_Live-Site-06b6d4?style=for-the-badge)](https://docstruth.edycu.dev)
+  [![Pitch Deck](https://img.shields.io/badge/📊_Pitch-Deck-f59e0b?style=for-the-badge)](https://docstruth.edycu.dev/pitch/)
+  [![For judges](https://img.shields.io/badge/⚖️_For-Judges-10b981?style=for-the-badge)](https://docstruth.edycu.dev/judge/)
+  [![Built for Cortensor Hackathon #5](https://img.shields.io/badge/DoraHacks-Cortensor_Hackathon_%235-8b5cf6?style=for-the-badge)](https://dorahacks.io/hackathon/2418/detail)
 
-**An OpenMinion agent that reads OpenMinion's own docs and checks them against the installed release.**
+  <br/>
 
-Every checkable sentence gets one of four verdicts: `VALID`, `INVALID`, `NOT_RUN` or `UNCHECKABLE`. The model proposes which sentences are claims. Deterministic checkers decide the verdict. A model never sets one.
-
-Pinned to `openminion==0.1.24` · Python (see pyproject.toml) · MIT · [Changelog](CHANGELOG.md)
-
-[![ci](https://github.com/edycutjong/docstruth/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/edycutjong/docstruth/actions/workflows/ci.yml)
-[![reproduce](https://github.com/edycutjong/docstruth/actions/workflows/reproduce.yml/badge.svg?branch=main)](https://github.com/edycutjong/docstruth/actions/workflows/reproduce.yml)
-[![security](https://github.com/edycutjong/docstruth/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/edycutjong/docstruth/actions/workflows/security.yml)
-[![codeql](https://github.com/edycutjong/docstruth/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/edycutjong/docstruth/actions/workflows/codeql.yml)
-[![site](https://github.com/edycutjong/docstruth/actions/workflows/site.yml/badge.svg?branch=main)](https://github.com/edycutjong/docstruth/actions/workflows/site.yml)
-[![release](https://github.com/edycutjong/docstruth/actions/workflows/release.yml/badge.svg)](https://github.com/edycutjong/docstruth/actions/workflows/release.yml)
-[![latest release](https://img.shields.io/github/v/release/edycutjong/docstruth?sort=semver)](https://github.com/edycutjong/docstruth/releases/latest)
-
-Built for Cortensor Hackathon #5 (DoraHacks) on the OpenMinion Python SDK. Cortensor Portal was not tested.
+  [![Python](https://img.shields.io/badge/Python-%E2%89%A53.11-3776AB?style=flat&logo=python&logoColor=white)](pyproject.toml)
+  [![uv](https://img.shields.io/badge/uv-DE5FE9?style=flat&logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
+  [![OpenMinion](https://img.shields.io/badge/openminion-0.1.24-4b5563?style=flat)](pyproject.toml)
+  [![License](https://img.shields.io/badge/License-MIT-yellow?style=flat)](LICENSE)
+  [![latest release](https://img.shields.io/github/v/release/edycutjong/docstruth?sort=semver)](https://github.com/edycutjong/docstruth/releases/latest)
+  [![Changelog](https://img.shields.io/badge/Changelog-CHANGELOG.md-lightgrey?style=flat)](CHANGELOG.md)
+  [![ci](https://github.com/edycutjong/docstruth/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/edycutjong/docstruth/actions/workflows/ci.yml)
+  [![reproduce](https://github.com/edycutjong/docstruth/actions/workflows/reproduce.yml/badge.svg?branch=main)](https://github.com/edycutjong/docstruth/actions/workflows/reproduce.yml)
+  [![security](https://github.com/edycutjong/docstruth/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/edycutjong/docstruth/actions/workflows/security.yml)
+  [![codeql](https://github.com/edycutjong/docstruth/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/edycutjong/docstruth/actions/workflows/codeql.yml)
+  [![site](https://github.com/edycutjong/docstruth/actions/workflows/site.yml/badge.svg?branch=main)](https://github.com/edycutjong/docstruth/actions/workflows/site.yml)
+  [![release](https://github.com/edycutjong/docstruth/actions/workflows/release.yml/badge.svg)](https://github.com/edycutjong/docstruth/actions/workflows/release.yml)
 
 </div>
 
-## 🎬 See it run
+---
+
+## 📸 See it in Action
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/broll-poster.png"><img src="docs/assets/broll.gif" alt="docstruth — docs name 22 companion CLIs; 21 start on a base install: sessctl --help exits 1 (No module named 'web3') in two fresh homes, so docs/runtime-surfaces.md:152 is struck in ink and stamped INVALID, seen twice, from a labelled claim, not from the model; 0 model-proposed strikes on 0.1.24." width="100%"></picture>
 
 The terminal lines play in real time, cropped to the command, the error and the exit code, from `evidence/demo-recording-0.1.24/sessctl.cast`; the census and the verdict (claim `g44`) are in `evidence/v0.1.24/report.json`.
 
-## 🚀 Run it
+## 💡 The Problem & Solution
 
-```bash
-git clone https://github.com/edycutjong/docstruth && cd docstruth
-./reproduce.sh --replay     # no key, no model: replay + re-check on openminion 0.1.24
-```
+### The Problem
 
-Needs `uv` and `git`. The first run clones OpenMinion's docs into `~/.cache/docstruth/` and builds a no-extras sandbox venv of the pinned release.
-With `OPENROUTER_API_KEY` set, `./reproduce.sh` first runs the agent live on two doc sections, then does the same replay and re-check.
-Step-by-step output to expect: [DEMO.md](DEMO.md).
+OpenMinion's docs name 22 companion CLIs; 21 start on a base install. `docs/runtime-surfaces.md:152` lists `sessctl`, but `sessctl --help` exits 1 (`No module named 'web3'`) on a base install, seen twice.
 
-## 📋 What it found (openminion 0.1.24, measured 2026-11-27)
+### The Solution
 
-| Headline | Number | Evidence |
-|---|---|---|
-| INVALID after two fresh observations | **1**: `sessctl --help` exits 1 (`ModuleNotFoundError: web3`) on a base install, while `docs/runtime-surfaces.md:152` lists it as a companion CLI | `evidence/v0.1.24/report.json` |
-| Companion CLIs the docs name / start on a base install | 22 / 21 | `evidence/run-0.1.24.json` |
-| Claims replayed through the guard and checkers | 69: 16 VALID, 1 INVALID, 45 refused for cause (`no_checker`), 5 not claims, 2 guard-rejected | `evidence/v0.1.24/summary.json` |
-| Verdicts that changed on a re-check of the same release | 0 | `evidence/recheck-baseline-0.1.24.txt` |
-| Planted-error control (3 planted value errors, 3 controls) | 3 flagged INVALID, 0 false INVALID on the controls | `evidence/reproduce-0.1.24/replay-planted-summary.json` |
-| Live model run, 2 sections (`particle-ai/particle-1:free`, 12 calls, 247 s for the whole script) | 1 of 2 sections read, 5 model-proposed claims, 4 VALID, 0 INVALID | `evidence/reproduce-0.1.24/` |
-| A second live run of the same 2 sections, recorded for the demo video (2 min 16 s) | 1 of 2 sections read (the same one), 4 model-proposed claims, 4 VALID, 0 INVALID; section 2 ended in `AgentOutputValidationError` | `evidence/demo-recording-0.1.24/` |
+Every checkable sentence gets one of four verdicts: `VALID`, `INVALID`, `NOT_RUN` or `UNCHECKABLE`. The model proposes which sentences are claims. Deterministic checkers decide the verdict. A model never sets one.
 
-Read these honestly. The 69 claims come from AI-assisted labels kept in `evidence/gold/` (proposer `file`), not from the model: the one free-tier model we ran read few sections (3 of 24 on the three-doc live run, `evidence/run-0.1.24-live.json`). The one INVALID is therefore a deterministic finding on a labelled claim, not something the live agent discovered. The live agent found 0 INVALID. The original bar for the extractor (a pre-registered bar of at least 5 INVALID surviving re-check, recorded in our planning notes, not published here) was not met; the published extraction bar (3 of 4 sections, `evidence/g2.json`) was not met either; see [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md).
-
-## 🧱 Building blocks tested
-
-| Building block | Result | Evidence |
-|---|---|---|
-| `Agent(output_type=ClaimList)` | works on echo; on one free model 2 of 4 sections validated natively (one returned an empty list); 1 of 4 produced a gold-matched claim (baseline arm) | `evidence/sdk-probe-0.1.24.json`, `evidence/g2.json` |
-| `subagent(...)` per-page fan-out | runs; on the one free model tried, 0 of 4 sections counted in an experiment variant (one subagent per section; the per-page fan-out ran on echo only; the 3 reached all ended in `AgentOutputValidationError`; the 20-request cap hit before section 4) | `evidence/g2.json` |
-| `forced_tools` | sent in the request payload (4 of 4 sections); enforcement not measured | `findings/building-blocks.jsonl` bb-04 |
-| `@tool` + action policy | bare `@tool` needs confirmation, which a headless subagent cannot give: `min_scope="READ_ONLY"` removed the confirmation reply (0 of 6; one other rejection remained) | bb-11 |
-| `ProviderError` / `AgentOutputValidationError` / `TurnTimeoutError` | all three raised and handled | `evidence/sdk-calls.md` |
-| `openminion config` / CLI surfaces | `config export/import` round-trip, `setup --list-providers --json`, `--help` census checked; `agent list` fails on a fresh config (bb-10) | `findings/building-blocks.jsonl` |
-
-Full table with what did not work: [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_TESTED.md). Product feedback: [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md).
-
-## 🔁 How it works
+## 🏗️ Architecture & Tech Stack
 
 <p align="center"><a href="docs/assets/architecture-full.png"><picture><source media="(max-width: 520px)" srcset="docs/assets/architecture-mobile.png"><img src="docs/assets/architecture.png" alt="OpenMinion agent proposes claims; deterministic guard, checkers that run the real CLI in a sandbox, and a verdict engine decide; INVALID only when the same mismatch is seen twice." width="100%"></picture></a></p>
 
@@ -97,7 +75,48 @@ flowchart LR
 3. A checker runs the real CLI in a sandbox with a fresh home root and a scrubbed environment; a mismatch is re-run in a second fresh home root.
 4. Only a mismatch seen twice becomes `INVALID`. A harness failure is `NOT_RUN`, never a mismatch.
 
-## 🔬 What each checker can and cannot falsify
+| Layer | Choice | Where |
+|---|---|---|
+| Language | Python `>=3.11` | `pyproject.toml` |
+| Environment and runner | `uv` (`uv sync --frozen`, `uv run`) | `reproduce.sh`, `uv.lock` |
+| Agent SDK | `openminion==0.1.24`: `Agent(output_type=ClaimList)` | `pyproject.toml`, `docstruth/extract.py` |
+| Typed claims | `pydantic>=2,<3` | `pyproject.toml`, `docstruth/schema.py` |
+| Sandbox | a no-extras venv of the pinned release, Python `3.12` by default | `docstruth/sandbox.py` |
+| Tests and lint | `pytest`, `ruff` | `pyproject.toml`, `.github/workflows/ci.yml` |
+| Site | GitHub Pages, served from `docs/` | `docs/CNAME`, `.github/workflows/site.yml` |
+
+## 🏆 OpenMinion Integration
+
+Built for Cortensor Hackathon #5 (DoraHacks) on the OpenMinion Python SDK.
+
+### Building blocks tested
+
+| Building block | Result | Evidence |
+|---|---|---|
+| `Agent(output_type=ClaimList)` | works on echo; on one free model 2 of 4 sections validated natively (one returned an empty list); 1 of 4 produced a gold-matched claim (baseline arm) | `evidence/sdk-probe-0.1.24.json`, `evidence/g2.json` |
+| `subagent(...)` per-page fan-out | runs; on the one free model tried, 0 of 4 sections counted in an experiment variant (one subagent per section; the per-page fan-out ran on echo only; the 3 reached all ended in `AgentOutputValidationError`; the 20-request cap hit before section 4) | `evidence/g2.json` |
+| `forced_tools` | sent in the request payload (4 of 4 sections); enforcement not measured | `findings/building-blocks.jsonl` bb-04 |
+| `@tool` + action policy | bare `@tool` needs confirmation, which a headless subagent cannot give: `min_scope="READ_ONLY"` removed the confirmation reply (0 of 6; one other rejection remained) | bb-11 |
+| `ProviderError` / `AgentOutputValidationError` / `TurnTimeoutError` | all three raised and handled | `evidence/sdk-calls.md` |
+| `openminion config` / CLI surfaces | `config export/import` round-trip, `setup --list-providers --json`, `--help` census checked; `agent list` fails on a fresh config (bb-10) | `findings/building-blocks.jsonl` |
+
+Full table with what did not work: [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_TESTED.md). Product feedback: [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md).
+
+## 📊 Engineering Rigor
+
+### What it found (openminion 0.1.24, measured 2026-11-27)
+
+| Headline | Number | Evidence |
+|---|---|---|
+| INVALID after two fresh observations | **1**: `sessctl --help` exits 1 (`ModuleNotFoundError: web3`) on a base install, while `docs/runtime-surfaces.md:152` lists it as a companion CLI | `evidence/v0.1.24/report.json` |
+| Companion CLIs the docs name / start on a base install | 22 / 21 | `evidence/run-0.1.24.json` |
+| Claims replayed through the guard and checkers | 69: 16 VALID, 1 INVALID, 45 refused for cause (`no_checker`), 5 not claims, 2 guard-rejected | `evidence/v0.1.24/summary.json` |
+| Verdicts that changed on a re-check of the same release | 0 | `evidence/recheck-baseline-0.1.24.txt` |
+| Planted-error control (3 planted value errors, 3 controls) | 3 flagged INVALID, 0 false INVALID on the controls | `evidence/reproduce-0.1.24/replay-planted-summary.json` |
+| Live model run, 2 sections (`particle-ai/particle-1:free`, 12 calls, 247 s for the whole script) | 1 of 2 sections read, 5 model-proposed claims, 4 VALID, 0 INVALID | `evidence/reproduce-0.1.24/` |
+| A second live run of the same 2 sections, recorded for the demo video (2 min 16 s) | 1 of 2 sections read (the same one), 4 model-proposed claims, 4 VALID, 0 INVALID; section 2 ended in `AgentOutputValidationError` | `evidence/demo-recording-0.1.24/` |
+
+### What each checker can and cannot falsify
 
 | Checker | Can falsify | Cannot (declines as UNCHECKABLE) |
 |---|---|---|
@@ -106,13 +125,56 @@ flowchart LR
 | `roundtrip` | that `config export` then `import` keeps a value | `key_survives` when the value may be validated away; a probe that is not an integer or boolean |
 | `cli_accepts` | that a documented command or flag is accepted | prose-assembled commands, foreign flags, non-usage `--help` exits |
 
-Not built: `doctor_field`, `importable`, `snippet_runs`, `graph status`, `agent inspect`, and the doc-patch generator. Not run: the historical corpus, for lack of time.
+### Attacks defeated
 
-## 🧪 Tests
+Each control is a named rejection test in `tests/`; run them with `uv run pytest -q`.
+
+| Control | Why it is load-bearing | Test |
+|---|---|---|
+| A `verdict` or `proposer` field in model output is dropped when the `ClaimList` is parsed | a model never sets a verdict | `tests/test_guard.py:151` |
+| A quote that is not in the doc is refused (`ungrounded_proposal`) | a model cannot invent the sentence it then "checks" | `tests/test_guard.py:210` |
+| A real quote cited far from its claimed line is refused (`ungrounded_proposal`) | every verdict points at the doc line it judges | `tests/test_guard.py:72` |
+| A sentence with an unmodelled qualifier is refused (`qualified`) | a checker never judges a condition it does not model | `tests/test_guard.py:105` |
+| Negated and contrasted sentences are refused (`qualified`) | a negation is never read as the positive claim | `tests/test_guard_r3.py:38` |
+| A proposer's free-text reason ("FALSE: the CLI rejects it") never reaches the verdict or its reason | the report carries checker reasons only | `tests/test_guard_proposals.py:64` |
+| Two disagreeing observations, or a blocked second one, are `NOT_RUN`, not `INVALID` | only a mismatch seen twice becomes `INVALID` | `tests/test_verdict.py:65` |
+| A blocked first observation is `NOT_RUN` | a harness failure is never a mismatch | `tests/test_verdict.py:71` |
+| A harness failure is reported as `harness_error`, not as flaky | the report says why a claim was not run | `tests/test_report_honesty.py:23` |
+| An unknown provider id declines (`no_checker`) on the real CLI, never `INVALID` | a checker declines what it cannot falsify | `tests/test_checkers_real_cli.py:43` |
+| Only a model-proposed `INVALID` is struck in red; a claims-file `INVALID` is not, and quotes are HTML-escaped | the report never credits the model with a labelled-claim finding | `tests/test_render.py:36` |
+
+### Honest limits (6)
+
+Read these honestly.
+
+1. The 69 claims come from AI-assisted labels kept in `evidence/gold/` (proposer `file`), not from the model: the one free-tier model we ran read few sections (3 of 24 on the three-doc live run, `evidence/run-0.1.24-live.json`).
+2. The one INVALID is therefore a deterministic finding on a labelled claim, not something the live agent discovered. The live agent found 0 INVALID.
+3. The original bar for the extractor (a pre-registered bar of at least 5 INVALID surviving re-check, recorded in our planning notes, not published here) was not met; the published extraction bar (3 of 4 sections, `evidence/g2.json`) was not met either; see [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md).
+4. Not built: `doctor_field`, `importable`, `snippet_runs`, `graph status`, `agent inspect`, and the doc-patch generator. Not run: the historical corpus, for lack of time.
+5. Cortensor Portal was not tested.
+6. A live free model is not bit-for-bit reproducible, so live counts move between runs; the replay and `recheck` are exact.
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+Needs `uv` and `git`. The first run clones OpenMinion's docs into `~/.cache/docstruth/` and builds a no-extras sandbox venv of the pinned release.
+
+### Installation
+
+```bash
+git clone https://github.com/edycutjong/docstruth && cd docstruth
+./reproduce.sh --replay     # no key, no model: replay + re-check on openminion 0.1.24
+```
+
+With `OPENROUTER_API_KEY` set, `./reproduce.sh` first runs the agent live on two doc sections, then does the same replay and re-check.
+Step-by-step output to expect: [DEMO.md](DEMO.md).
+
+## 🧪 Testing & CI
 
 `uv run pytest -q` runs 130 tests (checkers against the real CLI, guard, verdict engine, report honesty). `uv run python scripts/sdk_probe.py` exercises every SDK call on OpenMinion's built-in echo provider and needs no key. GitHub Actions runs `ruff`, the tests, `./reproduce.sh --replay`, gitleaks and pip-audit on every push ([runs](https://github.com/edycutjong/docstruth/actions/workflows/ci.yml)); the first runs on 2026-11-28 failed with 0 steps (account billing), and every run since has executed.
 
-## 📁 Layout
+## 📁 Project Structure
 
 - `docstruth/`: extractor, guard, checkers, sandbox, verdict engine, renderer. `reproduce.sh`: the one command.
 - `evidence/`: every number above (`gold/` labels, `v0.1.24/` reports, `g2.json` extraction experiment, `reproduce-0.1.24/` measured run).
@@ -120,4 +182,15 @@ Not built: `doctor_field`, `importable`, `snippet_runs`, `graph status`, `agent 
 - `upstream/issues/`: bug report drafts for OpenMinion, not filed yet (`sessctl`; `agent list` on a fresh config).
 - `scripts/`: `sdk_probe.py`, `summarize.py`, `bench.py`, `tracker_lookup.py`, `make_tripwire.py`, `g2_arms.py`.
 
-A live free model is not bit-for-bit reproducible, so live counts move between runs; the replay and `recheck` are exact.
+## 📽️ Demo Materials
+
+- Live site: [docstruth.edycu.dev](https://docstruth.edycu.dev)
+- Pitch deck: [docstruth.edycu.dev/pitch/](https://docstruth.edycu.dev/pitch/)
+- For judges, every number checked from a fresh clone: [docstruth.edycu.dev/judge/](https://docstruth.edycu.dev/judge/)
+- The generated report (`evidence/v0.1.24/report.html`): [docstruth.edycu.dev/report/](https://docstruth.edycu.dev/report/)
+- Terminal recordings of the replay, the live run and `sessctl --help`: [evidence/demo-recording-0.1.24/](evidence/demo-recording-0.1.24/)
+- Step-by-step reproduction: [DEMO.md](DEMO.md)
+
+## 📄 License
+
+MIT, see [LICENSE](LICENSE).
