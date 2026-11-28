@@ -380,9 +380,9 @@ def _command_form(args, raw_quote: str, lines: list[str], line_no: int) -> str |
     return None if ok else f"the written command continues past '{sub}'"
 
 
-# a standalone option span belongs to the command only inside one clause: split on , ; and a sentence end, and before
-# but / whereas / while / only / unlike (never inside a code span)
-_FLAG_CLAUSE = re.compile(r"[;,]|\.\s|\b(?:but|whereas|while|only|unlike)\b", re.I)
+# a standalone option span belongs to the command only inside one clause: split on , ; ( ), a dash, a sentence end, and
+# before but / whereas / while / only / unlike (never inside a code span)
+_FLAG_CLAUSE = re.compile(r"[;,()—–]|\s--?\s|\.\s|\b(?:but|whereas|while|only|unlike)\b", re.I)
 
 
 def _clauses(raw_quote: str) -> list[str]:

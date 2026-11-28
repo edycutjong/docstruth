@@ -111,6 +111,9 @@ def test_a_flag_inside_another_written_command_is_refused():
     # a standalone option span in ANOTHER clause is not the command's flag (real CLI: config export has no --force)
     q = "`openminion config export` writes the file; `--force` is only for import."
     assert _cli(q, command="openminion config export", flag="--force") == "ungrounded_proposal"
+    for q in ("`openminion config export` writes the file (`--force` is for import).",
+              "`openminion config export` writes the file — `--force` belongs to `openminion config import`."):  # fmt: skip
+        assert _cli(q, command="openminion config export", flag="--force") == "ungrounded_proposal", q
     assert _cli("Use `openminion graph view` with `--html-out PATH`.", command="openminion graph view",
                 flag="--html-out") == "accepted"  # fmt: skip
     # a comma inside a code span does not split the clause
