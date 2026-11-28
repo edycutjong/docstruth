@@ -1,0 +1,90 @@
+# The GitHub Pages site (docs/, served from branch main:/docs at docstruth.edycu.dev).
+# validate: well-formed HTML, every relative link / image / font / anchor resolves, alt text, internal vocabulary,
+#           CNAME shape, and relative links in the root Markdown files (scripts/check_site.py, stdlib only).
+# live:     after a push to main, waits for the Pages build of this commit and checks the served pages are
+#           byte-identical to docs/. Pages stays branch-deployed; this workflow never deploys.
+name: site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "*.md"
+      - "scripts/check_site.py"
+      - "scripts/check_submission_readiness.py"
+      - ".github/workflows/site.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "*.md"
+      - "scripts/check_site.py"
+      - "scripts/check_submission_readiness.py"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: validate docs/
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: check_site
+        run: python3 scripts/check_site.py
+
+  live:
+    name: served == docs/
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Wait for the Pages build of this commit
+        run: |
+          # A later push that touches docs/ starts its own run and cancels this one (concurrency group), so any
+          # newer build serves the same docs/ as this commit.
+          for i in $(seq 1 40); do
+            status=$(gh api "repos/${GITHUB_REPOSITORY}/pages/builds?per_page=20" \
+              -q "[.[] | select(.commit == \"${SHA}\") | .status] | first // \"pending\"")
+            echo "attempt $i: Pages build for ${SHA:0:7}: ${status}"
+            if [ "$status" = built ]; then exit 0; fi
+            if [ "$status" = errored ]; then echo "::error::Pages build errored"; exit 1; fi
+            sleep 15
+          done
+          echo "::error::no finished Pages build for ${SHA} after 10 minutes"; exit 1
+      - name: Served pages are byte-identical to docs/
+        run: |
+          host=$(tr -d '[:space:]' < docs/CNAME)
+          fail=0
+          for page in index.html judge/index.html pitch/index.html report/index.html; do
+            url="https://${host}/${page%index.html}"
+            ok=0
+            for _ in $(seq 1 10); do   # the Pages CDN can serve the previous copy for a short while
+              live=$(curl -sSfL "${url}?v=${SHA}" | sha256sum | cut -d' ' -f1 || true)
+              want=$(sha256sum "docs/${page}" | cut -d' ' -f1)
+              if [ "$live" = "$want" ]; then ok=1; break; fi
+              sleep 20
+            done
+            if [ $ok = 1 ]; then echo "OK    ${url}"; else echo "::error::${url} differs from docs/${page}"; fail=1; fi
+          done
+          exit $fail
