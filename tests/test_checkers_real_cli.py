@@ -21,6 +21,7 @@ def test_norm_scalar():
     assert norm_scalar(6.0) == "6"
     assert norm_scalar("disabled") == norm_scalar(False) == "false"
     assert norm_scalar("480 seconds") == "480"
+    assert norm_scalar("six") == "6" and norm_scalar("Twelve") == "12" and norm_scalar("six tools") == "six tools"
 
 
 def test_option_present_needs_an_option_line_not_prose():
@@ -78,12 +79,15 @@ def test_config_default_value(sb):
     c, a, o = observe(sb, "config_default", key="runtime.tool_selection.max_tools_per_turn", expected="6")
     assert o.observed == "6" and c.matches(o.observed, "6") and not c.matches(o.observed, "7")
     assert [s.command[-3:] for s in o.steps][0] == ["init", "--provider", "echo"]
-    # a wrong number still reaches the two-observation rule; a value spelled in words declines instead of mismatching
-    c, a, o = observe(sb, "config_default", key="runtime.tool_selection.max_tools_per_turn", expected="7")
-    assert o.observed == "6" and not o.decline
-    for spelled in ("6 tools", "six"):
-        c, a, o = observe(sb, "config_default", key="runtime.tool_selection.max_tools_per_turn", expected=spelled)
-        assert o.decline == "no_checker" and o.observed is None, (spelled, o.observed)
+    # a wrong number still reaches the two-observation rule, also written as a word ('twelve'); 'six' means 6; a value
+    # written as a phrase ('6 tools') declines instead of mismatching
+    for wrong in ("7", "twelve"):
+        c, a, o = observe(sb, "config_default", key="runtime.tool_selection.max_tools_per_turn", expected=wrong)
+        assert o.observed == "6" and not o.decline and not c.matches(o.observed, wrong), wrong
+    c, a, o = observe(sb, "config_default", key="runtime.tool_selection.max_tools_per_turn", expected="six")
+    assert c.matches(o.observed, "six")
+    c, a, o = observe(sb, "config_default", key="runtime.tool_selection.max_tools_per_turn", expected="6 tools")
+    assert o.decline == "no_checker" and o.observed is None
 
 
 def test_config_default_unknown_key_declines_never_invalid(sb):

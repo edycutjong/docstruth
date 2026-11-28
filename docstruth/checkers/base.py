@@ -33,8 +33,19 @@ class StrictArgs(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+# a whole number written as one word ('six', 'twelve') means that number: 'six' against 6 matches, 'twelve' mismatches
+_NUMBER_WORDS = {
+    w: n
+    for n, w in enumerate(
+        "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+        "seventeen eighteen nineteen twenty".split()
+    )
+} | {"thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90, "hundred": 100}
+
+
 def norm_scalar(value: object) -> str:
-    """Coerce a scalar for comparison: bools -> true/false, None -> unset, numbers without thousands separators."""
+    """Coerce a scalar for comparison: bools -> true/false, None -> unset, numbers without thousands separators, a
+    whole number written as one word -> its digits."""
     if value is None:
         return "unset"
     if isinstance(value, bool):
@@ -43,6 +54,8 @@ def norm_scalar(value: object) -> str:
         return str(int(value)) if float(value).is_integer() else str(value)
     s = str(value).strip().strip("`'\"").strip()
     low = s.lower()
+    if low in _NUMBER_WORDS:
+        return str(_NUMBER_WORDS[low])
     if low in ("true", "enabled", "on", "yes"):
         return "true"
     if low in ("false", "disabled", "off", "no"):
