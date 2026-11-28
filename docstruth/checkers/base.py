@@ -59,6 +59,26 @@ def norm_scalar(value: object) -> str:
     return s
 
 
+_SCALAR = re.compile(r"-?\d+(?:\.\d+)?|true|false|unset")
+_IDENT = re.compile(r"[a-z0-9]+(?:[_.-][a-z0-9]+)+")  # snake_case, kebab-case or dotted: a code identifier, not a label
+
+
+def incomparable(observed: str | None, expected: str) -> str | None:
+    """Why a mismatch between a release value and a proposed `expected` cannot mean the doc is wrong, or None.
+
+    The model copies the documented value as it reads it ('6 tools', 'six', 'no credential', 'require confirmation').
+    Against a release value of another kind (a number, a boolean, a code identifier) the mismatch is the proposal's
+    spelling, not the doc's error, so the checker declines instead of reaching the two-observation rule."""
+    if observed is None:
+        return None
+    o, e = norm_scalar(observed).casefold(), norm_scalar(expected).casefold()
+    if _SCALAR.fullmatch(o) and not _SCALAR.fullmatch(e):
+        return f"the release value {o!r} is a number or boolean and the proposed value {expected!r} is not one"
+    if _IDENT.fullmatch(o) and " " in e:
+        return f"the release value {o!r} is an identifier and the proposed value {expected!r} is a phrase"
+    return None
+
+
 class Checker:
     name: ClassVar[str]
     kind: ClassVar[str]

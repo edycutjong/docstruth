@@ -10,7 +10,7 @@ import time
 
 from ..sandbox import Sandbox
 from ..schema import Observation
-from .base import Checker, StrictArgs, grounded, norm_scalar
+from .base import Checker, StrictArgs, grounded, incomparable, norm_scalar
 
 _MISSING = object()
 
@@ -121,4 +121,8 @@ class ConfigDefault(Checker):
                     decline="no_checker",
                     decline_text=f"'{leaf}' names {len(same_leaf)} config keys; the sentence cannot pick one",
                 )
-            return self._obs(runs, norm_scalar(v), args.expected, h, t0)
+            observed = norm_scalar(v)
+            why = None if self.matches(observed, args.expected) else incomparable(observed, args.expected)
+            if why:  # '6 tools' or 'six' against 6: the proposal's spelling, never a reproduced mismatch
+                return self._obs(runs, None, args.expected, h, t0, decline="no_checker", decline_text=why)
+            return self._obs(runs, observed, args.expected, h, t0)

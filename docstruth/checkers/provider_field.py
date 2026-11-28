@@ -9,7 +9,7 @@ from typing import Literal
 
 from ..sandbox import Sandbox
 from ..schema import Observation
-from .base import Checker, StrictArgs, derived, grounded, norm_scalar
+from .base import Checker, StrictArgs, derived, grounded, incomparable, norm_scalar
 
 FIELDS = ("id", "label", "base_url", "credential_env", "requires_credential", "recommended_models")
 # requires_credential is stated in prose ("needs no credential"), so its expected value is grounded by phrase, not by
@@ -62,7 +62,9 @@ class ProviderField(Checker):
             mine = [c for c in _CLAUSE.split(quote) if re.search(rf"(?<![\w-]){re.escape(pid)}(?![\w-])", c, re.I)]
             ok = any((want == "false" and NO_CRED.search(c)) or (want == "true" and _positive_cred(c)) for c in mine)
             if not ok:
-                out.append(("expected", args.expected))  # falls back to the literal substring rule (will refuse)
+                # falls back to the literal substring rule: refused unless the phrase itself is quoted, and a quoted
+                # phrase ('no credential') is not a boolean, so observe() declines it as incomparable
+                out.append(("expected", args.expected))
         else:
             out.append(("expected", args.expected))
         return out
@@ -122,7 +124,11 @@ class ProviderField(Checker):
                 )
             observed = _as_observed(p.get(args.field))
             if not self.matches(observed, args.expected):
-                why = self.mispaired(p, args) or self.other_provider(providers, args)
+                why = (
+                    self.mispaired(p, args)
+                    or self.other_provider(providers, args)
+                    or incomparable(observed, args.expected)
+                )
                 if why:
                     return self._obs([r], None, args.expected, h, t0, decline="no_checker", decline_text=why)
             return self._obs([r], observed, args.expected, h, t0)

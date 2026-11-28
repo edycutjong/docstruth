@@ -66,6 +66,11 @@ def test_provider_field_mispaired_field_declines_never_invalid(sb):
     # a value of the right shape that matches no field still reaches the two-observation rule
     c, a, o = observe(sb, "provider_field", provider_id="openai", field="credential_env", expected="OPENAI_KEY")
     assert o.status == "ran" and not o.decline and not c.matches(o.observed, "OPENAI_KEY")
+    # the documented phrase copied as the value ('no credential') is not a boolean: it declines, it is never a mismatch
+    lines = ["Ollama needs no credential."]
+    args = {"provider_id": "ollama", "field": "requires_credential", "expected": "no credential"}
+    v, _ = verdict.judge(Claim(line=1, quote=lines[0], checker="provider_field", args=args), "model", lines, sb)
+    assert v.verdict == "UNCHECKABLE" and "not one" in v.reason_text, (v.verdict, v.reason_text)
 
 
 # ---- config_default ----------------------------------------------------------------------------------------------------
@@ -73,6 +78,12 @@ def test_config_default_value(sb):
     c, a, o = observe(sb, "config_default", key="runtime.tool_selection.max_tools_per_turn", expected="6")
     assert o.observed == "6" and c.matches(o.observed, "6") and not c.matches(o.observed, "7")
     assert [s.command[-3:] for s in o.steps][0] == ["init", "--provider", "echo"]
+    # a wrong number still reaches the two-observation rule; a value spelled in words declines instead of mismatching
+    c, a, o = observe(sb, "config_default", key="runtime.tool_selection.max_tools_per_turn", expected="7")
+    assert o.observed == "6" and not o.decline
+    for spelled in ("6 tools", "six"):
+        c, a, o = observe(sb, "config_default", key="runtime.tool_selection.max_tools_per_turn", expected=spelled)
+        assert o.decline == "no_checker" and o.observed is None, (spelled, o.observed)
 
 
 def test_config_default_unknown_key_declines_never_invalid(sb):
