@@ -4,7 +4,7 @@
   <p><strong>An OpenMinion agent that reads OpenMinion's own docs and checks them against the installed release.</strong></p>
   <picture>
     <source media="(max-width: 520px)" srcset="docs/assets/readme-hero-mobile.svg">
-    <img src="docs/assets/readme-hero-animated.svg" alt="docstruth — runs every companion CLI OpenMinion's docs name: docs/runtime-surfaces.md:152 lists sessctl, but sessctl --help exits 1 (No module named 'web3') on a base install, seen twice. Shown: that one doc line struck in ink; beneath it: for listed as a companion CLI read --help exits 1. 0 model-proposed strikes on 0.1.24." width="100%">
+    <img src="docs/assets/readme-hero-animated.svg" alt="docstruth — runs every companion CLI OpenMinion's docs name: docs/runtime-surfaces.md:152 lists sessctl, but sessctl --help exits 1 (No module named 'web3') on a base install, seen twice. Shown: that one doc line struck in ink, with the correction beneath it (for: listed as a companion CLI; read: --help exits 1), and the caption 0 model-proposed strikes on 0.1.24." width="100%">
   </picture>
 
   <br/>
@@ -43,7 +43,7 @@ The terminal lines play in real time, cropped to the command, the error and the 
 
 ### The Problem
 
-OpenMinion's docs name 22 companion CLIs; 21 start on a base install. `docs/runtime-surfaces.md:152` lists `sessctl`, but `sessctl --help` exits 1 (`No module named 'web3'`) on a base install, seen twice.
+A builder following OpenMinion's docs cannot tell which sentences still hold on the release they installed. On 0.1.24 the docs name 22 companion CLIs and 21 start on a base install: `docs/runtime-surfaces.md:152` lists `sessctl`, but `sessctl --help` exits 1 (`No module named 'web3'`) on a base install, seen twice.
 
 ### The Solution
 
@@ -149,9 +149,9 @@ Each control is a named rejection test in `tests/`; run them with `uv run pytest
 
 Read these honestly.
 
-1. The 69 claims come from AI-assisted labels kept in `evidence/gold/` (proposer `file`), not from the model: the one free-tier model we ran read few sections (3 of 24 on the three-doc live run, `evidence/run-0.1.24-live.json`).
+1. The 69 claims come from AI-assisted labels kept in `evidence/gold/` (proposer `file`), not from the model: the one free-tier model we ran read few sections: on the three-doc live run 3 of 24 sections gave a claim the guard accepted (one of them for half the section), 16 returned an empty claim list, 3 ended in `AgentOutputValidationError` and 2 gave only refused claims (`evidence/run-0.1.24-live.json`, `evidence/v0.1.24-live/report.json`).
 2. The one INVALID is therefore a deterministic finding on a labelled claim, not something the live agent discovered. The live agent found 0 INVALID.
-3. The original bar for the extractor (a pre-registered bar of at least 5 INVALID surviving re-check, recorded in our planning notes, not published here) was not met; the published extraction bar (3 of 4 sections, `evidence/g2.json`) was not met either; see [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md).
+3. The original bar for the extractor (a bar set before the build: at least 5 INVALID surviving re-check, at 85% precision on labelled claims; recorded in our planning notes, which are not published, so take it as our statement) was not met; the published extraction bar (3 of 4 sections, `evidence/g2.json`) was not met either; see [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md).
 4. Not built: `doctor_field`, `importable`, `snippet_runs`, `graph status`, `agent inspect`, and the doc-patch generator. Not run: the historical corpus, for lack of time.
 5. Cortensor Portal was not tested.
 6. A live free model is not bit-for-bit reproducible, so live counts move between runs; the replay and `recheck` are exact.
@@ -160,7 +160,7 @@ Read these honestly.
 
 ### Prerequisites
 
-Needs `uv` and `git`. The first run clones OpenMinion's docs into `~/.cache/docstruth/` and builds a no-extras sandbox venv of the pinned release.
+Needs `uv` and `git`, and network on the first run, which clones OpenMinion's docs into `~/.cache/docstruth/` and builds a no-extras sandbox venv of the pinned release. A cold run from a fresh clone took 255 s (`evidence/cold-run-2026-11-28.txt`).
 
 ### Installation
 
@@ -188,7 +188,7 @@ Step-by-step output to expect: [DEMO.md](DEMO.md).
 
 - Live site: [docstruth.edycu.dev](https://docstruth.edycu.dev)
 - Pitch deck: [docstruth.edycu.dev/pitch/](https://docstruth.edycu.dev/pitch/)
-- For judges, every number checked from a fresh clone: [docstruth.edycu.dev/judge/](https://docstruth.edycu.dev/judge/)
+- For judges, every replay number checked from a fresh clone, with the file that holds it: [docstruth.edycu.dev/judge/](https://docstruth.edycu.dev/judge/)
 - The generated report (`evidence/v0.1.24/report.html`): [docstruth.edycu.dev/report/](https://docstruth.edycu.dev/report/)
 - Terminal recordings of the replay, the live run and `sessctl --help`: [evidence/demo-recording-0.1.24/](evidence/demo-recording-0.1.24/)
 - Step-by-step reproduction: [DEMO.md](DEMO.md)
