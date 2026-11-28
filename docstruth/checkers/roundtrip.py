@@ -94,9 +94,17 @@ POLARITY = {
     ),
 }
 _ONLY = re.compile(r"\bonly\b(?! when)", re.I)
-# the three fixed experiments run `config export` / `config import`: the sentence must be about that surface, or a
-# keyword match ("The API key is never printed to the terminal.") would stamp VALID on a sentence the run never tested
-SURFACE = re.compile(r"\b(?:config|export|exports|exported|import|imports|imported|round[- ]?trip)\b", re.I)
+# the three fixed experiments run `config export` / `config import`: the sentence must be about that round trip, or a
+# keyword match would stamp VALID on a sentence the run never tested ("The API key is never printed to the terminal.",
+# "Import the client and set your API key; it is never written to disk.", "Export your API key in the shell; ...").
+# Signs of the config round trip: 'config', a round trip, an export as a thing ('a normal export'), an imported file,
+# or an export and an import in the same sentence. A bare 'import' (Python) or 'export' (a shell variable) is not one.
+_EXP, _IMP = r"\bexport(?:s|ed)?\b", r"\bimport(?:s|ed)?\b"
+SURFACE = re.compile(
+    rf"\bconfig\b|\bround[- ]?trip\b|\b(?:a|an|the|normal|default|full|plain)\s+export\b"
+    rf"|\bimported\s+(?:file|config|settings|values)\b|{_EXP}.*{_IMP}|{_IMP}.*{_EXP}",
+    re.I | re.S,
+)
 
 
 class Roundtrip(Checker):
@@ -125,15 +133,17 @@ class Roundtrip(Checker):
         return []
 
     def _export(self, h: HomeRoot, name: str, *extra: str) -> tuple[Run, dict | None]:
-        """The exported config, or None when the export failed (non-zero exit or no file written). A failed export is a
-        harness failure: read as an empty config it would look like every key changed (a false mismatch) or like the
-        canary was excluded (a false match)."""
+        """The exported config, or None when the export failed (non-zero exit, no file, or not a non-empty mapping). A
+        failed export is a harness failure: read as an empty config it would look like every key changed (a false
+        mismatch) or like the canary was excluded (a false match)."""
         path = h.home / name
         r = h.om("config", "export", "--out", str(path), *extra)
         r.step.command = [c if c != str(path) else name for c in r.step.command]
         if r.step.exit_code != 0 or not path.exists():
             return r, None
-        return r, (yaml.safe_load(path.read_text()) or {})
+        data = yaml.safe_load(path.read_text())
+        # an empty or non-mapping export (exit 0) is a harness failure too, never an empty config
+        return r, (data if isinstance(data, dict) and data else None)
 
     def _export_failed(self, runs: list[Run], name: str, args: Args, h: HomeRoot, t0: float) -> Observation:
         code = runs[-1].step.exit_code

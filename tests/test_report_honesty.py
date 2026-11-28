@@ -38,6 +38,7 @@ def test_a_harness_failure_is_not_reported_as_flaky(tmp_path):
 
     class FakeCli(HomeRoot):  # init/import/export over an in-memory config; exports named in `fail` exit 1, no file
         fail: tuple[str, ...] = ()
+        empty: tuple[str, ...] = ()
 
         def om(self, *args, timeout=120):
             cfg = getattr(self, "cfg", {"runtime": {"tool_selection": {"max_tools_per_turn": 6,
@@ -47,6 +48,8 @@ def test_a_harness_failure_is_not_reported_as_flaky(tmp_path):
                 out = Path(args[args.index("--out") + 1])
                 if out.name in self.fail:
                     code = 1
+                elif out.name in self.empty:
+                    out.write_text("")  # exit 0, empty file
                 else:
                     out.write_text(yaml.safe_dump(cfg))
             elif args[:2] == ("config", "import"):
@@ -67,7 +70,10 @@ def test_a_harness_failure_is_not_reported_as_flaky(tmp_path):
         o = rt.observe(sb, rt.Args(behaviour=behaviour))
         assert (o.status, o.blocked_reason, o.observed) == ("blocked", "harness", None), (behaviour, fail, o.observed)
         assert verdict._blocked(o)[0] == "harness_error"
-    FakeCli.fail = ()
+    FakeCli.fail, FakeCli.empty = (), ("after.yaml",)  # an empty export with exit 0 is a harness failure too
+    o = rt.observe(sb, rt.Args(behaviour="merge_preserves_unrelated"))
+    assert (o.status, o.blocked_reason, o.observed) == ("blocked", "harness", None)
+    FakeCli.empty = ()
     assert rt.observe(sb, rt.Args(behaviour="merge_preserves_unrelated")).observed == "preserved"  # the fake is sound
 
 

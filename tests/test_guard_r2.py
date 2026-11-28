@@ -59,9 +59,13 @@ def test_roundtrip_needs_the_tested_direction():
     )
     # a keyword and a direction are not enough: the sentence must be about config export/import (on 0.1.24 this
     # sentence was stamped VALID by the canary experiment it never described)
-    lines = ["The API key is never printed to the terminal."]
-    c = Claim(doc="docs/x.md", line=1, quote=lines[0], checker="roundtrip", args={"behaviour": "credentials_excluded"})
-    assert guard.check(c, lines).status == "ungrounded_proposal"
+    for q in (
+        "The API key is never printed to the terminal.",
+        "Import the client and set your API key; it is never written to disk.",  # a Python import
+        "Export your API key in the shell; docstruth never stores it.",
+    ):  # fmt: skip  (a shell variable)
+        c = Claim(doc="docs/x.md", line=1, quote=q, checker="roundtrip", args={"behaviour": "credentials_excluded"})
+        assert guard.check(c, [q]).status == "ungrounded_proposal", q
 
 
 def test_code_example_values_are_not_defaults_unless_introduced_as_defaults():
