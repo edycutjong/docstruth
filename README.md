@@ -15,6 +15,13 @@ Every checkable sentence gets one of four verdicts: `VALID`, `INVALID`, `NOT_RUN
 
 Pinned to `openminion==0.1.24` · Python (see pyproject.toml) · MIT
 
+[![ci](https://github.com/edycutjong/docstruth/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/edycutjong/docstruth/actions/workflows/ci.yml)
+[![reproduce](https://github.com/edycutjong/docstruth/actions/workflows/reproduce.yml/badge.svg?branch=main)](https://github.com/edycutjong/docstruth/actions/workflows/reproduce.yml)
+[![security](https://github.com/edycutjong/docstruth/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/edycutjong/docstruth/actions/workflows/security.yml)
+[![codeql](https://github.com/edycutjong/docstruth/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/edycutjong/docstruth/actions/workflows/codeql.yml)
+[![site](https://github.com/edycutjong/docstruth/actions/workflows/site.yml/badge.svg?branch=main)](https://github.com/edycutjong/docstruth/actions/workflows/site.yml)
+[![release](https://github.com/edycutjong/docstruth/actions/workflows/release.yml/badge.svg)](https://github.com/edycutjong/docstruth/actions/workflows/release.yml)
+
 Built for Cortensor Hackathon #5 (DoraHacks) on the OpenMinion Python SDK. Cortensor Portal was not tested.
 
 </div>
