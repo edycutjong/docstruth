@@ -23,6 +23,7 @@ def checkout():
         return co
     except Exception as e:  # pragma: no cover - offline
         offline_skip(f"no OpenMinion checkout: {e}")
+        raise  # not reached: offline_skip always raises (skip or fail)
 
 
 @pytest.fixture(scope="module")

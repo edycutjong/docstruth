@@ -13,6 +13,7 @@ def sb():
         return sandbox.build(OPENMINION_PIN)
     except sandbox.SandboxUnavailable as e:  # pragma: no cover - offline machine
         offline_skip(f"sandbox venv unavailable: {e}")
+        raise  # not reached: offline_skip always raises (skip or fail)
 
 
 def offline_skip(why: str) -> NoReturn:

@@ -31,6 +31,7 @@ def checkout():
         return pipeline.ensure_checkout(CACHE / "openminion", "v0.1.24")
     except Exception as e:  # pragma: no cover - offline
         offline_skip(f"no OpenMinion checkout: {e}")
+        raise  # not reached: offline_skip always raises (skip or fail)
 
 
 def test_run_claims_g01_g36_g37_g44(tmp_path, checkout, sb):
