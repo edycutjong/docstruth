@@ -1,0 +1,39 @@
+name: Bug report
+description: docstruth crashed, or gave a verdict the evidence does not support
+title: "[bug] "
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The command you ran and the output (or the verdict line) you got.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: For a wrong verdict, the doc file:line and what the installed release actually does.
+    validations:
+      required: true
+  - type: input
+    id: openminion
+    attributes:
+      label: openminion version
+      description: "uv run python -c \"import importlib.metadata as m; print(m.version('openminion'))\""
+      placeholder: "0.1.24"
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: OS, Python and uv versions
+      placeholder: "macOS 15 · Python 3.12 · uv 0.9"
+  - type: checkboxes
+    id: replay
+    attributes:
+      label: Reproduce path
+      options:
+        - label: "./reproduce.sh --replay still exits 0 on my machine"

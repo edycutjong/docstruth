@@ -19,3 +19,11 @@ build/
 out/
 out-*/
 .docstruth/
+
+# keep the documented key template; every other .env* stays ignored
+!.env.example
+# local tool output
+/gitleaks
+/gitleaks_*.tar.gz
+.coverage
+coverage.xml

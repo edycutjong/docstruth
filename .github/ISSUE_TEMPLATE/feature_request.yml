@@ -1,0 +1,23 @@
+name: Feature request
+description: A new checker, a new doc surface to read, or a change to the report
+title: "[feature] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Which doc claims go unchecked today?
+      description: Point at real sentences (file:line) that land in UNCHECKABLE or are missed.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How a deterministic checker could decide them
+      description: What it would run or read, and what makes the verdict VALID or INVALID. A model may propose claims; it never sets a verdict.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
