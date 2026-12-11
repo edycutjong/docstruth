@@ -1,0 +1,9 @@
+# openminion 0.1.26 (no extras, `uv pip install openminion==0.1.26` into a fresh venv), 2026-12-11, fresh home and data roots
+$ sessctl --help
+ModuleNotFoundError: No module named 'web3'
+exit 1
+$ openminion --home-root $H --data-root $D --no-interactive --no-update-check config init --provider echo
+Initialized config at $H/.openminion/agents.json (storage: $D/state/openminion.db)
+$ openminion --home-root $H --data-root $D agent list
+openminion: internal error: OperationalError: no such table: daemon_registry (rerun with --verbosity verbose for a traceback)
+exit 1

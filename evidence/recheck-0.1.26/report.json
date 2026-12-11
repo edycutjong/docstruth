@@ -1,0 +1,3386 @@
+{
+ "schema_version": "1",
+ "docstruth_version": "0.1.2",
+ "openminion_version": "0.1.26",
+ "docs_repo": "https://github.com/OpenMinion/openminion.git",
+ "docs_ref": "v0.1.26",
+ "docs_commit": "1023a17e2f5ba5767aeb04027b7a17207be317ef",
+ "mode": "mixed",
+ "provider_id": "openrouter",
+ "model_id": "particle-ai/particle-1:free",
+ "model_calls": 0,
+ "wall_clock_s": 118.7,
+ "cost_usd": 0.0,
+ "started_at": "2026-12-11T16:20:24.623018Z",
+ "verdicts": [
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 12,
+    "quote": "`runtime.tool_selection.max_tools_per_turn` | `6`",
+    "kind": "default_value",
+    "checker": "config_default",
+    "args": {
+     "expected": "6",
+     "key": "runtime.tool_selection.max_tools_per_turn"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "g01",
+   "proposer": "file",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed '6'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "init",
+        "--provider",
+        "echo"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Initialized config at $TMP/omhome/.openminion/agents.json (storage: $TMP/omdata/state/openminion.db)\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "show"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "{\n  \"action_policy\": {\n    \"affirmative_tokens\": [\n      \"yes\",\n      \"y\",\n      \"proceed\",\n      \"go\",\n      \"confirm\",\n      \"sure\",\n      \"affirmative\",\n      \"sounds good\"\n    ],\n    \"allow_read_only_without_prompt\": true,\n    \"default_action\": \"require_confirm\",\n    \"mode\": \"auto\",\n    \"negative_tokens\": [\n      \"no\",\n      \"n\",\n      \"cancel\",\n      \"stop\",\n      \"abort\",\n      \"not now\"\n    ],\n    \"rules\": []\n  },\n  \"agents\": {\n    \"openminion\": {\n      \"default_channel\": \"console\",\n      \"name\": \"openminion\",\n      \"provider\": \"echo\",\n      \"role\": \"\",\n      \"system_prompt\": \"\",\n      \"thinking\": \"\"\n    }\n  },\n  \"channel_authenticity\": {\n    \"allowed_algorithms\": [\n      \"hmac-sha256\"\n    ],\n    \"max_age_seconds\": 300,\n    \"mode\": \"warn\",\n    \"required_channels\": [],\n    \"secret_env_by_channel\": {},\n    \"trusted_channels\": [\n      \"console\"\n    ]\n  },\n  \"channel_policy\": {\n    \"dm_allowlist\": [],\n    \"dm_policy\": \"pairing\",\n    \"group_allowlist\": [],\n    \"group_policy\": \"disabled\",\n    \"paired_dm_senders\": []\n  },\n  \"channels\": {},\n  \"context\": {\n    \"identity_budget\": null\n  },\n  \"enabled_channels\": [\n    \"console\"\n  ],\n  \"enabled_plugins\": [\n    \"validate\"\n  ],\n  \"gateway\": {\n    \"api_turn_timeout_seconds\": 45,\n    \"brain_integration_mode\": \"contextctl_authoritative\",\n    \"host\": \"127.0.0.1\",\n    \"port\": 18789\n  },\n  \"identity\": {\n    \"bundle_root\": \"\",\n    \"db_path\": \"\",\n    \"root\": \"\"\n  },\n  \"providers\": {\n    \"anthropic\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"ANTHROPIC_API_KEY\",\n      \"api_version\": \"2023-06-01\",\n      \"base_url\": \"https://api.anthropic.com/v1\",\n      \"enable_vision_input\": false,\n      \"http_connection_reuse_enabled\": true,\n      \"max_tokens\": 1024,\n      \"model\": \"claude-sonnet-5\",\n      \"temperature\": 0.2,\n      \"timeout_seconds\": 60,\n      \"tool_call_strategy\": \"native\"\n    },\n    \"cerebras\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"CEREBRAS_API_KEY\",\n      \"base_url\": \"https://api.cerebras.ai/v1\",\n      \"http_connection_reuse_enabled\": true,\n      \"mode\n…[truncated]"
+      }
+     ],
+     "observed": "6",
+     "expected": "6",
+     "duration_ms": 3526,
+     "sandbox_id": "eb2db03798",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 13,
+    "quote": "`runtime.tool_selection.tool_prompt_token_budget` | `600`",
+    "kind": "default_value",
+    "checker": "config_default",
+    "args": {
+     "expected": "600",
+     "key": "runtime.tool_selection.tool_prompt_token_budget"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "g02",
+   "proposer": "file",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed '600'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "init",
+        "--provider",
+        "echo"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Initialized config at $TMP/omhome/.openminion/agents.json (storage: $TMP/omdata/state/openminion.db)\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "show"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "{\n  \"action_policy\": {\n    \"affirmative_tokens\": [\n      \"yes\",\n      \"y\",\n      \"proceed\",\n      \"go\",\n      \"confirm\",\n      \"sure\",\n      \"affirmative\",\n      \"sounds good\"\n    ],\n    \"allow_read_only_without_prompt\": true,\n    \"default_action\": \"require_confirm\",\n    \"mode\": \"auto\",\n    \"negative_tokens\": [\n      \"no\",\n      \"n\",\n      \"cancel\",\n      \"stop\",\n      \"abort\",\n      \"not now\"\n    ],\n    \"rules\": []\n  },\n  \"agents\": {\n    \"openminion\": {\n      \"default_channel\": \"console\",\n      \"name\": \"openminion\",\n      \"provider\": \"echo\",\n      \"role\": \"\",\n      \"system_prompt\": \"\",\n      \"thinking\": \"\"\n    }\n  },\n  \"channel_authenticity\": {\n    \"allowed_algorithms\": [\n      \"hmac-sha256\"\n    ],\n    \"max_age_seconds\": 300,\n    \"mode\": \"warn\",\n    \"required_channels\": [],\n    \"secret_env_by_channel\": {},\n    \"trusted_channels\": [\n      \"console\"\n    ]\n  },\n  \"channel_policy\": {\n    \"dm_allowlist\": [],\n    \"dm_policy\": \"pairing\",\n    \"group_allowlist\": [],\n    \"group_policy\": \"disabled\",\n    \"paired_dm_senders\": []\n  },\n  \"channels\": {},\n  \"context\": {\n    \"identity_budget\": null\n  },\n  \"enabled_channels\": [\n    \"console\"\n  ],\n  \"enabled_plugins\": [\n    \"validate\"\n  ],\n  \"gateway\": {\n    \"api_turn_timeout_seconds\": 45,\n    \"brain_integration_mode\": \"contextctl_authoritative\",\n    \"host\": \"127.0.0.1\",\n    \"port\": 18789\n  },\n  \"identity\": {\n    \"bundle_root\": \"\",\n    \"db_path\": \"\",\n    \"root\": \"\"\n  },\n  \"providers\": {\n    \"anthropic\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"ANTHROPIC_API_KEY\",\n      \"api_version\": \"2023-06-01\",\n      \"base_url\": \"https://api.anthropic.com/v1\",\n      \"enable_vision_input\": false,\n      \"http_connection_reuse_enabled\": true,\n      \"max_tokens\": 1024,\n      \"model\": \"claude-sonnet-5\",\n      \"temperature\": 0.2,\n      \"timeout_seconds\": 60,\n      \"tool_call_strategy\": \"native\"\n    },\n    \"cerebras\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"CEREBRAS_API_KEY\",\n      \"base_url\": \"https://api.cerebras.ai/v1\",\n      \"http_connection_reuse_enabled\": true,\n      \"mode\n…[truncated]"
+      }
+     ],
+     "observed": "600",
+     "expected": "600",
+     "duration_ms": 3130,
+     "sandbox_id": "035910adab",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 14,
+    "quote": "`24` iterations, `64` tool calls",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "g05",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 15,
+    "quote": "`security.tool_policy.max_calls_per_run` | `160`",
+    "kind": "default_value",
+    "checker": "config_default",
+    "args": {
+     "expected": "160",
+     "key": "security.tool_policy.max_calls_per_run"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "g03",
+   "proposer": "file",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed '160'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "init",
+        "--provider",
+        "echo"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Initialized config at $TMP/omhome/.openminion/agents.json (storage: $TMP/omdata/state/openminion.db)\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "show"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "{\n  \"action_policy\": {\n    \"affirmative_tokens\": [\n      \"yes\",\n      \"y\",\n      \"proceed\",\n      \"go\",\n      \"confirm\",\n      \"sure\",\n      \"affirmative\",\n      \"sounds good\"\n    ],\n    \"allow_read_only_without_prompt\": true,\n    \"default_action\": \"require_confirm\",\n    \"mode\": \"auto\",\n    \"negative_tokens\": [\n      \"no\",\n      \"n\",\n      \"cancel\",\n      \"stop\",\n      \"abort\",\n      \"not now\"\n    ],\n    \"rules\": []\n  },\n  \"agents\": {\n    \"openminion\": {\n      \"default_channel\": \"console\",\n      \"name\": \"openminion\",\n      \"provider\": \"echo\",\n      \"role\": \"\",\n      \"system_prompt\": \"\",\n      \"thinking\": \"\"\n    }\n  },\n  \"channel_authenticity\": {\n    \"allowed_algorithms\": [\n      \"hmac-sha256\"\n    ],\n    \"max_age_seconds\": 300,\n    \"mode\": \"warn\",\n    \"required_channels\": [],\n    \"secret_env_by_channel\": {},\n    \"trusted_channels\": [\n      \"console\"\n    ]\n  },\n  \"channel_policy\": {\n    \"dm_allowlist\": [],\n    \"dm_policy\": \"pairing\",\n    \"group_allowlist\": [],\n    \"group_policy\": \"disabled\",\n    \"paired_dm_senders\": []\n  },\n  \"channels\": {},\n  \"context\": {\n    \"identity_budget\": null\n  },\n  \"enabled_channels\": [\n    \"console\"\n  ],\n  \"enabled_plugins\": [\n    \"validate\"\n  ],\n  \"gateway\": {\n    \"api_turn_timeout_seconds\": 45,\n    \"brain_integration_mode\": \"contextctl_authoritative\",\n    \"host\": \"127.0.0.1\",\n    \"port\": 18789\n  },\n  \"identity\": {\n    \"bundle_root\": \"\",\n    \"db_path\": \"\",\n    \"root\": \"\"\n  },\n  \"providers\": {\n    \"anthropic\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"ANTHROPIC_API_KEY\",\n      \"api_version\": \"2023-06-01\",\n      \"base_url\": \"https://api.anthropic.com/v1\",\n      \"enable_vision_input\": false,\n      \"http_connection_reuse_enabled\": true,\n      \"max_tokens\": 1024,\n      \"model\": \"claude-sonnet-5\",\n      \"temperature\": 0.2,\n      \"timeout_seconds\": 60,\n      \"tool_call_strategy\": \"native\"\n    },\n    \"cerebras\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"CEREBRAS_API_KEY\",\n      \"base_url\": \"https://api.cerebras.ai/v1\",\n      \"http_connection_reuse_enabled\": true,\n      \"mode\n…[truncated]"
+      }
+     ],
+     "observed": "160",
+     "expected": "160",
+     "duration_ms": 3094,
+     "sandbox_id": "a377b469ca",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 16,
+    "quote": "`runtime.session_context_token_budget` | `0`",
+    "kind": "default_value",
+    "checker": "config_default",
+    "args": {
+     "expected": "0",
+     "key": "runtime.session_context_token_budget"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "g04",
+   "proposer": "file",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed '0'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "init",
+        "--provider",
+        "echo"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Initialized config at $TMP/omhome/.openminion/agents.json (storage: $TMP/omdata/state/openminion.db)\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "show"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "{\n  \"action_policy\": {\n    \"affirmative_tokens\": [\n      \"yes\",\n      \"y\",\n      \"proceed\",\n      \"go\",\n      \"confirm\",\n      \"sure\",\n      \"affirmative\",\n      \"sounds good\"\n    ],\n    \"allow_read_only_without_prompt\": true,\n    \"default_action\": \"require_confirm\",\n    \"mode\": \"auto\",\n    \"negative_tokens\": [\n      \"no\",\n      \"n\",\n      \"cancel\",\n      \"stop\",\n      \"abort\",\n      \"not now\"\n    ],\n    \"rules\": []\n  },\n  \"agents\": {\n    \"openminion\": {\n      \"default_channel\": \"console\",\n      \"name\": \"openminion\",\n      \"provider\": \"echo\",\n      \"role\": \"\",\n      \"system_prompt\": \"\",\n      \"thinking\": \"\"\n    }\n  },\n  \"channel_authenticity\": {\n    \"allowed_algorithms\": [\n      \"hmac-sha256\"\n    ],\n    \"max_age_seconds\": 300,\n    \"mode\": \"warn\",\n    \"required_channels\": [],\n    \"secret_env_by_channel\": {},\n    \"trusted_channels\": [\n      \"console\"\n    ]\n  },\n  \"channel_policy\": {\n    \"dm_allowlist\": [],\n    \"dm_policy\": \"pairing\",\n    \"group_allowlist\": [],\n    \"group_policy\": \"disabled\",\n    \"paired_dm_senders\": []\n  },\n  \"channels\": {},\n  \"context\": {\n    \"identity_budget\": null\n  },\n  \"enabled_channels\": [\n    \"console\"\n  ],\n  \"enabled_plugins\": [\n    \"validate\"\n  ],\n  \"gateway\": {\n    \"api_turn_timeout_seconds\": 45,\n    \"brain_integration_mode\": \"contextctl_authoritative\",\n    \"host\": \"127.0.0.1\",\n    \"port\": 18789\n  },\n  \"identity\": {\n    \"bundle_root\": \"\",\n    \"db_path\": \"\",\n    \"root\": \"\"\n  },\n  \"providers\": {\n    \"anthropic\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"ANTHROPIC_API_KEY\",\n      \"api_version\": \"2023-06-01\",\n      \"base_url\": \"https://api.anthropic.com/v1\",\n      \"enable_vision_input\": false,\n      \"http_connection_reuse_enabled\": true,\n      \"max_tokens\": 1024,\n      \"model\": \"claude-sonnet-5\",\n      \"temperature\": 0.2,\n      \"timeout_seconds\": 60,\n      \"tool_call_strategy\": \"native\"\n    },\n    \"cerebras\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"CEREBRAS_API_KEY\",\n      \"base_url\": \"https://api.cerebras.ai/v1\",\n      \"http_connection_reuse_enabled\": true,\n      \"mode\n…[truncated]"
+      }
+     ],
+     "observed": "0",
+     "expected": "0",
+     "duration_ms": 3089,
+     "sandbox_id": "df23d572fa",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 17,
+    "quote": "Unset; brain default `false`",
+    "kind": "default_value",
+    "checker": "config_default",
+    "args": {
+     "expected": "unset",
+     "key": "runtime.tool_schema_shortlisting_enabled"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "g06",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "ungrounded_proposal",
+   "reason_text": "key 'tool_schema_shortlisting_enabled' is not in the quoted sentence",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 24,
+    "quote": "`2,200` tokens for turns 1 through 5",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "g07",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 28,
+    "quote": "separate `3,000`-token targets",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "g08",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 53,
+    "quote": "Automatic fact extraction is enabled by default.",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "t4-01",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 53,
+    "quote": "the turn makes\none auxiliary structured model call before the user message is interpreted.",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "t4-02",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 59,
+    "quote": "The supported switch is the top-level `brain.auto_fact_extraction` section",
+    "kind": "roundtrip_behaviour",
+    "checker": "roundtrip",
+    "args": {
+     "behaviour": "key_survives:brain.auto_fact_extraction",
+     "value": "{\"enabled\": false}"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "t4-03",
+   "proposer": "file",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed 'survives'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "export",
+        "--out",
+        "before.yaml"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Exported config to $TMP/home/before.yaml without embedded secrets; env vars remain authoritative.\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "import",
+        "partial.yaml"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Imported config from $TMP/home/partial.yaml to $TMP/omhome/.openminion/agents.json (merged). Provider env vars still override stored values.\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "export",
+        "--out",
+        "after.yaml"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Exported config to $TMP/home/after.yaml without embedded secrets; env vars remain authoritative.\n"
+      }
+     ],
+     "observed": "survives",
+     "expected": "survives",
+     "duration_ms": 8775,
+     "sandbox_id": "cd6c6c85df",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 63,
+    "quote": "`enabled` | `true`",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "t4-04",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 63,
+    "quote": "`enabled` | `true` | Run extraction on eligible turns.",
+    "kind": "other",
+    "checker": "config_default",
+    "args": {
+     "key": "brain.auto_fact_extraction.enabled",
+     "expected": "true"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-13c709b24e",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "ungrounded_proposal",
+   "reason_text": "key '<the full key brain.auto_fact_extraction.enabled>' is not in the quoted sentence",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 64,
+    "quote": "`model_tier` | `reflect`",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "t4-05",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 64,
+    "quote": "`model_tier` | `reflect`",
+    "kind": "other",
+    "checker": "config_default",
+    "args": {
+     "key": "brain.auto_fact_extraction.model_tier",
+     "expected": "reflect"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-53d93c750d",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "'brain.auto_fact_extraction.model_tier' is not a field of `config show` on this release",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "init",
+        "--provider",
+        "echo"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Initialized config at $TMP/omhome/.openminion/agents.json (storage: $TMP/omdata/state/openminion.db)\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "show"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "{\n  \"action_policy\": {\n    \"affirmative_tokens\": [\n      \"yes\",\n      \"y\",\n      \"proceed\",\n      \"go\",\n      \"confirm\",\n      \"sure\",\n      \"affirmative\",\n      \"sounds good\"\n    ],\n    \"allow_read_only_without_prompt\": true,\n    \"default_action\": \"require_confirm\",\n    \"mode\": \"auto\",\n    \"negative_tokens\": [\n      \"no\",\n      \"n\",\n      \"cancel\",\n      \"stop\",\n      \"abort\",\n      \"not now\"\n    ],\n    \"rules\": []\n  },\n  \"agents\": {\n    \"openminion\": {\n      \"default_channel\": \"console\",\n      \"name\": \"openminion\",\n      \"provider\": \"echo\",\n      \"role\": \"\",\n      \"system_prompt\": \"\",\n      \"thinking\": \"\"\n    }\n  },\n  \"channel_authenticity\": {\n    \"allowed_algorithms\": [\n      \"hmac-sha256\"\n    ],\n    \"max_age_seconds\": 300,\n    \"mode\": \"warn\",\n    \"required_channels\": [],\n    \"secret_env_by_channel\": {},\n    \"trusted_channels\": [\n      \"console\"\n    ]\n  },\n  \"channel_policy\": {\n    \"dm_allowlist\": [],\n    \"dm_policy\": \"pairing\",\n    \"group_allowlist\": [],\n    \"group_policy\": \"disabled\",\n    \"paired_dm_senders\": []\n  },\n  \"channels\": {},\n  \"context\": {\n    \"identity_budget\": null\n  },\n  \"enabled_channels\": [\n    \"console\"\n  ],\n  \"enabled_plugins\": [\n    \"validate\"\n  ],\n  \"gateway\": {\n    \"api_turn_timeout_seconds\": 45,\n    \"brain_integration_mode\": \"contextctl_authoritative\",\n    \"host\": \"127.0.0.1\",\n    \"port\": 18789\n  },\n  \"identity\": {\n    \"bundle_root\": \"\",\n    \"db_path\": \"\",\n    \"root\": \"\"\n  },\n  \"providers\": {\n    \"anthropic\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"ANTHROPIC_API_KEY\",\n      \"api_version\": \"2023-06-01\",\n      \"base_url\": \"https://api.anthropic.com/v1\",\n      \"enable_vision_input\": false,\n      \"http_connection_reuse_enabled\": true,\n      \"max_tokens\": 1024,\n      \"model\": \"claude-sonnet-5\",\n      \"temperature\": 0.2,\n      \"timeout_seconds\": 60,\n      \"tool_call_strategy\": \"native\"\n    },\n    \"cerebras\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"CEREBRAS_API_KEY\",\n      \"base_url\": \"https://api.cerebras.ai/v1\",\n      \"http_connection_reuse_enabled\": true,\n      \"mode\n…[truncated]"
+      }
+     ],
+     "observed": null,
+     "expected": "reflect",
+     "duration_ms": 3131,
+     "sandbox_id": "6e210dd590",
+     "decline": "no_checker",
+     "decline_text": "'brain.auto_fact_extraction.model_tier' is not a field of `config show` on this release"
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 65,
+    "quote": "`max_items_per_turn` | `5`",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "t4-06",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 65,
+    "quote": "`max_items_per_turn` | `5`",
+    "kind": "other",
+    "checker": "config_default",
+    "args": {
+     "key": "brain.auto_fact_extraction.max_items_per_turn",
+     "expected": "5"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-668cf62d7d",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "'brain.auto_fact_extraction.max_items_per_turn' is not a field of `config show` on this release",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "init",
+        "--provider",
+        "echo"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Initialized config at $TMP/omhome/.openminion/agents.json (storage: $TMP/omdata/state/openminion.db)\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "show"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "{\n  \"action_policy\": {\n    \"affirmative_tokens\": [\n      \"yes\",\n      \"y\",\n      \"proceed\",\n      \"go\",\n      \"confirm\",\n      \"sure\",\n      \"affirmative\",\n      \"sounds good\"\n    ],\n    \"allow_read_only_without_prompt\": true,\n    \"default_action\": \"require_confirm\",\n    \"mode\": \"auto\",\n    \"negative_tokens\": [\n      \"no\",\n      \"n\",\n      \"cancel\",\n      \"stop\",\n      \"abort\",\n      \"not now\"\n    ],\n    \"rules\": []\n  },\n  \"agents\": {\n    \"openminion\": {\n      \"default_channel\": \"console\",\n      \"name\": \"openminion\",\n      \"provider\": \"echo\",\n      \"role\": \"\",\n      \"system_prompt\": \"\",\n      \"thinking\": \"\"\n    }\n  },\n  \"channel_authenticity\": {\n    \"allowed_algorithms\": [\n      \"hmac-sha256\"\n    ],\n    \"max_age_seconds\": 300,\n    \"mode\": \"warn\",\n    \"required_channels\": [],\n    \"secret_env_by_channel\": {},\n    \"trusted_channels\": [\n      \"console\"\n    ]\n  },\n  \"channel_policy\": {\n    \"dm_allowlist\": [],\n    \"dm_policy\": \"pairing\",\n    \"group_allowlist\": [],\n    \"group_policy\": \"disabled\",\n    \"paired_dm_senders\": []\n  },\n  \"channels\": {},\n  \"context\": {\n    \"identity_budget\": null\n  },\n  \"enabled_channels\": [\n    \"console\"\n  ],\n  \"enabled_plugins\": [\n    \"validate\"\n  ],\n  \"gateway\": {\n    \"api_turn_timeout_seconds\": 45,\n    \"brain_integration_mode\": \"contextctl_authoritative\",\n    \"host\": \"127.0.0.1\",\n    \"port\": 18789\n  },\n  \"identity\": {\n    \"bundle_root\": \"\",\n    \"db_path\": \"\",\n    \"root\": \"\"\n  },\n  \"providers\": {\n    \"anthropic\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"ANTHROPIC_API_KEY\",\n      \"api_version\": \"2023-06-01\",\n      \"base_url\": \"https://api.anthropic.com/v1\",\n      \"enable_vision_input\": false,\n      \"http_connection_reuse_enabled\": true,\n      \"max_tokens\": 1024,\n      \"model\": \"claude-sonnet-5\",\n      \"temperature\": 0.2,\n      \"timeout_seconds\": 60,\n      \"tool_call_strategy\": \"native\"\n    },\n    \"cerebras\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"CEREBRAS_API_KEY\",\n      \"base_url\": \"https://api.cerebras.ai/v1\",\n      \"http_connection_reuse_enabled\": true,\n      \"mode\n…[truncated]"
+      }
+     ],
+     "observed": null,
+     "expected": "5",
+     "duration_ms": 3139,
+     "sandbox_id": "ecc783ecab",
+     "decline": "no_checker",
+     "decline_text": "'brain.auto_fact_extraction.max_items_per_turn' is not a field of `config show` on this release"
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 66,
+    "quote": "`min_user_message_chars` | `8`",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "t4-07",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 66,
+    "quote": "`min_user_message_chars` | `8`",
+    "kind": "other",
+    "checker": "config_default",
+    "args": {
+     "key": "brain.auto_fact_extraction.min_user_message_chars",
+     "expected": "8"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-fda46d68ba",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "'brain.auto_fact_extraction.min_user_message_chars' is not a field of `config show` on this release",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "init",
+        "--provider",
+        "echo"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Initialized config at $TMP/omhome/.openminion/agents.json (storage: $TMP/omdata/state/openminion.db)\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "show"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "{\n  \"action_policy\": {\n    \"affirmative_tokens\": [\n      \"yes\",\n      \"y\",\n      \"proceed\",\n      \"go\",\n      \"confirm\",\n      \"sure\",\n      \"affirmative\",\n      \"sounds good\"\n    ],\n    \"allow_read_only_without_prompt\": true,\n    \"default_action\": \"require_confirm\",\n    \"mode\": \"auto\",\n    \"negative_tokens\": [\n      \"no\",\n      \"n\",\n      \"cancel\",\n      \"stop\",\n      \"abort\",\n      \"not now\"\n    ],\n    \"rules\": []\n  },\n  \"agents\": {\n    \"openminion\": {\n      \"default_channel\": \"console\",\n      \"name\": \"openminion\",\n      \"provider\": \"echo\",\n      \"role\": \"\",\n      \"system_prompt\": \"\",\n      \"thinking\": \"\"\n    }\n  },\n  \"channel_authenticity\": {\n    \"allowed_algorithms\": [\n      \"hmac-sha256\"\n    ],\n    \"max_age_seconds\": 300,\n    \"mode\": \"warn\",\n    \"required_channels\": [],\n    \"secret_env_by_channel\": {},\n    \"trusted_channels\": [\n      \"console\"\n    ]\n  },\n  \"channel_policy\": {\n    \"dm_allowlist\": [],\n    \"dm_policy\": \"pairing\",\n    \"group_allowlist\": [],\n    \"group_policy\": \"disabled\",\n    \"paired_dm_senders\": []\n  },\n  \"channels\": {},\n  \"context\": {\n    \"identity_budget\": null\n  },\n  \"enabled_channels\": [\n    \"console\"\n  ],\n  \"enabled_plugins\": [\n    \"validate\"\n  ],\n  \"gateway\": {\n    \"api_turn_timeout_seconds\": 45,\n    \"brain_integration_mode\": \"contextctl_authoritative\",\n    \"host\": \"127.0.0.1\",\n    \"port\": 18789\n  },\n  \"identity\": {\n    \"bundle_root\": \"\",\n    \"db_path\": \"\",\n    \"root\": \"\"\n  },\n  \"providers\": {\n    \"anthropic\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"ANTHROPIC_API_KEY\",\n      \"api_version\": \"2023-06-01\",\n      \"base_url\": \"https://api.anthropic.com/v1\",\n      \"enable_vision_input\": false,\n      \"http_connection_reuse_enabled\": true,\n      \"max_tokens\": 1024,\n      \"model\": \"claude-sonnet-5\",\n      \"temperature\": 0.2,\n      \"timeout_seconds\": 60,\n      \"tool_call_strategy\": \"native\"\n    },\n    \"cerebras\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"CEREBRAS_API_KEY\",\n      \"base_url\": \"https://api.cerebras.ai/v1\",\n      \"http_connection_reuse_enabled\": true,\n      \"mode\n…[truncated]"
+      }
+     ],
+     "observed": null,
+     "expected": "8",
+     "duration_ms": 3116,
+     "sandbox_id": "b43890d03c",
+     "decline": "no_checker",
+     "decline_text": "'brain.auto_fact_extraction.min_user_message_chars' is not a field of `config show` on this release"
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 67,
+    "quote": "`initial_confidence` | `0.3`",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "t4-08",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 67,
+    "quote": "`initial_confidence` | `0.3`",
+    "kind": "other",
+    "checker": "config_default",
+    "args": {
+     "key": "brain.auto_fact_extraction.initial_confidence",
+     "expected": "0.3"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-c8e192161d",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "'brain.auto_fact_extraction.initial_confidence' is not a field of `config show` on this release",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "init",
+        "--provider",
+        "echo"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Initialized config at $TMP/omhome/.openminion/agents.json (storage: $TMP/omdata/state/openminion.db)\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "show"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "{\n  \"action_policy\": {\n    \"affirmative_tokens\": [\n      \"yes\",\n      \"y\",\n      \"proceed\",\n      \"go\",\n      \"confirm\",\n      \"sure\",\n      \"affirmative\",\n      \"sounds good\"\n    ],\n    \"allow_read_only_without_prompt\": true,\n    \"default_action\": \"require_confirm\",\n    \"mode\": \"auto\",\n    \"negative_tokens\": [\n      \"no\",\n      \"n\",\n      \"cancel\",\n      \"stop\",\n      \"abort\",\n      \"not now\"\n    ],\n    \"rules\": []\n  },\n  \"agents\": {\n    \"openminion\": {\n      \"default_channel\": \"console\",\n      \"name\": \"openminion\",\n      \"provider\": \"echo\",\n      \"role\": \"\",\n      \"system_prompt\": \"\",\n      \"thinking\": \"\"\n    }\n  },\n  \"channel_authenticity\": {\n    \"allowed_algorithms\": [\n      \"hmac-sha256\"\n    ],\n    \"max_age_seconds\": 300,\n    \"mode\": \"warn\",\n    \"required_channels\": [],\n    \"secret_env_by_channel\": {},\n    \"trusted_channels\": [\n      \"console\"\n    ]\n  },\n  \"channel_policy\": {\n    \"dm_allowlist\": [],\n    \"dm_policy\": \"pairing\",\n    \"group_allowlist\": [],\n    \"group_policy\": \"disabled\",\n    \"paired_dm_senders\": []\n  },\n  \"channels\": {},\n  \"context\": {\n    \"identity_budget\": null\n  },\n  \"enabled_channels\": [\n    \"console\"\n  ],\n  \"enabled_plugins\": [\n    \"validate\"\n  ],\n  \"gateway\": {\n    \"api_turn_timeout_seconds\": 45,\n    \"brain_integration_mode\": \"contextctl_authoritative\",\n    \"host\": \"127.0.0.1\",\n    \"port\": 18789\n  },\n  \"identity\": {\n    \"bundle_root\": \"\",\n    \"db_path\": \"\",\n    \"root\": \"\"\n  },\n  \"providers\": {\n    \"anthropic\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"ANTHROPIC_API_KEY\",\n      \"api_version\": \"2023-06-01\",\n      \"base_url\": \"https://api.anthropic.com/v1\",\n      \"enable_vision_input\": false,\n      \"http_connection_reuse_enabled\": true,\n      \"max_tokens\": 1024,\n      \"model\": \"claude-sonnet-5\",\n      \"temperature\": 0.2,\n      \"timeout_seconds\": 60,\n      \"tool_call_strategy\": \"native\"\n    },\n    \"cerebras\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"CEREBRAS_API_KEY\",\n      \"base_url\": \"https://api.cerebras.ai/v1\",\n      \"http_connection_reuse_enabled\": true,\n      \"mode\n…[truncated]"
+      }
+     ],
+     "observed": null,
+     "expected": "0.3",
+     "duration_ms": 3132,
+     "sandbox_id": "3073723482",
+     "decline": "no_checker",
+     "decline_text": "'brain.auto_fact_extraction.initial_confidence' is not a field of `config show` on this release"
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 68,
+    "quote": "`timeout_seconds` | `20`",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "t4-09",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 68,
+    "quote": "`timeout_seconds` | `20`",
+    "kind": "other",
+    "checker": "config_default",
+    "args": {
+     "key": "brain.auto_fact_extraction.timeout_seconds",
+     "expected": "20"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-dd5a37b692",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "qualified",
+   "reason_text": "the sentence states 2 numbers; which one is the subject's value is not decidable",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 78,
+    "quote": "An `auto_fact_extraction` key under `agents.<id>` currently has no effect.",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "t4-10",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 78,
+    "quote": "An `auto_fact_extraction` key under `agents.<id>` currently has no effect.",
+    "kind": "other",
+    "checker": "roundtrip",
+    "args": {
+     "behaviour": "key_survives:brain.auto_fact_extraction"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-55959e1d10",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no probe value for 'brain.auto_fact_extraction' (absent from the export)",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "init",
+        "--provider",
+        "echo"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Initialized config at $TMP/omhome/.openminion/agents.json (storage: $TMP/omdata/state/openminion.db)\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "export",
+        "--out",
+        "before.yaml"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Exported config to $TMP/home/before.yaml without embedded secrets; env vars remain authoritative.\n"
+      }
+     ],
+     "observed": null,
+     "expected": "survives",
+     "duration_ms": 3124,
+     "sandbox_id": "b49001d6dc",
+     "decline": "no_checker",
+     "decline_text": "no probe value for 'brain.auto_fact_extraction' (absent from the export)"
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 82,
+    "quote": "With the default `reflect`\ntier, extraction uses `reflect_model`, then `decide_model`, then `act_model`",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "t4-11",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 93,
+    "quote": "It offers only the forced `submit_output` structured-output\ntool.",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "t4-12",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 107,
+    "quote": "A failed extraction emits `brain.auto_fact_extraction.skipped` with reason\n`extraction_failed`, and the turn continues.",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "t4-13",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 110,
+    "quote": "When you measure request counts or cost, account for this call on its\nown, or compare with `enabled` set to `false` as one changed setting.",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "guidance_or_opinion"
+   },
+   "claim_id": "t4-14",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "guidance_or_opinion",
+   "reason_text": "proposer: guidance or opinion, not a checkable fact",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 138,
+    "quote": "An October 29, 2026 measurement on `bffd935d5`",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "guidance_or_opinion"
+   },
+   "claim_id": "g09",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "guidance_or_opinion",
+   "reason_text": "proposer: guidance or opinion, not a checkable fact",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/turn-budgets.md",
+    "line": 161,
+    "quote": "The current recommendation is to retain the defaults above.",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "guidance_or_opinion"
+   },
+   "claim_id": "g10",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "guidance_or_opinion",
+   "reason_text": "proposer: guidance or opinion, not a checkable fact",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 94,
+    "quote": "selected by pressing\nEnter",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "g38",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 128,
+    "quote": "Ask requests\napproval for non-read effects. Workspace auto skips",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "g37",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 146,
+    "quote": "\"mode\": \"auto\",",
+    "kind": "other",
+    "checker": "config_default",
+    "args": {
+     "key": "action_policy.mode",
+     "expected": "auto"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-e9ade1f2f0",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "ungrounded_proposal",
+   "reason_text": "key '<the full key action_policy.mode>' is not in the quoted sentence",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 147,
+    "quote": "\"default_action\": \"require_confirm\"",
+    "kind": "default_value",
+    "checker": "config_default",
+    "args": {
+     "expected": "require_confirm",
+     "key": "action_policy.default_action"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "g13",
+   "proposer": "file",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed 'require_confirm'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "init",
+        "--provider",
+        "echo"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Initialized config at $TMP/omhome/.openminion/agents.json (storage: $TMP/omdata/state/openminion.db)\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "show"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "{\n  \"action_policy\": {\n    \"affirmative_tokens\": [\n      \"yes\",\n      \"y\",\n      \"proceed\",\n      \"go\",\n      \"confirm\",\n      \"sure\",\n      \"affirmative\",\n      \"sounds good\"\n    ],\n    \"allow_read_only_without_prompt\": true,\n    \"default_action\": \"require_confirm\",\n    \"mode\": \"auto\",\n    \"negative_tokens\": [\n      \"no\",\n      \"n\",\n      \"cancel\",\n      \"stop\",\n      \"abort\",\n      \"not now\"\n    ],\n    \"rules\": []\n  },\n  \"agents\": {\n    \"openminion\": {\n      \"default_channel\": \"console\",\n      \"name\": \"openminion\",\n      \"provider\": \"echo\",\n      \"role\": \"\",\n      \"system_prompt\": \"\",\n      \"thinking\": \"\"\n    }\n  },\n  \"channel_authenticity\": {\n    \"allowed_algorithms\": [\n      \"hmac-sha256\"\n    ],\n    \"max_age_seconds\": 300,\n    \"mode\": \"warn\",\n    \"required_channels\": [],\n    \"secret_env_by_channel\": {},\n    \"trusted_channels\": [\n      \"console\"\n    ]\n  },\n  \"channel_policy\": {\n    \"dm_allowlist\": [],\n    \"dm_policy\": \"pairing\",\n    \"group_allowlist\": [],\n    \"group_policy\": \"disabled\",\n    \"paired_dm_senders\": []\n  },\n  \"channels\": {},\n  \"context\": {\n    \"identity_budget\": null\n  },\n  \"enabled_channels\": [\n    \"console\"\n  ],\n  \"enabled_plugins\": [\n    \"validate\"\n  ],\n  \"gateway\": {\n    \"api_turn_timeout_seconds\": 45,\n    \"brain_integration_mode\": \"contextctl_authoritative\",\n    \"host\": \"127.0.0.1\",\n    \"port\": 18789\n  },\n  \"identity\": {\n    \"bundle_root\": \"\",\n    \"db_path\": \"\",\n    \"root\": \"\"\n  },\n  \"providers\": {\n    \"anthropic\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"ANTHROPIC_API_KEY\",\n      \"api_version\": \"2023-06-01\",\n      \"base_url\": \"https://api.anthropic.com/v1\",\n      \"enable_vision_input\": false,\n      \"http_connection_reuse_enabled\": true,\n      \"max_tokens\": 1024,\n      \"model\": \"claude-sonnet-5\",\n      \"temperature\": 0.2,\n      \"timeout_seconds\": 60,\n      \"tool_call_strategy\": \"native\"\n    },\n    \"cerebras\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"CEREBRAS_API_KEY\",\n      \"base_url\": \"https://api.cerebras.ai/v1\",\n      \"http_connection_reuse_enabled\": true,\n      \"mode\n…[truncated]"
+      }
+     ],
+     "observed": "require_confirm",
+     "expected": "require_confirm",
+     "duration_ms": 3125,
+     "sandbox_id": "790d2a591a",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 147,
+    "quote": "\"default_action\": \"require_confirm\",",
+    "kind": "other",
+    "checker": "config_default",
+    "args": {
+     "key": "action_policy.default_action",
+     "expected": "require_confirm"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-f1332823fc",
+   "proposer": "model",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed 'require_confirm'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "init",
+        "--provider",
+        "echo"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Initialized config at $TMP/omhome/.openminion/agents.json (storage: $TMP/omdata/state/openminion.db)\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "show"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "{\n  \"action_policy\": {\n    \"affirmative_tokens\": [\n      \"yes\",\n      \"y\",\n      \"proceed\",\n      \"go\",\n      \"confirm\",\n      \"sure\",\n      \"affirmative\",\n      \"sounds good\"\n    ],\n    \"allow_read_only_without_prompt\": true,\n    \"default_action\": \"require_confirm\",\n    \"mode\": \"auto\",\n    \"negative_tokens\": [\n      \"no\",\n      \"n\",\n      \"cancel\",\n      \"stop\",\n      \"abort\",\n      \"not now\"\n    ],\n    \"rules\": []\n  },\n  \"agents\": {\n    \"openminion\": {\n      \"default_channel\": \"console\",\n      \"name\": \"openminion\",\n      \"provider\": \"echo\",\n      \"role\": \"\",\n      \"system_prompt\": \"\",\n      \"thinking\": \"\"\n    }\n  },\n  \"channel_authenticity\": {\n    \"allowed_algorithms\": [\n      \"hmac-sha256\"\n    ],\n    \"max_age_seconds\": 300,\n    \"mode\": \"warn\",\n    \"required_channels\": [],\n    \"secret_env_by_channel\": {},\n    \"trusted_channels\": [\n      \"console\"\n    ]\n  },\n  \"channel_policy\": {\n    \"dm_allowlist\": [],\n    \"dm_policy\": \"pairing\",\n    \"group_allowlist\": [],\n    \"group_policy\": \"disabled\",\n    \"paired_dm_senders\": []\n  },\n  \"channels\": {},\n  \"context\": {\n    \"identity_budget\": null\n  },\n  \"enabled_channels\": [\n    \"console\"\n  ],\n  \"enabled_plugins\": [\n    \"validate\"\n  ],\n  \"gateway\": {\n    \"api_turn_timeout_seconds\": 45,\n    \"brain_integration_mode\": \"contextctl_authoritative\",\n    \"host\": \"127.0.0.1\",\n    \"port\": 18789\n  },\n  \"identity\": {\n    \"bundle_root\": \"\",\n    \"db_path\": \"\",\n    \"root\": \"\"\n  },\n  \"providers\": {\n    \"anthropic\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"ANTHROPIC_API_KEY\",\n      \"api_version\": \"2023-06-01\",\n      \"base_url\": \"https://api.anthropic.com/v1\",\n      \"enable_vision_input\": false,\n      \"http_connection_reuse_enabled\": true,\n      \"max_tokens\": 1024,\n      \"model\": \"claude-sonnet-5\",\n      \"temperature\": 0.2,\n      \"timeout_seconds\": 60,\n      \"tool_call_strategy\": \"native\"\n    },\n    \"cerebras\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"CEREBRAS_API_KEY\",\n      \"base_url\": \"https://api.cerebras.ai/v1\",\n      \"http_connection_reuse_enabled\": true,\n      \"mode\n…[truncated]"
+      }
+     ],
+     "observed": "require_confirm",
+     "expected": "require_confirm",
+     "duration_ms": 3128,
+     "sandbox_id": "43b02b2613",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 148,
+    "quote": "\"allow_read_only_without_prompt\": true",
+    "kind": "other",
+    "checker": "config_default",
+    "args": {
+     "key": "action_policy.allow_read_only_without_prompt",
+     "expected": "true"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-f0d7f421f8",
+   "proposer": "model",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed 'true'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "init",
+        "--provider",
+        "echo"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Initialized config at $TMP/omhome/.openminion/agents.json (storage: $TMP/omdata/state/openminion.db)\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "show"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "{\n  \"action_policy\": {\n    \"affirmative_tokens\": [\n      \"yes\",\n      \"y\",\n      \"proceed\",\n      \"go\",\n      \"confirm\",\n      \"sure\",\n      \"affirmative\",\n      \"sounds good\"\n    ],\n    \"allow_read_only_without_prompt\": true,\n    \"default_action\": \"require_confirm\",\n    \"mode\": \"auto\",\n    \"negative_tokens\": [\n      \"no\",\n      \"n\",\n      \"cancel\",\n      \"stop\",\n      \"abort\",\n      \"not now\"\n    ],\n    \"rules\": []\n  },\n  \"agents\": {\n    \"openminion\": {\n      \"default_channel\": \"console\",\n      \"name\": \"openminion\",\n      \"provider\": \"echo\",\n      \"role\": \"\",\n      \"system_prompt\": \"\",\n      \"thinking\": \"\"\n    }\n  },\n  \"channel_authenticity\": {\n    \"allowed_algorithms\": [\n      \"hmac-sha256\"\n    ],\n    \"max_age_seconds\": 300,\n    \"mode\": \"warn\",\n    \"required_channels\": [],\n    \"secret_env_by_channel\": {},\n    \"trusted_channels\": [\n      \"console\"\n    ]\n  },\n  \"channel_policy\": {\n    \"dm_allowlist\": [],\n    \"dm_policy\": \"pairing\",\n    \"group_allowlist\": [],\n    \"group_policy\": \"disabled\",\n    \"paired_dm_senders\": []\n  },\n  \"channels\": {},\n  \"context\": {\n    \"identity_budget\": null\n  },\n  \"enabled_channels\": [\n    \"console\"\n  ],\n  \"enabled_plugins\": [\n    \"validate\"\n  ],\n  \"gateway\": {\n    \"api_turn_timeout_seconds\": 45,\n    \"brain_integration_mode\": \"contextctl_authoritative\",\n    \"host\": \"127.0.0.1\",\n    \"port\": 18789\n  },\n  \"identity\": {\n    \"bundle_root\": \"\",\n    \"db_path\": \"\",\n    \"root\": \"\"\n  },\n  \"providers\": {\n    \"anthropic\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"ANTHROPIC_API_KEY\",\n      \"api_version\": \"2023-06-01\",\n      \"base_url\": \"https://api.anthropic.com/v1\",\n      \"enable_vision_input\": false,\n      \"http_connection_reuse_enabled\": true,\n      \"max_tokens\": 1024,\n      \"model\": \"claude-sonnet-5\",\n      \"temperature\": 0.2,\n      \"timeout_seconds\": 60,\n      \"tool_call_strategy\": \"native\"\n    },\n    \"cerebras\": {\n      \"api_key\": \"\",\n      \"api_key_env\": \"CEREBRAS_API_KEY\",\n      \"base_url\": \"https://api.cerebras.ai/v1\",\n      \"http_connection_reuse_enabled\": true,\n      \"mode\n…[truncated]"
+      }
+     ],
+     "observed": "true",
+     "expected": "true",
+     "duration_ms": 3119,
+     "sandbox_id": "4bc5044a34",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 226,
+    "quote": "OpenAI, Anthropic,\nOpenRouter, MiniMax, and local Ollama appear first",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "g14",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 236,
+    "quote": "`openminion config init --provider echo`",
+    "kind": "cli_flag",
+    "checker": "cli_accepts",
+    "args": {
+     "command": "openminion config init",
+     "flag": "--provider"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "g15",
+   "proposer": "file",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed 'exit 0, flag present'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "init",
+        "--help"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "usage: openminion config init [-h] [--force]\n                              [--provider {echo,openai,anthropic,claude,openrouter,cerebras,groq,ollama,cortensor}]\n                              [--storage-location {config,home}]\n                              [--storage-path STORAGE_PATH]\n\noptions:\n  -h, --help            show this help message and exit\n  --force               Overwrite config if it exists\n  --provider {echo,openai,anthropic,claude,openrouter,cerebras,groq,ollama,cortensor}\n                        Default agent provider for new config\n  --storage-location {config,home}\n                        Storage path strategy when creating config: `config`\n                        uses <data-root>/state/openminion.db (default:\n                        <OPENMINION_HOME>/.openminion), `home` uses\n                        ~/.openminion/state/openminion.db\n  --storage-path STORAGE_PATH\n                        Explicit storage DB path override (takes precedence\n                        over --storage-location)\n"
+      }
+     ],
+     "observed": "exit 0, flag present",
+     "expected": "exit 0, flag present",
+     "duration_ms": 290,
+     "sandbox_id": "1d73f4c80c",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 262,
+    "quote": "OpenAI setup reads\n`OPENAI_API_KEY`",
+    "kind": "provider_fact",
+    "checker": "provider_field",
+    "args": {
+     "expected": "OPENAI_API_KEY",
+     "field": "credential_env",
+     "provider_id": "openai"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "g19",
+   "proposer": "file",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed 'OPENAI_API_KEY'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "setup",
+        "--list-providers",
+        "--json"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "{\n  \"providers\": [\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://api.openai.com/v1\",\n      \"credential_env\": \"OPENAI_API_KEY\",\n      \"id\": \"openai\",\n      \"label\": \"OpenAI\",\n      \"recommended_models\": [\n        \"gpt-4.1-mini\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"anthropic-messages\",\n      \"base_url\": \"https://api.anthropic.com/v1\",\n      \"credential_env\": \"ANTHROPIC_API_KEY\",\n      \"id\": \"anthropic\",\n      \"label\": \"Anthropic\",\n      \"recommended_models\": [\n        \"claude-sonnet-5\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://openrouter.ai/api/v1\",\n      \"credential_env\": \"OPENROUTER_API_KEY\",\n      \"id\": \"openrouter\",\n      \"label\": \"OpenRouter\",\n      \"recommended_models\": [\n        \"openai/gpt-4.1-mini\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"ollama-local-chat\",\n      \"base_url\": \"http://127.0.0.1:11434\",\n      \"credential_env\": null,\n      \"id\": \"ollama\",\n      \"label\": \"Ollama\",\n      \"recommended_models\": [\n        \"llama3.1\"\n      ],\n      \"requires_credential\": false\n    },\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://api.cerebras.ai/v1\",\n      \"credential_env\": \"CEREBRAS_API_KEY\",\n      \"id\": \"cerebras\",\n      \"label\": \"Cerebras\",\n      \"recommended_models\": [\n        \"gpt-oss-120b\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://api.groq.com/openai/v1\",\n      \"credential_env\": \"GROQ_API_KEY\",\n      \"id\": \"groq\",\n      \"label\": \"Groq\",\n      \"recommended_models\": [\n        \"llama-3.3-70b-versatile\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://api.cortensor.app/v1\",\n      \"credential_env\": \"CORTENSOR_API_KEY\",\n      \"id\": \"cortensor-portal\",\n      \"label\": \"Cortensor Portal\",\n      \"recommended_models\": [\n        \"oss-20b\"\n    \n…[truncated]"
+      }
+     ],
+     "observed": "OPENAI_API_KEY",
+     "expected": "OPENAI_API_KEY",
+     "duration_ms": 438,
+     "sandbox_id": "3accf2736f",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 262,
+    "quote": "OpenAI setup reads `OPENAI_API_KEY`",
+    "kind": "other",
+    "checker": "provider_field",
+    "args": {
+     "provider_id": "openai",
+     "field": "credential_env",
+     "expected": "OPENAI_API_KEY"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-0cdfb9498a",
+   "proposer": "model",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed 'OPENAI_API_KEY'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "setup",
+        "--list-providers",
+        "--json"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "{\n  \"providers\": [\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://api.openai.com/v1\",\n      \"credential_env\": \"OPENAI_API_KEY\",\n      \"id\": \"openai\",\n      \"label\": \"OpenAI\",\n      \"recommended_models\": [\n        \"gpt-4.1-mini\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"anthropic-messages\",\n      \"base_url\": \"https://api.anthropic.com/v1\",\n      \"credential_env\": \"ANTHROPIC_API_KEY\",\n      \"id\": \"anthropic\",\n      \"label\": \"Anthropic\",\n      \"recommended_models\": [\n        \"claude-sonnet-5\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://openrouter.ai/api/v1\",\n      \"credential_env\": \"OPENROUTER_API_KEY\",\n      \"id\": \"openrouter\",\n      \"label\": \"OpenRouter\",\n      \"recommended_models\": [\n        \"openai/gpt-4.1-mini\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"ollama-local-chat\",\n      \"base_url\": \"http://127.0.0.1:11434\",\n      \"credential_env\": null,\n      \"id\": \"ollama\",\n      \"label\": \"Ollama\",\n      \"recommended_models\": [\n        \"llama3.1\"\n      ],\n      \"requires_credential\": false\n    },\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://api.cerebras.ai/v1\",\n      \"credential_env\": \"CEREBRAS_API_KEY\",\n      \"id\": \"cerebras\",\n      \"label\": \"Cerebras\",\n      \"recommended_models\": [\n        \"gpt-oss-120b\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://api.groq.com/openai/v1\",\n      \"credential_env\": \"GROQ_API_KEY\",\n      \"id\": \"groq\",\n      \"label\": \"Groq\",\n      \"recommended_models\": [\n        \"llama-3.3-70b-versatile\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://api.cortensor.app/v1\",\n      \"credential_env\": \"CORTENSOR_API_KEY\",\n      \"id\": \"cortensor-portal\",\n      \"label\": \"Cortensor Portal\",\n      \"recommended_models\": [\n        \"oss-20b\"\n    \n…[truncated]"
+      }
+     ],
+     "observed": "OPENAI_API_KEY",
+     "expected": "OPENAI_API_KEY",
+     "duration_ms": 441,
+     "sandbox_id": "588d8ad5ee",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 263,
+    "quote": "`MINIMAX_API_KEY`",
+    "kind": "provider_fact",
+    "checker": "provider_field",
+    "args": {
+     "expected": "MINIMAX_API_KEY",
+     "field": "credential_env",
+     "provider_id": "minimax"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "g18",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "ungrounded_proposal",
+   "reason_text": "provider_id 'minimax' is not in the quoted sentence",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 263,
+    "quote": "MiniMax setup reads `MINIMAX_API_KEY` while using the existing OpenAI-compatible adapter",
+    "kind": "other",
+    "checker": "provider_field",
+    "args": {
+     "provider_id": "minimax",
+     "field": "credential_env",
+     "expected": "MINIMAX_API_KEY"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-b38b93d705",
+   "proposer": "model",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed 'MINIMAX_API_KEY'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "setup",
+        "--list-providers",
+        "--json"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "{\n  \"providers\": [\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://api.openai.com/v1\",\n      \"credential_env\": \"OPENAI_API_KEY\",\n      \"id\": \"openai\",\n      \"label\": \"OpenAI\",\n      \"recommended_models\": [\n        \"gpt-4.1-mini\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"anthropic-messages\",\n      \"base_url\": \"https://api.anthropic.com/v1\",\n      \"credential_env\": \"ANTHROPIC_API_KEY\",\n      \"id\": \"anthropic\",\n      \"label\": \"Anthropic\",\n      \"recommended_models\": [\n        \"claude-sonnet-5\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://openrouter.ai/api/v1\",\n      \"credential_env\": \"OPENROUTER_API_KEY\",\n      \"id\": \"openrouter\",\n      \"label\": \"OpenRouter\",\n      \"recommended_models\": [\n        \"openai/gpt-4.1-mini\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"ollama-local-chat\",\n      \"base_url\": \"http://127.0.0.1:11434\",\n      \"credential_env\": null,\n      \"id\": \"ollama\",\n      \"label\": \"Ollama\",\n      \"recommended_models\": [\n        \"llama3.1\"\n      ],\n      \"requires_credential\": false\n    },\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://api.cerebras.ai/v1\",\n      \"credential_env\": \"CEREBRAS_API_KEY\",\n      \"id\": \"cerebras\",\n      \"label\": \"Cerebras\",\n      \"recommended_models\": [\n        \"gpt-oss-120b\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://api.groq.com/openai/v1\",\n      \"credential_env\": \"GROQ_API_KEY\",\n      \"id\": \"groq\",\n      \"label\": \"Groq\",\n      \"recommended_models\": [\n        \"llama-3.3-70b-versatile\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://api.cortensor.app/v1\",\n      \"credential_env\": \"CORTENSOR_API_KEY\",\n      \"id\": \"cortensor-portal\",\n      \"label\": \"Cortensor Portal\",\n      \"recommended_models\": [\n        \"oss-20b\"\n    \n…[truncated]"
+      }
+     ],
+     "observed": "MINIMAX_API_KEY",
+     "expected": "MINIMAX_API_KEY",
+     "duration_ms": 433,
+     "sandbox_id": "c6cbdad8e7",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 282,
+    "quote": "default base URL, and ordered recommended\nmodels",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "g21",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 287,
+    "quote": "OpenMinion defaults its existing provider timeout to 480 seconds",
+    "kind": "other",
+    "checker": "config_default",
+    "args": {
+     "key": "providers.cortensor-portal.timeout_seconds",
+     "expected": "480"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-f6c9ab21c2",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "ungrounded_proposal",
+   "reason_text": "key 'timeout_seconds' is not in the quoted sentence",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 315,
+    "quote": "The local `ollama` preset needs no credential",
+    "kind": "provider_fact",
+    "checker": "provider_field",
+    "args": {
+     "expected": "false",
+     "field": "requires_credential",
+     "provider_id": "ollama"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "g24",
+   "proposer": "file",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed 'false'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "setup",
+        "--list-providers",
+        "--json"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "{\n  \"providers\": [\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://api.openai.com/v1\",\n      \"credential_env\": \"OPENAI_API_KEY\",\n      \"id\": \"openai\",\n      \"label\": \"OpenAI\",\n      \"recommended_models\": [\n        \"gpt-4.1-mini\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"anthropic-messages\",\n      \"base_url\": \"https://api.anthropic.com/v1\",\n      \"credential_env\": \"ANTHROPIC_API_KEY\",\n      \"id\": \"anthropic\",\n      \"label\": \"Anthropic\",\n      \"recommended_models\": [\n        \"claude-sonnet-5\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://openrouter.ai/api/v1\",\n      \"credential_env\": \"OPENROUTER_API_KEY\",\n      \"id\": \"openrouter\",\n      \"label\": \"OpenRouter\",\n      \"recommended_models\": [\n        \"openai/gpt-4.1-mini\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"ollama-local-chat\",\n      \"base_url\": \"http://127.0.0.1:11434\",\n      \"credential_env\": null,\n      \"id\": \"ollama\",\n      \"label\": \"Ollama\",\n      \"recommended_models\": [\n        \"llama3.1\"\n      ],\n      \"requires_credential\": false\n    },\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://api.cerebras.ai/v1\",\n      \"credential_env\": \"CEREBRAS_API_KEY\",\n      \"id\": \"cerebras\",\n      \"label\": \"Cerebras\",\n      \"recommended_models\": [\n        \"gpt-oss-120b\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://api.groq.com/openai/v1\",\n      \"credential_env\": \"GROQ_API_KEY\",\n      \"id\": \"groq\",\n      \"label\": \"Groq\",\n      \"recommended_models\": [\n        \"llama-3.3-70b-versatile\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://api.cortensor.app/v1\",\n      \"credential_env\": \"CORTENSOR_API_KEY\",\n      \"id\": \"cortensor-portal\",\n      \"label\": \"Cortensor Portal\",\n      \"recommended_models\": [\n        \"oss-20b\"\n    \n…[truncated]"
+      }
+     ],
+     "observed": "false",
+     "expected": "false",
+     "duration_ms": 455,
+     "sandbox_id": "0e8a72c711",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 315,
+    "quote": "The local `ollama` preset needs no credential and defaults to the local Ollama endpoint",
+    "kind": "other",
+    "checker": "provider_field",
+    "args": {
+     "provider_id": "ollama",
+     "field": "requires_credential",
+     "expected": "false"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-5bdf0e0955",
+   "proposer": "model",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed 'false'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "setup",
+        "--list-providers",
+        "--json"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "{\n  \"providers\": [\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://api.openai.com/v1\",\n      \"credential_env\": \"OPENAI_API_KEY\",\n      \"id\": \"openai\",\n      \"label\": \"OpenAI\",\n      \"recommended_models\": [\n        \"gpt-4.1-mini\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"anthropic-messages\",\n      \"base_url\": \"https://api.anthropic.com/v1\",\n      \"credential_env\": \"ANTHROPIC_API_KEY\",\n      \"id\": \"anthropic\",\n      \"label\": \"Anthropic\",\n      \"recommended_models\": [\n        \"claude-sonnet-5\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://openrouter.ai/api/v1\",\n      \"credential_env\": \"OPENROUTER_API_KEY\",\n      \"id\": \"openrouter\",\n      \"label\": \"OpenRouter\",\n      \"recommended_models\": [\n        \"openai/gpt-4.1-mini\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"ollama-local-chat\",\n      \"base_url\": \"http://127.0.0.1:11434\",\n      \"credential_env\": null,\n      \"id\": \"ollama\",\n      \"label\": \"Ollama\",\n      \"recommended_models\": [\n        \"llama3.1\"\n      ],\n      \"requires_credential\": false\n    },\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://api.cerebras.ai/v1\",\n      \"credential_env\": \"CEREBRAS_API_KEY\",\n      \"id\": \"cerebras\",\n      \"label\": \"Cerebras\",\n      \"recommended_models\": [\n        \"gpt-oss-120b\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://api.groq.com/openai/v1\",\n      \"credential_env\": \"GROQ_API_KEY\",\n      \"id\": \"groq\",\n      \"label\": \"Groq\",\n      \"recommended_models\": [\n        \"llama-3.3-70b-versatile\"\n      ],\n      \"requires_credential\": true\n    },\n    {\n      \"api_format\": \"openai-compatible\",\n      \"base_url\": \"https://api.cortensor.app/v1\",\n      \"credential_env\": \"CORTENSOR_API_KEY\",\n      \"id\": \"cortensor-portal\",\n      \"label\": \"Cortensor Portal\",\n      \"recommended_models\": [\n        \"oss-20b\"\n    \n…[truncated]"
+      }
+     ],
+     "observed": "false",
+     "expected": "false",
+     "duration_ms": 442,
+     "sandbox_id": "b27094d753",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 337,
+    "quote": "export it without embedded secrets and import it on",
+    "kind": "roundtrip_behaviour",
+    "checker": "roundtrip",
+    "args": {
+     "behaviour": "credentials_excluded"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "g28",
+   "proposer": "file",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed 'excluded'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "import",
+        "canary.yaml"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Imported config from $TMP/home/canary.yaml to $TMP/omhome/.openminion/agents.json (merged). Provider env vars still override stored values.\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "export",
+        "--out",
+        "plain.yaml"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Exported config to $TMP/home/plain.yaml without embedded secrets; env vars remain authoritative.\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "export",
+        "--out",
+        "full.yaml",
+        "--include-secrets"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Exported config to $TMP/home/full.yaml (including secrets).\n"
+      }
+     ],
+     "observed": "excluded",
+     "expected": "excluded",
+     "duration_ms": 8885,
+     "sandbox_id": "5a5eb8606f",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 341,
+    "quote": "openminion config export --out openminion-config.yaml",
+    "kind": "cli_flag",
+    "checker": "cli_accepts",
+    "args": {
+     "command": "openminion config export",
+     "flag": "--out"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "g25",
+   "proposer": "file",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed 'exit 0, flag present'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "export",
+        "--help"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "usage: openminion config export [-h] [--out OUTPUT] [--include-secrets]\n\noptions:\n  -h, --help            show this help message and exit\n  --out OUTPUT, --output OUTPUT\n                        Output file path (default: stdout)\n  --include-secrets     Include config-stored secrets in the exported file\n"
+      }
+     ],
+     "observed": "exit 0, flag present",
+     "expected": "exit 0, flag present",
+     "duration_ms": 294,
+     "sandbox_id": "7f219604b8",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 346,
+    "quote": "Imported values replace matching fields while unrelated settings in an existing target config are preserved.",
+    "kind": "other",
+    "checker": "roundtrip",
+    "args": {
+     "behaviour": "config export then config import merges: imported values replace matching fields, unrelated settings in an existing target config are preserved"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-356ff3f26a",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "ungrounded_proposal",
+   "reason_text": "args do not validate: ('behaviour',) Value error, unknown behaviour 'config export then config import merges: imported values replace matching fields, unrelated settings in an existing target config are preserved'",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 354,
+    "quote": "Add `--force` only when the imported file should replace, rather than merge",
+    "kind": "roundtrip_behaviour",
+    "checker": "roundtrip",
+    "args": {
+     "behaviour": "force_replaces"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "g26",
+   "proposer": "file",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed 'replaced'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "export",
+        "--out",
+        "base.yaml"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Exported config to $TMP/home/base.yaml without embedded secrets; env vars remain authoritative.\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "import",
+        "seed.yaml"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Imported config from $TMP/home/seed.yaml to $TMP/omhome/.openminion/agents.json (merged). Provider env vars still override stored values.\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "export",
+        "--out",
+        "before.yaml"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Exported config to $TMP/home/before.yaml without embedded secrets; env vars remain authoritative.\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "import",
+        "--force",
+        "partial.yaml"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Imported config from $TMP/home/partial.yaml to $TMP/omhome/.openminion/agents.json (replaced). Provider env vars still override stored values.\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "export",
+        "--out",
+        "after.yaml"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Exported config to $TMP/home/after.yaml without embedded secrets; env vars remain authoritative.\n"
+      }
+     ],
+     "observed": "replaced",
+     "expected": "replaced",
+     "duration_ms": 44440,
+     "sandbox_id": "9193a478b2",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 354,
+    "quote": "Add `--force` only when the imported file should replace, rather than merge with, an existing config.",
+    "kind": "other",
+    "checker": "roundtrip",
+    "args": {
+     "behaviour": "config import --force replaces the existing config instead of merging with it"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-61c7df4eab",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "ungrounded_proposal",
+   "reason_text": "args do not validate: ('behaviour',) Value error, unknown behaviour 'config import --force replaces the existing config instead of merging with it'",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 355,
+    "quote": "Credentials are not included in a normal export",
+    "kind": "roundtrip_behaviour",
+    "checker": "roundtrip",
+    "args": {
+     "behaviour": "credentials_excluded"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "g27",
+   "proposer": "file",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed 'excluded'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "import",
+        "canary.yaml"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Imported config from $TMP/home/canary.yaml to $TMP/omhome/.openminion/agents.json (merged). Provider env vars still override stored values.\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "export",
+        "--out",
+        "plain.yaml"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Exported config to $TMP/home/plain.yaml without embedded secrets; env vars remain authoritative.\n"
+      },
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "config",
+        "export",
+        "--out",
+        "full.yaml",
+        "--include-secrets"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "Exported config to $TMP/home/full.yaml (including secrets).\n"
+      }
+     ],
+     "observed": "excluded",
+     "expected": "excluded",
+     "duration_ms": 9366,
+     "sandbox_id": "d55bdd3f77",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 355,
+    "quote": "Credentials are not included in a normal export, so set the referenced provider environment variables on the destination machine.",
+    "kind": "other",
+    "checker": "roundtrip",
+    "args": {
+     "behaviour": "a normal config export omits credential values"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-288a51f865",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "ungrounded_proposal",
+   "reason_text": "args do not validate: ('behaviour',) Value error, unknown behaviour 'a normal config export omits credential values'",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 357,
+    "quote": "Token limits, context budgets and credential environment-variable names remain in the export; credential values, including authentication headers, do not.",
+    "kind": "other",
+    "checker": "roundtrip",
+    "args": {
+     "behaviour": "config export retains token limits, context budgets and credential environment-variable names, but not credential values or authentication headers"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-bf5c2bde8c",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "ungrounded_proposal",
+   "reason_text": "args do not validate: ('behaviour',) Value error, unknown behaviour 'config export retains token limits, context budgets and credential environment-variable names, but not credential values or authentication headers'",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 367,
+    "quote": "`expected_content_sha256` (pass `content_sha256` from the read directly)",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "g29",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 368,
+    "quote": "A mismatch returns\n`PRECONDITION_FAILED` before truncation.",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "g30",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 369,
+    "quote": "Conditional append is rejected.",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "g31",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 382,
+    "quote": "rejects a start beyond EOF",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "g32",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 383,
+    "quote": "`file.mkdir` creates one directory, and\ncreates missing parents only when `parents` is set",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "gs-01",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 384,
+    "quote": "`file.copy` copies one file's\ncontents to a new path and refuses an existing destination unless `overwrite` is set",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "gs-02",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 386,
+    "quote": "Both resolve through the\nshared path policy before the backend, so a symlinked source is followed to its\ntarget",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "gs-03",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 388,
+    "quote": "neither tool adds a separate symlink policy.",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "gs-04",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 389,
+    "quote": "`file.trash` uses the native trash facility through Send2Trash and never substitutes\npermanent deletion.",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "gs-05",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 391,
+    "quote": "Windows and Linux recovery still\nrequire platform-specific qualification.",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "roadmap"
+   },
+   "claim_id": "g39",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "roadmap",
+   "reason_text": "proposer: a roadmap statement, not a fact about this release",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 399,
+    "quote": "  --provider minimax \\",
+    "kind": "other",
+    "checker": "provider_field",
+    "args": {
+     "provider_id": "minimax",
+     "field": "recommended_models",
+     "expected": "MiniMax-M2.7"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-35a58f3b89",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "ungrounded_proposal",
+   "reason_text": "expected 'MiniMax-M2.7' is not in the quoted sentence",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 430,
+    "quote": "  --provider qwen-dashscope \\",
+    "kind": "other",
+    "checker": "provider_field",
+    "args": {
+     "provider_id": "qwen-dashscope",
+     "field": "recommended_models",
+     "expected": "qwen3.7-plus"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-2bec2421f0",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "ungrounded_proposal",
+   "reason_text": "expected 'qwen3.7-plus' is not in the quoted sentence",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 431,
+    "quote": "--model qwen3.7-plus",
+    "kind": "cli_flag",
+    "checker": "cli_accepts",
+    "args": {
+     "command": "openminion setup",
+     "flag": "--model"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "g33",
+   "proposer": "file",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed 'exit 0, flag present'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "setup",
+        "--help"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "usage: openminion setup [-h] [--no-chat] [--agent AGENT] [--provider PROVIDER]\n                        [--list-providers] [--json] [--model MODEL]\n                        [--add-model] [--connection CONNECTION]\n                        [--base-url BASE_URL]\n                        [--api-format {openai-compatible,anthropic-compatible}]\n                        [--check-provider] [--supports-images]\n                        [--image-mode {native,separate,off}]\n                        [--image-reader-connection IMAGE_READER_CONNECTION]\n                        [--image-reader-model IMAGE_READER_MODEL]\n                        [--image-purpose {describe,text}]\n\noptions:\n  -h, --help            show this help message and exit\n  --no-chat, --no-focus\n                        Configure and validate only; do not launch the\n                        interactive CLI afterward\n  --agent AGENT         Agent id to configure for the first interactive\n                        session\n  --provider PROVIDER   Non-interactive provider preset id, for example openai\n                        or minimax\n  --list-providers      List setup provider presets and API formats without\n                        making network requests\n  --json                Print machine-readable output\n  --model MODEL         Non-interactive model id or interactive default model\n                        override\n  --add-model           Add the selected model to an agent without changing\n                        its default\n  --connection CONNECTION\n                        Connection id used by /model (defaults to the provider\n                        preset id)\n  --base-url BASE_URL   Base URL for custom provider presets that require one\n  --api-format {openai-compatible,anthropic-compatible}\n                        Validate the API format of a matching custom provider\n                        preset\n  --check-provider      Authorize one bounded provider validation request\n                        after setup\n  --supports-images     Declare image support for\n…[truncated]"
+      }
+     ],
+     "observed": "exit 0, flag present",
+     "expected": "exit 0, flag present",
+     "duration_ms": 452,
+     "sandbox_id": "a278eb5f85",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 457,
+    "quote": "both require an explicit API format, base URL,\nand model ID",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "g36",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/getting-started.md",
+    "line": 470,
+    "quote": "\"provider\": \"minimax\"",
+    "kind": "other",
+    "checker": "provider_field",
+    "args": {
+     "provider_id": "minimax",
+     "field": "id",
+     "expected": "minimax"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-8a6f8d23ff",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "qualified",
+   "reason_text": "the sentence is inside a code example, not a statement of a default",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 26,
+    "quote": "the default invocation launches the sole interactive terminal renderer on a TTY",
+    "kind": "other",
+    "checker": "roundtrip",
+    "args": {
+     "behaviour": "running `openminion` with a TTY stdin/stdout mounts the interactive terminal renderer"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-f7fe2fdcea",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "ungrounded_proposal",
+   "reason_text": "args do not validate: ('behaviour',) Value error, unknown behaviour 'running `openminion` with a TTY stdin/stdout mounts the interactive terminal renderer'",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 27,
+    "quote": "piped input executes one request without mounting an interactive renderer",
+    "kind": "other",
+    "checker": "roundtrip",
+    "args": {
+     "behaviour": "piping input into `openminion` executes a single request and does not mount the interactive renderer"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-f007041554",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "ungrounded_proposal",
+   "reason_text": "args do not validate: ('behaviour',) Value error, unknown behaviour 'piping input into `openminion` executes a single request and does not mount the interactive renderer'",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 28,
+    "quote": "legacy `focus`, `chat`, `tui`, and `dashboard` command names are retired and rejected",
+    "kind": "other",
+    "checker": "roundtrip",
+    "args": {
+     "behaviour": "invoking `openminion focus`, `openminion chat`, `openminion tui`, or `openminion dashboard` fails with a rejection error"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-7acf266f79",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "ungrounded_proposal",
+   "reason_text": "args do not validate: ('behaviour',) Value error, unknown behaviour 'invoking `openminion focus`, `openminion chat`, `openminion tui`, or `openminion dashboard` fails with a rejection error'",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 29,
+    "quote": "startup creates a fresh session unless `--session <id>` is provided",
+    "kind": "other",
+    "checker": "roundtrip",
+    "args": {
+     "behaviour": "starting the CLI without `--session` yields a new session id, while passing `--session <id>` resumes that id"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-dcc19d93a0",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "ungrounded_proposal",
+   "reason_text": "args do not validate: ('behaviour',) Value error, unknown behaviour 'starting the CLI without `--session` yields a new session id, while passing `--session <id>` resumes that id'",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 30,
+    "quote": "`openminion room` creates and manages local human-agent room sessions",
+    "kind": "other",
+    "checker": "roundtrip",
+    "args": {
+     "behaviour": "running `openminion room` creates a room session and returns a room ID usable with `--session`"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "m-8794621bcc",
+   "proposer": "model",
+   "verdict": "UNCHECKABLE",
+   "reason": "ungrounded_proposal",
+   "reason_text": "args do not validate: ('behaviour',) Value error, unknown behaviour 'running `openminion room` creates a room session and returns a room ID usable with `--session`'",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 39,
+    "quote": "`from openminion import Agent, ProviderError, tool`",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "g41",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 40,
+    "quote": "`from openminion.api import APIRuntime, Agent, RuntimeTurnHandle, TurnChunk, TurnResponse`",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "g42",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 53,
+    "quote": "`AgentRunResult.session_id`",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "g47",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 76,
+    "quote": "`timeout_seconds`, `approval_callback`, and `cancel_event`",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "g46",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 91,
+    "quote": "`llm_usage_coverage`",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "g48",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 109,
+    "quote": "Which `@tool` functions get a confirmation depends on how they are declared.",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "rs-01",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 112,
+    "quote": "a bare `@tool` is a local write with unknown reversibility, so it is\n  confirmed before it runs",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "rs-02",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 114,
+    "quote": "`@tool(min_scope=\"READ_ONLY\", idempotent=True)` is a read with no side\n  effects and runs without confirmation",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "rs-03",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 117,
+    "quote": "`idempotent=True` alone still leaves a write, which is confirmed",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "rs-04",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 118,
+    "quote": "`dangerous=True` is destructive and irreversible, and requires confirmation",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "rs-05",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 120,
+    "quote": "`tags` and `capabilities` do not declare risk.",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "rs-06",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 122,
+    "quote": "The docstring of `openminion.tool` lists the full mapping.",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "rs-07",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 148,
+    "quote": "`openminion.api.dispatch_request`",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "g43",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 160,
+    "quote": "`telemetryctl`",
+    "kind": "cli_flag",
+    "checker": "cli_accepts",
+    "args": {
+     "command": "telemetryctl"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "g45",
+   "proposer": "file",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed 'exit 0'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "telemetryctl",
+        "--help"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "usage: telemetryctl [-h] [--home-root HOME_ROOT] [--data-root DATA_ROOT]\n                    {storage,summary,catalog,doctor,debug,trace,invocation,retention,report}\n                    ...\n\nopenminion-telemetry standalone CLI\n\npositional arguments:\n  {storage,summary,catalog,doctor,debug,trace,invocation,retention,report}\n    storage             Storage maintenance commands\n                        (backup/restore/export/import/verify/status)\n    summary             Print per-module operation and counter aggregates for\n                        a session.\n    catalog             Print registered telemetry event types and OTel export\n                        dispositions.\n    doctor              Check telemetry database, trace root, and exporter\n                        configuration.\n    debug               Print the shared telemetry debug report.\n    trace               Inspect local LLM trace artifacts.\n    invocation          Inspect durable invocation telemetry.\n    retention           Build advisory read-only retention plans.\n    report              Build structural telemetry reports.\n\noptions:\n  -h, --help            show this help message and exit\n  --home-root HOME_ROOT\n                        OpenMinion Home for generated state (anchors\n                        .openminion/).\n  --data-root DATA_ROOT\n                        Centralized data root for module outputs (overrides\n                        OPENMINION_DATA_ROOT). Enforced under data_root unless\n                        OPENMINION_DATA_ROOT_ENFORCEMENT=soft.\n"
+      }
+     ],
+     "observed": "exit 0",
+     "expected": "exit 0",
+     "duration_ms": 517,
+     "sandbox_id": "646e6aa4f9",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 169,
+    "quote": "`sessctl`",
+    "kind": "cli_flag",
+    "checker": "cli_accepts",
+    "args": {
+     "command": "sessctl"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "g44",
+   "proposer": "file",
+   "verdict": "INVALID",
+   "reason": "mismatch_reproduced",
+   "reason_text": "expected 'exit 0', observed \"exit 1: ModuleNotFoundError: No module named 'web3'\" in two fresh home roots of the sandbox venv",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "sessctl",
+        "--help"
+       ],
+       "exit_code": 1,
+       "stdout_excerpt": "Traceback (most recent call last):\n  File \"$VENV/bin/sessctl\", line 4, in <module>\n    from openminion.modules.session.cli import main\n  File \"$VENV/lib/python3.12/site-packages/openminion/modules/session/cli.py\", line 32, in <module>\n    from openminion.tools.blockchain.preparations import purge_blockchain_session_records\n  File \"$VENV/lib/python3.12/site-packages/openminion/tools/blockchain/__init__.py\", line 1, in <module>\n    from .registrar import REGISTRAR\n  File \"$VENV/lib/python3.12/site-packages/openminion/tools/blockchain/registrar.py\", line 27, in <module>\n    from .plugin import (\n  File \"$VENV/lib/python3.12/site-packages/openminion/tools/blockchain/plugin.py\", line 17, in <module>\n    from .resolution import resolve_contract\n  File \"$VENV/lib/python3.12/site-packages/openminion/tools/blockchain/resolution.py\", line 10, in <module>\n    from web3 import Web3\nModuleNotFoundError: No module named 'web3'\n"
+      }
+     ],
+     "observed": "exit 1: ModuleNotFoundError: No module named 'web3'",
+     "expected": "exit 0",
+     "duration_ms": 1355,
+     "sandbox_id": "d05f33755d",
+     "decline": null,
+     "decline_text": ""
+    },
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "sessctl",
+        "--help"
+       ],
+       "exit_code": 1,
+       "stdout_excerpt": "Traceback (most recent call last):\n  File \"$VENV/bin/sessctl\", line 4, in <module>\n    from openminion.modules.session.cli import main\n  File \"$VENV/lib/python3.12/site-packages/openminion/modules/session/cli.py\", line 32, in <module>\n    from openminion.tools.blockchain.preparations import purge_blockchain_session_records\n  File \"$VENV/lib/python3.12/site-packages/openminion/tools/blockchain/__init__.py\", line 1, in <module>\n    from .registrar import REGISTRAR\n  File \"$VENV/lib/python3.12/site-packages/openminion/tools/blockchain/registrar.py\", line 27, in <module>\n    from .plugin import (\n  File \"$VENV/lib/python3.12/site-packages/openminion/tools/blockchain/plugin.py\", line 17, in <module>\n    from .resolution import resolve_contract\n  File \"$VENV/lib/python3.12/site-packages/openminion/tools/blockchain/resolution.py\", line 10, in <module>\n    from web3 import Web3\nModuleNotFoundError: No module named 'web3'\n"
+      }
+     ],
+     "observed": "exit 1: ModuleNotFoundError: No module named 'web3'",
+     "expected": "exit 0",
+     "duration_ms": 1235,
+     "sandbox_id": "a9f264ef79",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": {
+    "kind": "surface",
+    "issue_md_path": "upstream/issues/01-sessctl.md",
+    "alignment_row": "| `sessctl` | exit 1: ModuleNotFoundError: No module named 'web3' (openminion 0.1.26) | docs/runtime-surfaces.md:169 at v0.1.26 | INVALID (surface) |",
+    "for_read": null,
+    "patch_path": null,
+    "patch_check": "n/a",
+    "code_fix_path": "upstream/fixes/01-sessctl.md",
+    "stamp": "proposer=file · claims-file"
+   },
+   "audit": "pending",
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 208,
+    "quote": "install `openminion[viewer]` to include GraphFakos",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "g49",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 212,
+    "quote": "`openminion graph status --json` reports GraphFakos availability",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "g50",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 219,
+    "quote": "`openminion graph view --html-out viewer.html` writes a static visual page",
+    "kind": "cli_flag",
+    "checker": "cli_accepts",
+    "args": {
+     "command": "openminion graph view",
+     "flag": "--html-out"
+    },
+    "unmappable_reason": null
+   },
+   "claim_id": "g51",
+   "proposer": "file",
+   "verdict": "VALID",
+   "reason": "match",
+   "reason_text": "observed 'exit 0, flag present'",
+   "observations": [
+    {
+     "status": "ran",
+     "blocked_reason": null,
+     "steps": [
+      {
+       "command": [
+        "openminion",
+        "--home-root",
+        "$H",
+        "--data-root",
+        "$D",
+        "--no-interactive",
+        "--no-update-check",
+        "graph",
+        "view",
+        "--help"
+       ],
+       "exit_code": 0,
+       "stdout_excerpt": "usage: openminion graph view [-h] [--brain {second,third}] [--current]\n                             [--provider PROVIDER] [--agent AGENT_ID]\n                             [--session SESSION_ID] [--node-kind NODE_KIND]\n                             [--edge-kind EDGE_KIND] [--tag TAG]\n                             [--source SOURCE] [--min-score MIN_SCORE]\n                             [--evidence-filter EVIDENCE_FILTER]\n                             [--screen SCREEN] [--query QUERY]\n                             [--focus-node-id FOCUS_NODE_ID]\n                             [--source-node-id SOURCE_NODE_ID]\n                             [--target-node-id TARGET_NODE_ID]\n                             [--max-depth MAX_DEPTH] [--limit LIMIT]\n                             [--render-limit RENDER_LIMIT]\n                             [--render-engine RENDER_ENGINE] [--theme THEME]\n                             [--layout LAYOUT] [--host HOST] [--port PORT]\n                             [--no-open] [--dry-run] [--html-out HTML_OUT]\n                             [--memory-db MEMORY_DB] [--json]\n\noptions:\n  -h, --help            show this help message and exit\n  --brain {second,third}\n                        Graph layer to inspect. second=memory, third=provider\n                        graph context.\n  --current             Shortcut for the current second-brain memory graph.\n  --provider PROVIDER   Third-brain provider name when more than one provider\n                        is active.\n  --agent AGENT_ID      Limit the second-brain viewer to agent:<id> memory\n                        scope.\n  --session SESSION_ID  Limit the second-brain viewer to session:<id> memory\n                        scope.\n  --node-kind NODE_KIND\n                        Filter viewer nodes by kind, such as fact, decision,\n                        or document.\n  --edge-kind EDGE_KIND\n                        Filter viewer edges by relation kind.\n  --tag TAG             Filter viewer nodes by tag.\n  --source SOURCE       Filter viewer nodes by source label.\n\n…[truncated]"
+      }
+     ],
+     "observed": "exit 0, flag present",
+     "expected": "exit 0, flag present",
+     "duration_ms": 1338,
+     "sandbox_id": "c0fd664c0a",
+     "decline": null,
+     "decline_text": ""
+    }
+   ],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 284,
+    "quote": "its `enabled` flag defaults to false",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "no_checker"
+   },
+   "claim_id": "g52",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "no_checker",
+   "reason_text": "no checker family applies",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  },
+  {
+   "claim": {
+    "doc": "docs/runtime-surfaces.md",
+    "line": 286,
+    "quote": "which is why the exports are retained rather than removed",
+    "kind": "other",
+    "checker": null,
+    "args": {},
+    "unmappable_reason": "guidance_or_opinion"
+   },
+   "claim_id": "g53",
+   "proposer": "file",
+   "verdict": "UNCHECKABLE",
+   "reason": "guidance_or_opinion",
+   "reason_text": "proposer: guidance or opinion, not a checkable fact",
+   "observations": [],
+   "errata": null,
+   "audit": null,
+   "known_issue": null
+  }
+ ],
+ "release_delta": [],
+ "census": [],
+ "sandbox": {
+  "openminion_version": "0.1.26",
+  "python": "3.12.13",
+  "extras_installed": [],
+  "venv_path_hash": "1133475c8495",
+  "deps_digest": "51955590d6e5",
+  "constraints_applied": null
+ },
+ "guard_rejections": [
+  {
+   "kind": "ungrounded_proposal",
+   "proposer": "file",
+   "doc": "docs/turn-budgets.md",
+   "line": 17,
+   "quote": "Unset; brain default `false`",
+   "reason": "key 'tool_schema_shortlisting_enabled' is not in the quoted sentence",
+   "proposal_excerpt": "config_default {'expected': 'unset', 'key': 'runtime.tool_schema_shortlisting_enabled'}"
+  },
+  {
+   "kind": "ungrounded_proposal",
+   "proposer": "model",
+   "doc": "docs/turn-budgets.md",
+   "line": 63,
+   "quote": "`enabled` | `true` | Run extraction on eligible turns.",
+   "reason": "key '<the full key brain.auto_fact_extraction.enabled>' is not in the quoted sentence",
+   "proposal_excerpt": "config_default {'key': 'brain.auto_fact_extraction.enabled', 'expected': 'true'}"
+  },
+  {
+   "kind": "qualified",
+   "proposer": "model",
+   "doc": "docs/turn-budgets.md",
+   "line": 68,
+   "quote": "`timeout_seconds` | `20`",
+   "reason": "the sentence states 2 numbers; which one is the subject's value is not decidable",
+   "proposal_excerpt": "config_default {'key': 'brain.auto_fact_extraction.timeout_seconds', 'expected': '20'}"
+  },
+  {
+   "kind": "ungrounded_proposal",
+   "proposer": "model",
+   "doc": "docs/getting-started.md",
+   "line": 146,
+   "quote": "\"mode\": \"auto\",",
+   "reason": "key '<the full key action_policy.mode>' is not in the quoted sentence",
+   "proposal_excerpt": "config_default {'key': 'action_policy.mode', 'expected': 'auto'}"
+  },
+  {
+   "kind": "ungrounded_proposal",
+   "proposer": "file",
+   "doc": "docs/getting-started.md",
+   "line": 263,
+   "quote": "`MINIMAX_API_KEY`",
+   "reason": "provider_id 'minimax' is not in the quoted sentence",
+   "proposal_excerpt": "provider_field {'expected': 'MINIMAX_API_KEY', 'field': 'credential_env', 'provider_id': 'minimax'}"
+  },
+  {
+   "kind": "ungrounded_proposal",
+   "proposer": "model",
+   "doc": "docs/getting-started.md",
+   "line": 287,
+   "quote": "OpenMinion defaults its existing provider timeout to 480 seconds",
+   "reason": "key 'timeout_seconds' is not in the quoted sentence",
+   "proposal_excerpt": "config_default {'key': 'providers.cortensor-portal.timeout_seconds', 'expected': '480'}"
+  },
+  {
+   "kind": "ungrounded_proposal",
+   "proposer": "model",
+   "doc": "docs/getting-started.md",
+   "line": 346,
+   "quote": "Imported values replace matching fields while unrelated settings in an existing target config are preserved.",
+   "reason": "args do not validate: ('behaviour',) Value error, unknown behaviour 'config export then config import merges: imported values replace matching fields, unrelated settings in an existing target config are preserved'",
+   "proposal_excerpt": "roundtrip {'behaviour': 'config export then config import merges: imported values replace matching fields, unrelated settings in an existing target config are preserved'}"
+  },
+  {
+   "kind": "ungrounded_proposal",
+   "proposer": "model",
+   "doc": "docs/getting-started.md",
+   "line": 354,
+   "quote": "Add `--force` only when the imported file should replace, rather than merge with, an existing config.",
+   "reason": "args do not validate: ('behaviour',) Value error, unknown behaviour 'config import --force replaces the existing config instead of merging with it'",
+   "proposal_excerpt": "roundtrip {'behaviour': 'config import --force replaces the existing config instead of merging with it'}"
+  },
+  {
+   "kind": "ungrounded_proposal",
+   "proposer": "model",
+   "doc": "docs/getting-started.md",
+   "line": 355,
+   "quote": "Credentials are not included in a normal export, so set the referenced provider environment variables on the destination machine.",
+   "reason": "args do not validate: ('behaviour',) Value error, unknown behaviour 'a normal config export omits credential values'",
+   "proposal_excerpt": "roundtrip {'behaviour': 'a normal config export omits credential values'}"
+  },
+  {
+   "kind": "ungrounded_proposal",
+   "proposer": "model",
+   "doc": "docs/getting-started.md",
+   "line": 357,
+   "quote": "Token limits, context budgets and credential environment-variable names remain in the export; credential values, including authentication headers, do not.",
+   "reason": "args do not validate: ('behaviour',) Value error, unknown behaviour 'config export retains token limits, context budgets and credential environment-variable names, but not credential values or authentication headers'",
+   "proposal_excerpt": "roundtrip {'behaviour': 'config export retains token limits, context budgets and credential environment-variable names, but not credential values or authentication headers'}"
+  },
+  {
+   "kind": "ungrounded_proposal",
+   "proposer": "model",
+   "doc": "docs/getting-started.md",
+   "line": 399,
+   "quote": "  --provider minimax \\",
+   "reason": "expected 'MiniMax-M2.7' is not in the quoted sentence",
+   "proposal_excerpt": "provider_field {'provider_id': 'minimax', 'field': 'recommended_models', 'expected': 'MiniMax-M2.7'}"
+  },
+  {
+   "kind": "ungrounded_proposal",
+   "proposer": "model",
+   "doc": "docs/getting-started.md",
+   "line": 430,
+   "quote": "  --provider qwen-dashscope \\",
+   "reason": "expected 'qwen3.7-plus' is not in the quoted sentence",
+   "proposal_excerpt": "provider_field {'provider_id': 'qwen-dashscope', 'field': 'recommended_models', 'expected': 'qwen3.7-plus'}"
+  },
+  {
+   "kind": "qualified",
+   "proposer": "model",
+   "doc": "docs/getting-started.md",
+   "line": 470,
+   "quote": "\"provider\": \"minimax\"",
+   "reason": "the sentence is inside a code example, not a statement of a default",
+   "proposal_excerpt": "provider_field {'provider_id': 'minimax', 'field': 'id', 'expected': 'minimax'}"
+  },
+  {
+   "kind": "ungrounded_proposal",
+   "proposer": "model",
+   "doc": "docs/runtime-surfaces.md",
+   "line": 26,
+   "quote": "the default invocation launches the sole interactive terminal renderer on a TTY",
+   "reason": "args do not validate: ('behaviour',) Value error, unknown behaviour 'running `openminion` with a TTY stdin/stdout mounts the interactive terminal renderer'",
+   "proposal_excerpt": "roundtrip {'behaviour': 'running `openminion` with a TTY stdin/stdout mounts the interactive terminal renderer'}"
+  },
+  {
+   "kind": "ungrounded_proposal",
+   "proposer": "model",
+   "doc": "docs/runtime-surfaces.md",
+   "line": 27,
+   "quote": "piped input executes one request without mounting an interactive renderer",
+   "reason": "args do not validate: ('behaviour',) Value error, unknown behaviour 'piping input into `openminion` executes a single request and does not mount the interactive renderer'",
+   "proposal_excerpt": "roundtrip {'behaviour': 'piping input into `openminion` executes a single request and does not mount the interactive renderer'}"
+  },
+  {
+   "kind": "ungrounded_proposal",
+   "proposer": "model",
+   "doc": "docs/runtime-surfaces.md",
+   "line": 28,
+   "quote": "legacy `focus`, `chat`, `tui`, and `dashboard` command names are retired and rejected",
+   "reason": "args do not validate: ('behaviour',) Value error, unknown behaviour 'invoking `openminion focus`, `openminion chat`, `openminion tui`, or `openminion dashboard` fails with a rejection error'",
+   "proposal_excerpt": "roundtrip {'behaviour': 'invoking `openminion focus`, `openminion chat`, `openminion tui`, or `openminion dashboard` fails with a rejection error'}"
+  },
+  {
+   "kind": "ungrounded_proposal",
+   "proposer": "model",
+   "doc": "docs/runtime-surfaces.md",
+   "line": 29,
+   "quote": "startup creates a fresh session unless `--session <id>` is provided",
+   "reason": "args do not validate: ('behaviour',) Value error, unknown behaviour 'starting the CLI without `--session` yields a new session id, while passing `--session <id>` resumes that id'",
+   "proposal_excerpt": "roundtrip {'behaviour': 'starting the CLI without `--session` yields a new session id, while passing `--session <id>` resumes that id'}"
+  },
+  {
+   "kind": "ungrounded_proposal",
+   "proposer": "model",
+   "doc": "docs/runtime-surfaces.md",
+   "line": 30,
+   "quote": "`openminion room` creates and manages local human-agent room sessions",
+   "reason": "args do not validate: ('behaviour',) Value error, unknown behaviour 'running `openminion room` creates a room session and returns a room ID usable with `--session`'",
+   "proposal_excerpt": "roundtrip {'behaviour': 'running `openminion room` creates a room session and returns a room ID usable with `--session`'}"
+  }
+ ],
+ "sdk_calls": [],
+ "section_failures": [],
+ "sections": [],
+ "tracker_checked": false,
+ "replayed_from": "mixed run started 2026-11-27T02:51:03.209316+00:00 on openminion 0.1.24 (openrouter/particle-ai/particle-1:free)"
+}

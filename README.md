@@ -113,6 +113,7 @@ Full table with what did not work: [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_T
 | Claims replayed through the guard and checkers | 69: 16 VALID, 1 INVALID, 45 refused for cause (`no_checker`), 5 not claims, 2 guard-rejected | `evidence/v0.1.24/summary.json` |
 | Verdicts that changed on a re-check of the same release | 0 | `evidence/recheck-baseline-0.1.24.txt` |
 | The same saved sentences on an earlier release (`recheck --openminion 0.1.21`, no model) | 32 of 95 changed or vanished between v0.1.21 and v0.1.24 (`release_delta`); of the 63 still verbatim, no verdict changed, and `sessctl` fails on 0.1.21 too (`runtime-surfaces.md:137` there) | `evidence/recheck-0.1.21.txt` |
+| The same saved sentences on the newest release (`recheck --openminion 0.1.26`, released 2026-12-10, no model) | 0 of 95 changed or vanished between v0.1.24 and v0.1.26 (`release_delta`); no verdict changed, and `sessctl` still fails on 0.1.26 (`runtime-surfaces.md:169` there; `agent list` still exits 1 with `no such table: daemon_registry`) | `evidence/recheck-0.1.26.txt`, `evidence/upstream-repro-0.1.26.txt` |
 | Planted-error control (3 planted value errors, 3 controls) | 3 flagged INVALID, 0 false INVALID on the controls | `evidence/reproduce-0.1.24/replay-planted-summary.json` |
 | Live model run, 2 sections (`particle-ai/particle-1:free`, 12 calls, 247 s for the whole script) | 1 of 2 sections read, 5 model-proposed claims, 4 VALID, 0 INVALID | `evidence/reproduce-0.1.24/` |
 | A second live run of the same 2 sections, recorded for the demo video (2 min 16 s) | 1 of 2 sections read (the same one), 4 model-proposed claims, 4 VALID, 0 INVALID; section 2 ended in `AgentOutputValidationError` | `evidence/demo-recording-0.1.24/` |
@@ -186,6 +187,7 @@ Step-by-step output to expect: [DEMO.md](DEMO.md).
 
 ## 📽️ Demo Materials
 
+- Demo video (2 min 48 s): [youtu.be/3I723yUCOQQ](https://youtu.be/3I723yUCOQQ)
 - Live site: [docstruth.edycu.dev](https://docstruth.edycu.dev)
 - Pitch deck: [docstruth.edycu.dev/pitch/](https://docstruth.edycu.dev/pitch/)
 - For judges, every replay number checked from a fresh clone, with the file that holds it: [docstruth.edycu.dev/judge/](https://docstruth.edycu.dev/judge/)

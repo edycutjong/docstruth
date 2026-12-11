@@ -1,0 +1,9 @@
+# docstruth recheck of the packaged baseline against the newest release, 0.1.26 (released 2026-12-10; no model, no key) — 2026-12-11T16:22Z, docstruth dccbd44
+$ docstruth recheck --openminion 0.1.26 --out evidence/recheck-0.1.26
+recheck baseline-v0.1.24.json: saved at openminion 0.1.24 (mixed); checking at 0.1.26, no model
+docs/turn-budgets.md          31 verdicts · VALID  5 · INVALID 0 · NOT_RUN 0 · UNCHECKABLE 26   (37s)
+docs/getting-started.md       39 verdicts · VALID 14 · INVALID 0 · NOT_RUN 0 · UNCHECKABLE 25   (75s)
+docs/runtime-surfaces.md      25 verdicts · VALID  2 · INVALID 1 · NOT_RUN 0 · UNCHECKABLE 22   (4s)
+[mixed · openminion 0.1.26 · re-judged with no model call] 95 verdicts (89 distinct sentences; one verdict per proposer) · VALID 21 · INVALID (model-proposed) 0 · from the claims file, re-checked twice: 1 · 52 claims it refused to judge · 14 model proposals the guard refused · file claims the guard refused 2 · not claims 5
+release_delta: 0 saved claims whose sentence changed or vanished (doc_changed)
+  no verdict changed
