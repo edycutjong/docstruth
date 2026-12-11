@@ -113,7 +113,7 @@ Full table with what did not work: [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_T
 | Claims replayed through the guard and checkers | 69: 16 VALID, 1 INVALID, 45 refused for cause (`no_checker`), 5 not claims, 2 guard-rejected | `evidence/v0.1.24/summary.json` |
 | Verdicts that changed on a re-check of the same release | 0 | `evidence/recheck-baseline-0.1.24.txt` |
 | The same saved sentences on an earlier release (`recheck --openminion 0.1.21`, no model) | 32 of 95 changed or vanished between v0.1.21 and v0.1.24 (`release_delta`); of the 63 still verbatim, no verdict changed, and `sessctl` fails on 0.1.21 too (`runtime-surfaces.md:137` there) | `evidence/recheck-0.1.21.txt` |
-| The same saved sentences on the newest release (`recheck --openminion 0.1.26`, released 2026-12-10, no model) | 0 of 95 changed or vanished between v0.1.24 and v0.1.26 (`release_delta`); no verdict changed, and `sessctl` still fails on 0.1.26 (`runtime-surfaces.md:169` there; `agent list` still exits 1 with `no such table: daemon_registry`) | `evidence/recheck-0.1.26.txt`, `evidence/upstream-repro-0.1.26.txt` |
+| The same saved sentences on the newest release as of 2026-12-11 (`recheck --openminion 0.1.26`, released 2026-12-10, no model) | 0 of 95 changed or vanished between v0.1.24 and v0.1.26 (`release_delta`); no verdict changed, and `sessctl` still fails on 0.1.26 (`runtime-surfaces.md:169` there; `agent list` still exits 1 with `no such table: daemon_registry`) | `evidence/recheck-0.1.26.txt`, `evidence/upstream-repro-0.1.26.txt` |
 | Planted-error control (3 planted value errors, 3 controls) | 3 flagged INVALID, 0 false INVALID on the controls | `evidence/reproduce-0.1.24/replay-planted-summary.json` |
 | Live model run, 2 sections (`particle-ai/particle-1:free`, 12 calls, 247 s for the whole script) | 1 of 2 sections read, 5 model-proposed claims, 4 VALID, 0 INVALID | `evidence/reproduce-0.1.24/` |
 | A second live run of the same 2 sections, recorded for the demo video (2 min 16 s) | 1 of 2 sections read (the same one), 4 model-proposed claims, 4 VALID, 0 INVALID; section 2 ended in `AgentOutputValidationError` | `evidence/demo-recording-0.1.24/` |
@@ -144,7 +144,7 @@ Each control is a named rejection test in `tests/`; run them with `uv run pytest
 | Two disagreeing observations, or a blocked second one, are `NOT_RUN`, not `INVALID` | only a mismatch seen twice becomes `INVALID` | `tests/test_verdict.py:65` |
 | A blocked first observation is `NOT_RUN` | a harness failure is never a mismatch | `tests/test_verdict.py:71` |
 | A harness failure is reported as `harness_error`, not as flaky | the report says why a claim was not run | `tests/test_report_honesty.py:23` |
-| An unknown provider id declines (`no_checker`) on the real CLI, never `INVALID` | a checker declines what it cannot falsify | `tests/test_checkers_real_cli.py:43` |
+| An unknown provider id declines (`no_checker`) on the real CLI, never `INVALID` | a checker declines what it cannot falsify | `tests/test_checkers_real_cli.py:44` |
 | Only a model-proposed `INVALID` is struck in red; a claims-file `INVALID` is not, and quotes are HTML-escaped | the report never credits the model with a labelled-claim finding | `tests/test_render.py:36` |
 
 ### Honest limits (7)
@@ -182,7 +182,7 @@ Step-by-step output to expect: [DEMO.md](DEMO.md).
 - `docstruth/`: extractor, guard, checkers, sandbox, verdict engine, renderer. `reproduce.sh`: the one command.
 - `evidence/`: every number above (`gold/` labels, `v0.1.24/` reports, `g2.json` extraction experiment, `reproduce-0.1.24/` measured run).
 - `findings/building-blocks.jsonl`: OpenMinion behaviours measured on 0.1.24, the source of the two notes.
-- `upstream/issues/`: bug report drafts for OpenMinion, not filed yet (`sessctl`; `agent list` on a fresh config).
+- `upstream/issues/`: bug report drafts for OpenMinion, not filed by us: the `sessctl` crash was reported upstream by another contributor as [openminion#966](https://github.com/openminion/openminion/issues/966) on 2026-12-03 (our draft dates from 2026-11-27); `agent list` on a fresh config has no upstream issue yet.
 - `scripts/`: `sdk_probe.py`, `summarize.py`, `bench.py`, `tracker_lookup.py`, `make_tripwire.py`, `g2_arms.py`.
 
 ## 📽️ Demo Materials
