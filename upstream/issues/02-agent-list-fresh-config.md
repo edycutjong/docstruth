@@ -1,6 +1,6 @@
 # `openminion agent list` exits 1 on a fresh config: `OperationalError: no such table: daemon_registry`
 
-> Draft (updated 2026-12-11 for 0.1.26, root cause traced). A maintainer acknowledgement comes before any fix PR.
+> Filed 2026-12-12 as https://github.com/openminion/openminion/issues/1103. A maintainer acknowledgement comes before any fix PR.
 
 ## Affected version and environment
 
