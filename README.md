@@ -12,6 +12,7 @@
   [![For judges](https://img.shields.io/badge/⚖️_For-Judges-10b981?style=for-the-badge)](https://docstruth.edycu.dev/judge/)
   [![Live site](https://img.shields.io/badge/🚀_Live-Site-06b6d4?style=for-the-badge)](https://docstruth.edycu.dev)
   [![Pitch Deck](https://img.shields.io/badge/📊_Pitch-Deck-f59e0b?style=for-the-badge)](https://docstruth.edycu.dev/pitch/)
+  [![YouTube demo](https://img.shields.io/badge/▶_YouTube-Demo-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/3I723yUCOQQ)
   [![Built for Cortensor Hackathon #5](https://img.shields.io/badge/DoraHacks-Cortensor_Hackathon_%235-8b5cf6?style=for-the-badge)](https://dorahacks.io/hackathon/2418/detail)
 
   <br/>
@@ -182,7 +183,7 @@ Step-by-step output to expect: [DEMO.md](DEMO.md).
 - `docstruth/`: extractor, guard, checkers, sandbox, verdict engine, renderer. `reproduce.sh`: the one command.
 - `evidence/`: every number above (`gold/` labels, `v0.1.24/` reports, `g2.json` extraction experiment, `reproduce-0.1.24/` measured run).
 - `findings/building-blocks.jsonl`: OpenMinion behaviours measured on 0.1.24, the source of the two notes.
-- `upstream/issues/`: bug report drafts for OpenMinion: the `sessctl` crash was reported upstream by another contributor as [openminion#966](https://github.com/openminion/openminion/issues/966) on 2026-12-03 (our draft dates from 2026-11-27); `agent list` on a fresh config is filed by us as [openminion#1103](https://github.com/openminion/openminion/issues/1103) (2026-12-12, root cause and a tested fix offered; no fix PR before a maintainer confirms scope).
+- `upstream/issues/`: bug report drafts for OpenMinion: the `sessctl` crash was reported upstream by another contributor as [openminion#966](https://github.com/openminion/openminion/issues/966) on 2026-12-03 (our draft dates from 2026-11-27); `agent list` on a fresh config is filed by us as [openminion#1103](https://github.com/openminion/openminion/issues/1103) (2026-12-12, with the root cause); fix PR [openminion#1115](https://github.com/openminion/openminion/pull/1115) (open against `dev`, not yet reviewed).
 - `scripts/`: `sdk_probe.py`, `summarize.py`, `bench.py`, `tracker_lookup.py`, `make_tripwire.py`, `g2_arms.py`.
 
 ## 📽️ Demo Materials
