@@ -13,6 +13,7 @@
   [![Live site](https://img.shields.io/badge/🚀_Live-Site-06b6d4?style=for-the-badge)](https://docstruth.edycu.dev)
   [![Pitch Deck](https://img.shields.io/badge/📊_Pitch-Deck-f59e0b?style=for-the-badge)](https://docstruth.edycu.dev/pitch/)
   [![YouTube demo](https://img.shields.io/badge/▶_YouTube-Demo-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/3I723yUCOQQ)
+  [![DoraHacks BUIDL](https://img.shields.io/badge/🏗️_DoraHacks-BUIDL_54238-ff6b00?style=for-the-badge)](https://dorahacks.io/build/54238)
   [![Built for Cortensor Hackathon #5](https://img.shields.io/badge/DoraHacks-Cortensor_Hackathon_%235-8b5cf6?style=for-the-badge)](https://dorahacks.io/hackathon/2418/detail)
 
   <br/>
@@ -189,6 +190,7 @@ Step-by-step output to expect: [DEMO.md](DEMO.md).
 ## 📽️ Demo Materials
 
 - Demo video (2 min 48 s): [youtu.be/3I723yUCOQQ](https://youtu.be/3I723yUCOQQ)
+- DoraHacks BUIDL: [dorahacks.io/build/54238](https://dorahacks.io/build/54238)
 - Live site: [docstruth.edycu.dev](https://docstruth.edycu.dev)
 - Pitch deck: [docstruth.edycu.dev/pitch/](https://docstruth.edycu.dev/pitch/)
 - For judges, every replay number checked from a fresh clone, with the file that holds it: [docstruth.edycu.dev/judge/](https://docstruth.edycu.dev/judge/)
