@@ -13,6 +13,8 @@
   [![Live site](https://img.shields.io/badge/🚀_Live-Site-06b6d4?style=for-the-badge)](https://docstruth.edycu.dev)
   [![Pitch Deck](https://img.shields.io/badge/📊_Pitch-Deck-f59e0b?style=for-the-badge)](https://docstruth.edycu.dev/pitch/)
   [![YouTube demo](https://img.shields.io/badge/▶_YouTube-Demo-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/3I723yUCOQQ)
+  [![X thread](https://img.shields.io/badge/𝕏_Thread-Post-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/edycutjong/status/2131584795184599220)
+  [![dev.to write-up](https://img.shields.io/badge/DEV-Write--up-0A0A0A?style=for-the-badge&logo=devdotto&logoColor=white)](https://dev.to/edycutjong/i-let-a-model-read-the-docs-but-never-decide-checking-openminions-docs-against-the-real-release-27kj)
   [![DoraHacks BUIDL](https://img.shields.io/badge/🏗️_DoraHacks-BUIDL_54238-ff6b00?style=for-the-badge)](https://dorahacks.io/build/54238)
   [![Built for Cortensor Hackathon #5](https://img.shields.io/badge/DoraHacks-Cortensor_Hackathon_%235-8b5cf6?style=for-the-badge)](https://dorahacks.io/hackathon/2418/detail)
 
@@ -191,6 +193,8 @@ Step-by-step output to expect: [DEMO.md](DEMO.md).
 
 - Demo video (2 min 48 s): [youtu.be/3I723yUCOQQ](https://youtu.be/3I723yUCOQQ)
 - DoraHacks BUIDL: [dorahacks.io/build/54238](https://dorahacks.io/build/54238)
+- Write-up on dev.to: [I let a model read the docs but never decide](https://dev.to/edycutjong/i-let-a-model-read-the-docs-but-never-decide-checking-openminions-docs-against-the-real-release-27kj)
+- X thread: [x.com/edycutjong/status/2131584795184599220](https://x.com/edycutjong/status/2131584795184599220)
 - Live site: [docstruth.edycu.dev](https://docstruth.edycu.dev)
 - Pitch deck: [docstruth.edycu.dev/pitch/](https://docstruth.edycu.dev/pitch/)
 - For judges, every replay number checked from a fresh clone, with the file that holds it: [docstruth.edycu.dev/judge/](https://docstruth.edycu.dev/judge/)
