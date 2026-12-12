@@ -186,7 +186,7 @@ Step-by-step output to expect: [DEMO.md](DEMO.md).
 - `docstruth/`: extractor, guard, checkers, sandbox, verdict engine, renderer. `reproduce.sh`: the one command.
 - `evidence/`: every number above (`gold/` labels, `v0.1.24/` reports, `g2.json` extraction experiment, `reproduce-0.1.24/` measured run).
 - `findings/building-blocks.jsonl`: OpenMinion behaviours measured on 0.1.24, the source of the two notes.
-- `upstream/issues/`: bug report drafts for OpenMinion: the `sessctl` crash was reported upstream by another contributor as [openminion#966](https://github.com/openminion/openminion/issues/966) on 2026-12-03 (our draft dates from 2026-11-27); `agent list` on a fresh config is filed by us as [openminion#1103](https://github.com/openminion/openminion/issues/1103) (2026-12-12, with the root cause); fix PR [openminion#1115](https://github.com/openminion/openminion/pull/1115) (open against `dev`, not yet reviewed).
+- `upstream/issues/`: bug report drafts for OpenMinion: the `sessctl` crash was reported upstream by another contributor as [openminion#966](https://github.com/openminion/openminion/issues/966) on 2026-12-03 (our draft dates from 2026-11-27); `agent list` on a fresh config is filed by us as [openminion#1103](https://github.com/openminion/openminion/issues/1103) (2026-12-11 UTC, with the root cause); fix PR [openminion#1115](https://github.com/openminion/openminion/pull/1115) (open against `dev`; reviewed 2026-12-12 by an OpenMinion org member, who confirmed the failure is real and requested a narrower fix scope).
 - `scripts/`: `sdk_probe.py`, `summarize.py`, `bench.py`, `tracker_lookup.py`, `make_tripwire.py`, `g2_arms.py`.
 
 ## 📽️ Demo Materials
